@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -57,10 +58,7 @@ public class WaveSpawner : MonoBehaviour
         // Ждём выбора начального заклинания и закрытия меню
         yield return new WaitUntil(() => (RunState.Started || TrainRoute.CurrentIndex < 0) && !GameMenus.Blocking);
         yield return new WaitForSeconds(firstWaveDelay);
-        // Модификатор «Час пик»: врагов больше и одна лишняя волна (повтор последней)
-        var plan = new List<Wave>(waves);
-        if (RunState.ExtraWave && waves.Count > 0) plan.Add(waves[waves.Count - 1]);
-        float countMult = RunState.EnemyCountMult;
+        var plan = BuildPlan(out float countMult);
         for (int w = 0; w < plan.Count; w++)
         {
             if (PlayerDead) yield break;
@@ -80,6 +78,32 @@ public class WaveSpawner : MonoBehaviour
             if (w < plan.Count - 1) yield return new WaitForSeconds(timeBetweenWaves);
         }
         AllWavesCleared?.Invoke();
+    }
+
+    /// <summary>
+    /// Волны вагона: по очкам (ProcGenConfig) или из сцены. Волна босса всегда из сцены — последней.
+    /// Модификатор «Час пик»: врагов больше (больше очков) и одна лишняя волна.
+    /// </summary>
+    List<Wave> BuildPlan(out float countMult)
+    {
+        countMult = RunState.EnemyCountMult;
+        var cfg = ProcGenConfig.I;
+        if (cfg != null && cfg.generateEnemies && TrainRoute.CurrentIndex >= 0)
+        {
+            var boss = waves.Where(w => w.enemies.Any(e => e.enemy != null && e.enemy.phaseTwoAt > 0f)).ToList();
+            int count = (boss.Count > 0 ? cfg.wavesBeforeBoss : cfg.waves) + (RunState.ExtraWave ? 1 : 0);
+            var plan = EnemyBudget.Generate(cfg, WagonEnvironment.BiomeOf(gameObject.scene.name), ProcGenConfig.WagonNumber, count, countMult);
+            plan.RemoveAll(w => w.enemies.Count == 0);
+            plan.AddRange(boss);
+            if (plan.Count > 0)
+            {
+                countMult = 1f; // уже учтено в бюджете
+                return plan;
+            }
+        }
+        var fixedPlan = new List<Wave>(waves);
+        if (RunState.ExtraWave && waves.Count > 0) fixedPlan.Add(waves[waves.Count - 1]);
+        return fixedPlan;
     }
 
     static bool PlayerDead => PlayerHealth.Instance == null || PlayerHealth.Instance.IsDead;

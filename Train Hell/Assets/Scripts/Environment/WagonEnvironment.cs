@@ -5,7 +5,7 @@ using UnityEngine.Tilemaps;
 
 /// <summary>
 /// Окружение вагона, которым управляет маг. Ставится само в каждый вагон маршрута при загрузке сцены:
-///   везде — анимация езды (RideScenery);
+///   везде — анимация езды (RideScenery) и предметы по очкам (PropGenerator);
 ///   зимний — лужи талой воды; котельная — паровые клапаны и лужи конденсата;
 ///   грузовой — бочки с маслом вместо обычных и подтёк масла; люкс — пролитая вода; локомотив — масло у топки.
 /// </summary>
@@ -48,6 +48,8 @@ public class WagonEnvironment : MonoBehaviour
         var walls = FindObjectsByType<Tilemap>().FirstOrDefault(t => t.gameObject.scene == scene && t.name == "Walls");
         var mat = RunArt.I.spriteMaterial;
 
+        // Ящики и бочки по очкам (ProcGenConfig) — до бочек с маслом и луж, которые на них смотрят
+        PropGenerator.Generate(scene, walls, biome);
         gameObject.AddComponent<RideScenery>().Build(biome, walls, mat);
 
         switch (biome)

@@ -152,7 +152,8 @@ public class GameHUD : MonoBehaviour
         var xpLabel = UIKit.Label(c, "ОПЫТ", 7, UIKit.Xp, TextAnchor.UpperLeft, new Vector2(1f, 1f), new Vector2(-109, -2), new Vector2(40, 10));
         xpLabel.rectTransform.pivot = new Vector2(0f, 1f);
         levelText = UIKit.Label(c, "", 8, UIKit.Text, TextAnchor.UpperRight, new Vector2(1f, 1f), new Vector2(-18, -1), new Vector2(60, 11));
-        xpText = UIKit.Label(c, "", 6, UIKit.TextDim, TextAnchor.UpperCenter, new Vector2(1f, 1f), new Vector2(-50, -3), new Vector2(40, 9));
+        // На одной строке с «ОПЫТ» и «МАНА» — ниже его закрывала полоса опыта
+        xpText = UIKit.Label(c, "", 8, UIKit.TextDim, TextAnchor.UpperCenter, new Vector2(1f, 1f), new Vector2(-50, -2), new Vector2(40, 10));
         xpBar = UIKit.MakeBar(c, new Vector2(1f, 0f), new Vector2(-17, 3), 88, 5, 8, UIKit.Xp, UIKit.XpDark);
 
         // Сердце: в центре, рамка выступает над панелью

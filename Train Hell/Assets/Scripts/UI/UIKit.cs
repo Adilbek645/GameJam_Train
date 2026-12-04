@@ -26,8 +26,8 @@ public static class UIKit
     public static readonly Color Good = new Color(0.55f, 0.92f, 0.6f);
     public static readonly Color Bad = new Color(0.98f, 0.62f, 0.55f);
 
-    static Font font;
-    public static Font Font => font != null ? font : (font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+    /// <summary>Пиксельный шрифт игры (см. PixelFont).</summary>
+    public static Font Font => PixelFont.Font;
 
     public static Canvas CreateCanvas(Transform parent, string name, int order)
     {
@@ -117,7 +117,7 @@ public static class UIKit
         var rt = Rect(parent, "Text", anchor, pos, box);
         var t = rt.gameObject.AddComponent<Text>();
         t.font = Font;
-        t.fontSize = size;
+        t.fontSize = PixelFont.Snap(size); // размеры — по пиксельной сетке шрифта: 8, 16, 24
         t.alignment = align;
         t.color = color;
         t.text = text;
@@ -125,19 +125,26 @@ public static class UIKit
         t.verticalOverflow = VerticalWrapMode.Overflow;
         t.lineSpacing = 0.9f;
         t.raycastTarget = false;
-        var o = rt.gameObject.AddComponent<Outline>();
-        o.effectColor = Outline;
-        o.effectDistance = new Vector2(0.5f, -0.5f);
+        rt.gameObject.AddComponent<PixelOutline>().effectColor = Outline;
         return t;
     }
 
-    /// <summary>Текст сам уменьшается (до minSize), чтобы влезть в свой прямоугольник.</summary>
-    public static Text Fit(Text t, int minSize)
+    /// <summary>
+    /// Уменьшить текст, чтобы влез в свой прямоугольник, — только по сетке шрифта (24 → 16 → 8):
+    /// дробные размеры (как у Best Fit) делают пиксели букв неровными. Меньше 8 не бывает.
+    /// </summary>
+    public static Text Fit(Text t)
     {
-        t.resizeTextForBestFit = true;
-        t.resizeTextMinSize = minSize;
-        t.resizeTextMaxSize = t.fontSize;
-        t.verticalOverflow = VerticalWrapMode.Truncate;
+        t.resizeTextForBestFit = false;
+        var box = t.rectTransform.rect.size;
+        while (t.fontSize > PixelFont.Size)
+        {
+            var settings = t.GetGenerationSettings(box);
+            float ppu = Mathf.Max(0.01f, t.pixelsPerUnit);
+            float h = t.cachedTextGeneratorForLayout.GetPreferredHeight(t.text, settings) / ppu;
+            if (h <= box.y + 0.5f) break;
+            t.fontSize -= PixelFont.Size;
+        }
         return t;
     }
 

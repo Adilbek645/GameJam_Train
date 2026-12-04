@@ -1,0 +1,154 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85821a3b70b70ff41bf7c8bcaa2c6948, type: 3}
+  m_Name: ProcGen
+  m_EditorClassIdentifier: Assembly-CSharp::ProcGenConfig
+  generateEnemies: 1
+  waveBudget: 7
+  budgetPerWagon: 2
+  budgetGrowthPerWave: 0.5
+  waves: 3
+  wavesBeforeBoss: 1
+  maxEnemiesPerWave: 10
+  repeatPenalty: 0.6
+  homeBonus: 4
+  enemies:
+  - enemy: {fileID: 11400000, guid: 1633fc57db212ca40976dedc35ef11a4, type: 2}
+    cost: 1
+    weight: 1
+    fromWagon: 1
+    maxPerWave: 8
+    home: boiler,cargo,engine
+    onlyHome: 0
+  - enemy: {fileID: 11400000, guid: 5ad38e68118c8724ba512ec89dddf83c, type: 2}
+    cost: 2
+    weight: 1
+    fromWagon: 1
+    maxPerWave: 5
+    home: boiler,engine
+    onlyHome: 0
+  - enemy: {fileID: 11400000, guid: 54e72a515e4277b46ba3ee77e5dfe9db, type: 2}
+    cost: 2
+    weight: 1
+    fromWagon: 1
+    maxPerWave: 6
+    home: winter,cargo
+    onlyHome: 0
+  - enemy: {fileID: 11400000, guid: 65f1691e47962f14faf393154818487f, type: 2}
+    cost: 3
+    weight: 1
+    fromWagon: 1
+    maxPerWave: 3
+    home: cargo,luxury,engine
+    onlyHome: 0
+  - enemy: {fileID: 11400000, guid: b448d2efe5e34584fa03240211211b54, type: 2}
+    cost: 3
+    weight: 1
+    fromWagon: 1
+    maxPerWave: 4
+    home: winter,luxury
+    onlyHome: 0
+  - enemy: {fileID: 11400000, guid: bc650f78fc1371b458cc9dcd872439c6, type: 2}
+    cost: 4
+    weight: 1
+    fromWagon: 2
+    maxPerWave: 3
+    home: luxury
+    onlyHome: 0
+  - enemy: {fileID: 11400000, guid: 8184cc49f84ff404cadc849fba9c4a65, type: 2}
+    cost: 4
+    weight: 1
+    fromWagon: 1
+    maxPerWave: 3
+    home: cargo
+    onlyHome: 0
+  - enemy: {fileID: 11400000, guid: 8fb97c76b59a75d4fbda799bafcef80c, type: 2}
+    cost: 4
+    weight: 1
+    fromWagon: 1
+    maxPerWave: 3
+    home: boiler,engine
+    onlyHome: 0
+  - enemy: {fileID: 11400000, guid: 7717ffbc3e05bef4d816fde4662d730e, type: 2}
+    cost: 7
+    weight: 1
+    fromWagon: 2
+    maxPerWave: 1
+    home: winter
+    onlyHome: 0
+  generateProps: 1
+  replaceSceneProps: 1
+  propBudget: 16
+  propBudgetPerWagon: 0
+  maxFloorFill: 0.14
+  clearAroundPlayer: 2.5
+  props:
+  - prefab: {fileID: 3649008761313813676, guid: a3612167ad064184a87b4f6c6c777b71, type: 3}
+    cost: 2
+    weight: 3
+    biomes: boiler,cargo,luxury,engine
+    cluster: {x: 1, y: 3}
+    maxCount: 10
+  - prefab: {fileID: 470298196508205475, guid: b08598f192e107b4995d64b2224a9451, type: 3}
+    cost: 2
+    weight: 2
+    biomes: boiler,cargo,luxury,engine
+    cluster: {x: 1, y: 2}
+    maxCount: 6
+  - prefab: {fileID: 1056409040848491291, guid: b6fe33956b6f2bf49afbcf161f267e3c, type: 3}
+    cost: 1
+    weight: 1
+    biomes: cargo,luxury
+    cluster: {x: 1, y: 2}
+    maxCount: 4
+  - prefab: {fileID: 4708644020875354058, guid: db72439b64ac6eb46a22e9a72e264b00, type: 3}
+    cost: 2
+    weight: 3
+    biomes: winter
+    cluster: {x: 1, y: 3}
+    maxCount: 8
+  - prefab: {fileID: 6642279517529335, guid: 9b05da953304f5d4cbe6bd0da6ea2b65, type: 3}
+    cost: 2
+    weight: 2
+    biomes: winter
+    cluster: {x: 1, y: 2}
+    maxCount: 5
+  - prefab: {fileID: 2735455732704780144, guid: 6a8d73c8a92087046b0259a69e94de40, type: 3}
+    cost: 1
+    weight: 1
+    biomes: winter
+    cluster: {x: 1, y: 1}
+    maxCount: 3
+  - prefab: {fileID: 2288686666787183601, guid: 23723144db642ec40a3d595cecd3c652, type: 3}
+    cost: 1
+    weight: 1
+    biomes: winter
+    cluster: {x: 1, y: 1}
+    maxCount: 3
+  biomes:
+  - biome: winter
+    enemies: 1
+    props: 1
+  - biome: boiler
+    enemies: 1
+    props: 0.8
+  - biome: cargo
+    enemies: 1
+    props: 1.6
+  - biome: luxury
+    enemies: 1.1
+    props: 0.7
+  - biome: engine
+    enemies: 0.9
+    props: 0.8
+  seed: 0
+  log: 1

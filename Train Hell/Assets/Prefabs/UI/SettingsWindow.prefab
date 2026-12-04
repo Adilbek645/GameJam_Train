@@ -124,7 +124,7 @@ GameObject:
   - component: {fileID: 6849943095232211251}
   - component: {fileID: 2104167690914779337}
   - component: {fileID: 8425153922006432325}
-  - component: {fileID: 763073252295880855}
+  - component: {fileID: 8585669248255047454}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -180,7 +180,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_Font: {fileID: 12800000, guid: 628af1f1a2f8d944b94f9f3d9913e6e6, type: 3}
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
@@ -193,7 +193,7 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "\u0417\u0432\u0443\u043A\u0438"
---- !u!114 &763073252295880855
+--- !u!114 &8585669248255047454
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -202,12 +202,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 457162656433343694}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Script: {fileID: 11500000, guid: fb150c5f7f3ae784dbf0b3ba2e17bd65, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
-  m_EffectDistance: {x: 0.5, y: -0.5}
-  m_UseGraphicAlpha: 1
+  m_EditorClassIdentifier: Assembly-CSharp::PixelOutline
+  effectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
+  diagonals: 1
+  useGraphicAlpha: 1
 --- !u!1 &496173239264321944
 GameObject:
   m_ObjectHideFlags: 0
@@ -219,7 +219,7 @@ GameObject:
   - component: {fileID: 6077192023744447112}
   - component: {fileID: 8017896283697732897}
   - component: {fileID: 1991504391850969871}
-  - component: {fileID: 2394113349026810683}
+  - component: {fileID: 5746015820141256309}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -275,7 +275,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_Font: {fileID: 12800000, guid: 628af1f1a2f8d944b94f9f3d9913e6e6, type: 3}
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
@@ -288,7 +288,7 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "\u041F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E"
---- !u!114 &2394113349026810683
+--- !u!114 &5746015820141256309
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -297,12 +297,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 496173239264321944}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Script: {fileID: 11500000, guid: fb150c5f7f3ae784dbf0b3ba2e17bd65, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
-  m_EffectDistance: {x: 0.5, y: -0.5}
-  m_UseGraphicAlpha: 1
+  m_EditorClassIdentifier: Assembly-CSharp::PixelOutline
+  effectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
+  diagonals: 1
+  useGraphicAlpha: 1
 --- !u!1 &763195365452277834
 GameObject:
   m_ObjectHideFlags: 0
@@ -618,7 +618,7 @@ GameObject:
   - component: {fileID: 8572226566569169489}
   - component: {fileID: 9066051690129152248}
   - component: {fileID: 3069894670359952616}
-  - component: {fileID: 8764222864898845718}
+  - component: {fileID: 9192335939491949480}
   m_Layer: 5
   m_Name: Value
   m_TagString: Untagged
@@ -674,8 +674,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 7
+    m_Font: {fileID: 12800000, guid: 628af1f1a2f8d944b94f9f3d9913e6e6, type: 3}
+    m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 7
@@ -687,7 +687,7 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 80%
---- !u!114 &8764222864898845718
+--- !u!114 &9192335939491949480
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -696,12 +696,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 1805334175542265301}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Script: {fileID: 11500000, guid: fb150c5f7f3ae784dbf0b3ba2e17bd65, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
-  m_EffectDistance: {x: 0.5, y: -0.5}
-  m_UseGraphicAlpha: 1
+  m_EditorClassIdentifier: Assembly-CSharp::PixelOutline
+  effectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
+  diagonals: 1
+  useGraphicAlpha: 1
 --- !u!1 &1916781929014713738
 GameObject:
   m_ObjectHideFlags: 0
@@ -886,7 +886,7 @@ GameObject:
   - component: {fileID: 5882206878629618107}
   - component: {fileID: 2733953068781982950}
   - component: {fileID: 7419431977295422798}
-  - component: {fileID: 8327721903601748354}
+  - component: {fileID: 1612954003661654993}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -942,7 +942,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_Font: {fileID: 12800000, guid: 628af1f1a2f8d944b94f9f3d9913e6e6, type: 3}
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
@@ -955,7 +955,7 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "\u041F\u043E\u043B\u043D\u044B\u0439 \u044D\u043A\u0440\u0430\u043D"
---- !u!114 &8327721903601748354
+--- !u!114 &1612954003661654993
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -964,12 +964,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 1991375556334231813}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Script: {fileID: 11500000, guid: fb150c5f7f3ae784dbf0b3ba2e17bd65, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
-  m_EffectDistance: {x: 0.5, y: -0.5}
-  m_UseGraphicAlpha: 1
+  m_EditorClassIdentifier: Assembly-CSharp::PixelOutline
+  effectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
+  diagonals: 1
+  useGraphicAlpha: 1
 --- !u!1 &2304231922909985327
 GameObject:
   m_ObjectHideFlags: 0
@@ -1778,7 +1778,7 @@ GameObject:
   - component: {fileID: 5215323335624052165}
   - component: {fileID: 3399474850837503151}
   - component: {fileID: 6323067324998983779}
-  - component: {fileID: 6988424595256007152}
+  - component: {fileID: 2068511742763200041}
   m_Layer: 5
   m_Name: Value
   m_TagString: Untagged
@@ -1834,8 +1834,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 7
+    m_Font: {fileID: 12800000, guid: 628af1f1a2f8d944b94f9f3d9913e6e6, type: 3}
+    m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 7
@@ -1847,7 +1847,7 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 80%
---- !u!114 &6988424595256007152
+--- !u!114 &2068511742763200041
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1856,12 +1856,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 4656411028235278272}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Script: {fileID: 11500000, guid: fb150c5f7f3ae784dbf0b3ba2e17bd65, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
-  m_EffectDistance: {x: 0.5, y: -0.5}
-  m_UseGraphicAlpha: 1
+  m_EditorClassIdentifier: Assembly-CSharp::PixelOutline
+  effectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
+  diagonals: 1
+  useGraphicAlpha: 1
 --- !u!1 &4860782564766148869
 GameObject:
   m_ObjectHideFlags: 0
@@ -1873,7 +1873,7 @@ GameObject:
   - component: {fileID: 421940557299193409}
   - component: {fileID: 7929101609032325986}
   - component: {fileID: 7465439907686913190}
-  - component: {fileID: 9007887669471372373}
+  - component: {fileID: 6720886801431328789}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -1929,7 +1929,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_Font: {fileID: 12800000, guid: 628af1f1a2f8d944b94f9f3d9913e6e6, type: 3}
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
@@ -1942,7 +1942,7 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "\u041D\u0430\u0437\u0430\u0434"
---- !u!114 &9007887669471372373
+--- !u!114 &6720886801431328789
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1951,12 +1951,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 4860782564766148869}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Script: {fileID: 11500000, guid: fb150c5f7f3ae784dbf0b3ba2e17bd65, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
-  m_EffectDistance: {x: 0.5, y: -0.5}
-  m_UseGraphicAlpha: 1
+  m_EditorClassIdentifier: Assembly-CSharp::PixelOutline
+  effectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
+  diagonals: 1
+  useGraphicAlpha: 1
 --- !u!1 &5477787006044835718
 GameObject:
   m_ObjectHideFlags: 0
@@ -1968,7 +1968,7 @@ GameObject:
   - component: {fileID: 6464110330981528449}
   - component: {fileID: 7486450101776442486}
   - component: {fileID: 1281053810013213733}
-  - component: {fileID: 7881702076766656073}
+  - component: {fileID: 4431194392729618212}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -2024,7 +2024,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_Font: {fileID: 12800000, guid: 628af1f1a2f8d944b94f9f3d9913e6e6, type: 3}
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
@@ -2037,7 +2037,7 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "\u0422\u0440\u044F\u0441\u043A\u0430 \u044D\u043A\u0440\u0430\u043D\u0430"
---- !u!114 &7881702076766656073
+--- !u!114 &4431194392729618212
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2046,12 +2046,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 5477787006044835718}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Script: {fileID: 11500000, guid: fb150c5f7f3ae784dbf0b3ba2e17bd65, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
-  m_EffectDistance: {x: 0.5, y: -0.5}
-  m_UseGraphicAlpha: 1
+  m_EditorClassIdentifier: Assembly-CSharp::PixelOutline
+  effectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
+  diagonals: 1
+  useGraphicAlpha: 1
 --- !u!1 &5517163414517968204
 GameObject:
   m_ObjectHideFlags: 0
@@ -2363,7 +2363,7 @@ GameObject:
   - component: {fileID: 2431252399369534764}
   - component: {fileID: 2699323422061146992}
   - component: {fileID: 320227836986537466}
-  - component: {fileID: 7843874580754364295}
+  - component: {fileID: 4982391983135697139}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -2419,7 +2419,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_Font: {fileID: 12800000, guid: 628af1f1a2f8d944b94f9f3d9913e6e6, type: 3}
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
@@ -2432,7 +2432,7 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "\u041E\u0431\u0449\u0430\u044F \u0433\u0440\u043E\u043C\u043A\u043E\u0441\u0442\u044C"
---- !u!114 &7843874580754364295
+--- !u!114 &4982391983135697139
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2441,12 +2441,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 6178651410802008589}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Script: {fileID: 11500000, guid: fb150c5f7f3ae784dbf0b3ba2e17bd65, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
-  m_EffectDistance: {x: 0.5, y: -0.5}
-  m_UseGraphicAlpha: 1
+  m_EditorClassIdentifier: Assembly-CSharp::PixelOutline
+  effectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
+  diagonals: 1
+  useGraphicAlpha: 1
 --- !u!1 &6187363617474030311
 GameObject:
   m_ObjectHideFlags: 0
@@ -2458,7 +2458,7 @@ GameObject:
   - component: {fileID: 1745581843410976149}
   - component: {fileID: 2050775699970531545}
   - component: {fileID: 7077821827625336308}
-  - component: {fileID: 8743490138427966447}
+  - component: {fileID: 3722139334816910774}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -2514,7 +2514,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_Font: {fileID: 12800000, guid: 628af1f1a2f8d944b94f9f3d9913e6e6, type: 3}
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
@@ -2527,7 +2527,7 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "\u041C\u0443\u0437\u044B\u043A\u0430"
---- !u!114 &8743490138427966447
+--- !u!114 &3722139334816910774
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2536,12 +2536,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 6187363617474030311}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Script: {fileID: 11500000, guid: fb150c5f7f3ae784dbf0b3ba2e17bd65, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
-  m_EffectDistance: {x: 0.5, y: -0.5}
-  m_UseGraphicAlpha: 1
+  m_EditorClassIdentifier: Assembly-CSharp::PixelOutline
+  effectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
+  diagonals: 1
+  useGraphicAlpha: 1
 --- !u!1 &6241299272467786330
 GameObject:
   m_ObjectHideFlags: 0
@@ -2628,7 +2628,7 @@ GameObject:
   - component: {fileID: 7551501887884670384}
   - component: {fileID: 8525530305316512342}
   - component: {fileID: 8099244676330869910}
-  - component: {fileID: 7613694588708535506}
+  - component: {fileID: 5028312594494486320}
   m_Layer: 5
   m_Name: Value
   m_TagString: Untagged
@@ -2684,8 +2684,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 7
+    m_Font: {fileID: 12800000, guid: 628af1f1a2f8d944b94f9f3d9913e6e6, type: 3}
+    m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 7
@@ -2697,7 +2697,7 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 80%
---- !u!114 &7613694588708535506
+--- !u!114 &5028312594494486320
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2706,12 +2706,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 6360875234965621739}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Script: {fileID: 11500000, guid: fb150c5f7f3ae784dbf0b3ba2e17bd65, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
-  m_EffectDistance: {x: 0.5, y: -0.5}
-  m_UseGraphicAlpha: 1
+  m_EditorClassIdentifier: Assembly-CSharp::PixelOutline
+  effectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
+  diagonals: 1
+  useGraphicAlpha: 1
 --- !u!1 &6486619267017154999
 GameObject:
   m_ObjectHideFlags: 0
@@ -2723,7 +2723,7 @@ GameObject:
   - component: {fileID: 8742379593433437623}
   - component: {fileID: 4359561863433029332}
   - component: {fileID: 6208334702591872027}
-  - component: {fileID: 7833364149820287700}
+  - component: {fileID: 2384455147201141852}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -2779,11 +2779,11 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 9
+    m_Font: {fileID: 12800000, guid: 628af1f1a2f8d944b94f9f3d9913e6e6, type: 3}
+    m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 9
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -2792,7 +2792,7 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "\u041D\u0410\u0421\u0422\u0420\u041E\u0419\u041A\u0418"
---- !u!114 &7833364149820287700
+--- !u!114 &2384455147201141852
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2801,12 +2801,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 6486619267017154999}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Script: {fileID: 11500000, guid: fb150c5f7f3ae784dbf0b3ba2e17bd65, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
-  m_EffectDistance: {x: 0.5, y: -0.5}
-  m_UseGraphicAlpha: 1
+  m_EditorClassIdentifier: Assembly-CSharp::PixelOutline
+  effectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
+  diagonals: 1
+  useGraphicAlpha: 1
 --- !u!1 &6602428243489859305
 GameObject:
   m_ObjectHideFlags: 0
@@ -3364,7 +3364,7 @@ GameObject:
   - component: {fileID: 8045650363631934467}
   - component: {fileID: 781380862535707042}
   - component: {fileID: 8786184296680354091}
-  - component: {fileID: 4900913860871507371}
+  - component: {fileID: 8025264239462147366}
   m_Layer: 5
   m_Name: Value
   m_TagString: Untagged
@@ -3420,8 +3420,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 7
+    m_Font: {fileID: 12800000, guid: 628af1f1a2f8d944b94f9f3d9913e6e6, type: 3}
+    m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 7
@@ -3433,7 +3433,7 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 80%
---- !u!114 &4900913860871507371
+--- !u!114 &8025264239462147366
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3442,12 +3442,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 7873438908017761348}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Script: {fileID: 11500000, guid: fb150c5f7f3ae784dbf0b3ba2e17bd65, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
-  m_EffectDistance: {x: 0.5, y: -0.5}
-  m_UseGraphicAlpha: 1
+  m_EditorClassIdentifier: Assembly-CSharp::PixelOutline
+  effectColor: {r: 0.04, g: 0.035, b: 0.07, a: 1}
+  diagonals: 1
+  useGraphicAlpha: 1
 --- !u!1 &7930165976404519619
 GameObject:
   m_ObjectHideFlags: 0

@@ -226,8 +226,8 @@ static class MenuBuilder
         { "Движение", "W A S D / стрелки", "Левый стик" },
         { "Прицел", "Мышь", "Правый стик" },
         { "Заклинание", "ЛКМ", "X" },
-        { "Сменить заклинание", "1–9 / колёсико", "Крестовина ← →" },
-        { "Телекинез: поднять, бросить", "ПКМ: зажать, отпустить", "LB" },
+        { "Сменить заклинание", "1–9 / колёсико", "D-pad ← →" },
+        { "Поднять и бросить", "ПКМ (держать)", "LB" },
         { "Барьер (рядом пусто)", "ПКМ", "LB" },
         { "Паровой клапан", "E", "Y" },
         { "Пауза", "Esc", "Start" },
@@ -280,8 +280,7 @@ static class MenuBuilder
         var content = Stretch("Content", root.transform);
         pm.content = content.gameObject;
         Img(Stretch("Dim", content), null, new Color(0.03f, 0.02f, 0.06f, 0.72f), false).raycastTarget = true;
-        var title = Txt(Node("Title", content, Top, new Vector2(0, -14), new Vector2(200, 20)), "ПАУЗА", 16, UIKit.Gold, TextAnchor.MiddleCenter);
-        title.GetComponent<Outline>().effectDistance = new Vector2(1f, -1f);
+        Txt(Node("Title", content, Top, new Vector2(0, -14), new Vector2(200, 20)), "ПАУЗА", 16, UIKit.Gold, TextAnchor.MiddleCenter);
 
         var main = Node("MainWindow", content, Center, new Vector2(0, -6), new Vector2(104, 92));
         Img(main, S("ui_window"), Color.white, true).raycastTarget = true;
@@ -302,7 +301,9 @@ static class MenuBuilder
         pm.settings.gameObject.SetActive(false);
         pm.controls.gameObject.SetActive(false);
 
-        Txt(Node("Hint", content, Bottom, new Vector2(0, 4), new Vector2(300, 8)), "Esc / B — назад     Start — продолжить", 6, UIKit.TextDim, TextAnchor.MiddleCenter);
+        // Подсказки — над панелью HUD, по бокам от сердца (внизу экрана их закрывал бы HUD)
+        Txt(Node("Hint", content, BottomLeft, new Vector2(8, 27), new Vector2(130, 10)), "Esc / B — назад", 6, UIKit.TextDim, TextAnchor.MiddleLeft);
+        Txt(Node("HintResume", content, BottomRight, new Vector2(-8, 27), new Vector2(130, 10)), "Start — продолжить", 6, UIKit.TextDim, TextAnchor.MiddleRight);
 
         OnClick(resume, pm.Resume);
         OnClick(settingsBtn, pm.OpenSettings);
@@ -334,7 +335,7 @@ static class MenuBuilder
         title.GetComponent<Outline>().effectDistance = new Vector2(1f, -1f);
         var shadow = title.gameObject.AddComponent<Shadow>();
         shadow.effectColor = new Color(0.35f, 0.12f, 0.2f, 1f);
-        shadow.effectDistance = new Vector2(0f, -2f);
+        shadow.effectDistance = new Vector2(0f, -3f); // тень на 1 пиксель шрифта ×3
         var bob = title.gameObject.AddComponent<UIBob>();
         bob.amplitude = new Vector2(0f, 1f);
         bob.period = 2.4f;
@@ -595,16 +596,14 @@ static class MenuBuilder
     {
         var t = rt.gameObject.AddComponent<Text>();
         t.font = UIKit.Font;
-        t.fontSize = size;
+        t.fontSize = PixelFont.Snap(size);
         t.color = color;
         t.alignment = align;
         t.text = text;
         t.horizontalOverflow = HorizontalWrapMode.Overflow;
         t.verticalOverflow = VerticalWrapMode.Overflow;
         t.raycastTarget = false;
-        var o = rt.gameObject.AddComponent<Outline>();
-        o.effectColor = UIKit.Outline;
-        o.effectDistance = new Vector2(0.5f, -0.5f);
+        rt.gameObject.AddComponent<PixelOutline>().effectColor = UIKit.Outline;
         return t;
     }
 

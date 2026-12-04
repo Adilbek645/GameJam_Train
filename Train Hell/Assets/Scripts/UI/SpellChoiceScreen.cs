@@ -43,7 +43,9 @@ public class SpellChoiceScreen : MonoBehaviour
     float pickedAt = -1f;
     int picked = -1;
     Image dim;
-    RectTransform titleRt;
+    RectTransform titleRt, infoRt;
+    Text infoText;
+    int infoShown = -1;
     Action onDone;
 
     // ---------- открыть ----------
@@ -122,12 +124,12 @@ public class SpellChoiceScreen : MonoBehaviour
 
         int n = choices.Count;
         float w = n >= 5 ? 60f : n == 4 ? 70f : 84f;
-        float h = 116f, gap = n >= 5 ? 3f : 8f;
+        float h = 84f, gap = n >= 5 ? 3f : 8f;
         float total = n * w + (n - 1) * gap;
         for (int i = 0; i < n; i++)
         {
             var c = choices[i];
-            var home = new Vector2(-total * 0.5f + w * 0.5f + i * (w + gap), -10f);
+            var home = new Vector2(-total * 0.5f + w * 0.5f + i * (w + gap), 7f);
             var p = UIKit.MakePanel(canvas, "Card" + i, new Vector2(0.5f, 0.5f), home + Vector2.up * 200f, new Vector2(w, h), UIKit.BorderDim, UIKit.Fill);
             var card = new Card { choice = c, rt = p.root, panel = p, home = home, delay = 0.08f + i * 0.07f };
             var content = p.Content;
@@ -144,10 +146,9 @@ public class SpellChoiceScreen : MonoBehaviour
             if (c.icon != null && c.frames != null && c.frames.Length > 0)
                 UIKit.Icon(window.transform, "Icon", c.icon, new Vector2(0f, 1f), new Vector2(1, -1), 1f);
 
-            // Название — в одну строку (шрифт сам уменьшается), описание — в своём блоке над точками уровня
-            UIKit.Fit(UIKit.Label(content, c.title, 9, UIKit.Text, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -44), new Vector2(w - 6, 12)), 6);
-            float descH = (h - 4f) - 57f - 18f;
-            UIKit.Fit(UIKit.Label(content, c.desc, 7, UIKit.TextDim, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0, -57), new Vector2(w - 6, descH)), 5);
+            // Название — до двух строк; описание выбранной карточки — в полосе под карточками
+            // (в узкую карточку оно не влезает: пиксельный шрифт меньше 8 не бывает)
+            UIKit.Label(content, c.title, 8, UIKit.Text, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -44), new Vector2(w - 6, 18));
 
             // Уровень заклинания точками
             if (c.spell != null)
@@ -161,6 +162,11 @@ public class SpellChoiceScreen : MonoBehaviour
             UIKit.Label(content, $"[{i + 1}]", 7, new Color(0.45f, 0.43f, 0.55f), TextAnchor.LowerCenter, new Vector2(0.5f, 0f), new Vector2(0, 1), new Vector2(w, 9));
             cards.Add(card);
         }
+
+        // Полоса с описанием выбранной карточки (над HUD)
+        var info = UIKit.MakePanel(canvas, "Info", new Vector2(0.5f, 0f), new Vector2(0f, -40f), new Vector2(300, 26), UIKit.BorderDim, UIKit.Fill);
+        infoRt = info.root;
+        infoText = UIKit.Label(info.Content, "", 8, UIKit.Text, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(290, 20));
         selected = 0;
         Sfx.Play("ui_open", 0.8f, 1f, 0f);
     }
@@ -226,7 +232,8 @@ public class SpellChoiceScreen : MonoBehaviour
 
             if (picked < 0)
             {
-                if (sel && t > 0.5f) { pos.y += 4f + Mathf.Round(Mathf.Sin(t * 5f) * 1.5f); scale = 1.06f; }
+                // Без масштаба: дробный масштаб ломает пиксели шрифта — выбранная просто приподнята
+                if (sel && t > 0.5f) pos.y += 4f + Mathf.Round(Mathf.Sin(t * 5f) * 1.5f);
             }
             else
             {
@@ -234,7 +241,7 @@ public class SpellChoiceScreen : MonoBehaviour
                 if (i == picked)
                 {
                     // Выбранная: вспышка и подлёт к центру
-                    scale = 1.06f + Mathf.Sin(Mathf.Clamp01(pt / 0.25f) * Mathf.PI) * 0.18f;
+                    scale = 1f + Mathf.Sin(Mathf.Clamp01(pt / 0.25f) * Mathf.PI) * 0.18f;
                     pos = Vector2.Lerp(pos + Vector2.up * 4f, new Vector2(0f, -4f), UIKit.EaseOutCubic(pt / 0.3f));
                     c.panel.fill.color = Color.Lerp(UIKit.Gold, UIKit.FillLight, pt / 0.35f);
                 }
@@ -261,6 +268,16 @@ public class SpellChoiceScreen : MonoBehaviour
             }
         }
         if (picked >= 0) dim.color = new Color(0.03f, 0.02f, 0.06f, Mathf.Lerp(0.72f, 0f, (t - pickedAt - 0.2f) / 0.35f));
+
+        // Описание: выезжает снизу вместе с карточками, после выбора уезжает вниз
+        if (infoShown != selected)
+        {
+            infoShown = selected;
+            infoText.text = cards[selected].choice.desc;
+        }
+        float iy = Mathf.Lerp(-40f, 25f, UIKit.EaseOutBack((t - 0.25f) / 0.4f));
+        if (picked >= 0) iy -= UIKit.EaseInCubic((t - pickedAt) / 0.35f) * 80f;
+        infoRt.anchoredPosition = UIKit.Snap(new Vector2(0f, iy));
     }
 
     void Apply(Choice c)
