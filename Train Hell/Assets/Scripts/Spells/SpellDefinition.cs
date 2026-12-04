@@ -10,6 +10,8 @@ public class SpellDefinition : ScriptableObject
     public string displayName = "Святая пуля";
     [TextArea] public string description = "Выпускает сгусток святого света в сторону курсора.";
     public Sprite icon;
+    [Tooltip("Школа магии: огонь/лёд/молния вешают статус, вторая стихия поверх даёт реакцию (см. ElementReactions)")]
+    public Element element = Element.Holy;
 
     [Header("Стрельба")]
     [Tooltip("Секунд между выстрелами")]

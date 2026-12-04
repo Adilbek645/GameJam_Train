@@ -55,6 +55,73 @@ public class GameHUD : MonoBehaviour
             hp.Died += OnDied;
             OnHeartsChanged(hp.Hearts, hp.maxHearts);
         }
+
+        caster = FindFirstObjectByType<SpellCaster>();
+        if (caster != null)
+        {
+            BuildSpellBar();
+            caster.ActiveSpellChanged += OnActiveSpellChanged;
+            OnActiveSpellChanged(caster.ActiveIndex);
+        }
+    }
+
+    void OnDestroy()
+    {
+        if (caster != null) caster.ActiveSpellChanged -= OnActiveSpellChanged;
+    }
+
+    // ---------- панель магии (снизу по центру) ----------
+    SpellCaster caster;
+    readonly List<Image> spellSlots = new List<Image>();
+    Text spellNameText;
+    static readonly Color SlotIdle = new Color(0.08f, 0.06f, 0.11f, 0.7f);
+    static readonly Color SlotActive = new Color(0.95f, 0.85f, 0.45f, 0.95f);
+
+    void BuildSpellBar()
+    {
+        var canvas = GetComponentInChildren<Canvas>().transform;
+        var bar = new GameObject("SpellBar", typeof(RectTransform)).GetComponent<RectTransform>();
+        bar.SetParent(canvas, false);
+        bar.anchorMin = bar.anchorMax = bar.pivot = new Vector2(0.5f, 0f);
+        bar.anchoredPosition = new Vector2(0f, 5f);
+
+        int n = caster.spells.Count;
+        const float slot = 16f, gap = 2f;
+        float width = n * slot + (n - 1) * gap;
+        for (int i = 0; i < n; i++)
+        {
+            var frame = new GameObject($"Slot{i}", typeof(RectTransform), typeof(Image));
+            var frt = frame.GetComponent<RectTransform>();
+            frt.SetParent(bar, false);
+            frt.anchorMin = frt.anchorMax = frt.pivot = new Vector2(0f, 0f);
+            frt.sizeDelta = new Vector2(slot, slot);
+            frt.anchoredPosition = new Vector2(-width * 0.5f + i * (slot + gap), 0f);
+            var frameImg = frame.GetComponent<Image>();
+            frameImg.color = SlotIdle;
+            spellSlots.Add(frameImg);
+
+            var icon = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+            var irt = icon.GetComponent<RectTransform>();
+            irt.SetParent(frt, false);
+            irt.anchorMin = irt.anchorMax = irt.pivot = new Vector2(0.5f, 0.5f);
+            irt.sizeDelta = new Vector2(14f, 14f);
+            var iconImg = icon.GetComponent<Image>();
+            var spell = caster.spells[i];
+            iconImg.sprite = spell != null ? spell.icon : null;
+            iconImg.preserveAspect = true;
+            iconImg.raycastTarget = false;
+        }
+
+        var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        spellNameText = CreateText(canvas, font, 8, new Vector2(0.5f, 0f), new Vector2(0f, 24f), TextAnchor.LowerCenter);
+    }
+
+    void OnActiveSpellChanged(int index)
+    {
+        for (int i = 0; i < spellSlots.Count; i++)
+            spellSlots[i].color = i == index ? SlotActive : SlotIdle;
+        var spell = caster != null ? caster.ActiveSpell : null;
+        if (spellNameText != null) spellNameText.text = spell != null ? $"{index + 1}. {spell.displayName}" : "";
     }
 
     void Update()

@@ -26,6 +26,8 @@ public class PlayerController : MonoBehaviour
 
     Rigidbody2D rb;
     SpriteRenderer sr;
+    PlayerStatus status;
+    PlayerShield shield;
     Camera cam;
     InputAction moveAction;
     bool ownsActions;
@@ -42,6 +44,8 @@ public class PlayerController : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         sr = GetComponentInChildren<SpriteRenderer>();
+        status = GetComponent<PlayerStatus>();
+        shield = GetComponent<PlayerShield>();
         cam = Camera.main;
 
         // Берём действия из InputSystem_Actions (project-wide), иначе создаём свои.
@@ -94,7 +98,11 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
-        Vector2 target = moveInput * moveSpeed;
+        // Замедление льдом и вес поднятого телекинезом предмета
+        float speedMul = 1f;
+        if (status != null) speedMul *= status.SpeedMultiplier;
+        if (shield != null && shield.IsHolding) speedMul *= shield.holdSpeedMultiplier;
+        Vector2 target = moveInput * (moveSpeed * speedMul);
         rb.linearVelocity = Vector2.MoveTowards(rb.linearVelocity, target, acceleration * Time.fixedDeltaTime);
     }
 

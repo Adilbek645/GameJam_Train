@@ -8,6 +8,8 @@ using UnityEngine;
 [RequireComponent(typeof(SpriteRenderer))]
 public class Projectile : MonoBehaviour
 {
+    const float FirePatchChance = 0.5f;
+
     SpellDefinition spell;
     Transform owner;
     Vector2 direction;
@@ -58,13 +60,22 @@ public class Projectile : MonoBehaviour
             var target = col.GetComponentInParent<IDamageable>();
             if (target != null)
             {
-                target.TakeDamage(spell.damage, direction, spell.knockback);
+                // Стихии: враги получают статусы и реакции, деревянные предметы горят
+                if (target is Enemy enemy) enemy.TakeSpellHit(spell, direction);
+                else if (target is Destructible prop) prop.TakeElementalDamage(spell.damage, spell.element, direction);
+                else target.TakeDamage(spell.damage, direction, spell.knockback);
                 hitsLeft--;
                 if (hitsLeft > 0) continue;
             }
+            // Огненный шар, разбившийся о стену или предмет, поджигает пол (горит только для врагов)
+            if (spell.element == Element.Fire && !(target is Enemy) && Random.value < FirePatchChance)
+                FirePatch.Spawn(hitPoint - direction * 0.3f, false);
             Explode(hitPoint);
             return;
         }
+
+        // Ледяная магия гасит горящий пол по пути
+        if (spell.element == Element.Ice) FirePatch.Extinguish(pos, spell.hitRadius * spell.scale);
 
         transform.position = pos + direction * distance;
         if (age >= spell.lifetime) { Explode(transform.position); return; }

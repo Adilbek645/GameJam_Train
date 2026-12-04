@@ -21,7 +21,11 @@ public static class EnemySetup
     const string UnlitSpriteMat = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat";
 
     static readonly string[] EnemyNames =
-        { "snow_spirit", "ice_golem", "fire_imp", "stoker", "rat", "loader", "guard", "ghost" };
+        { "snow_spirit", "ice_golem", "fire_imp", "stoker", "rat", "loader", "guard", "ghost", "ice_mite", "conductor" };
+
+    const string AttacksDir = "Assets/Enemies/Attacks";
+    /// <summary>Поднять, если поменялись роли в ApplyCombatRoles — тогда они перепишутся в ассетах один раз.</summary>
+    const int CombatRolesVersion = 1;
 
     [InitializeOnLoadMethod]
     static void AutoSetupOnce()
@@ -66,6 +70,13 @@ public static class EnemySetup
             def.attackFrames = Frames(name, "attack", 2);
             def.deathFrames = Frames(name, "death", 4);
             if (def.bulletSprite == null) def.bulletSprite = Bullet(BulletFor(name));
+            if (name == "conductor")
+            {
+                def.attackFrames = Frames(name, "charge", 3);
+                def.phaseTwoFrames = Frames(name, "phase", 3);
+                def.attackRotation = EnsureConductorAttacks();
+            }
+            ApplyCombatRoles(def, name);
             EditorUtility.SetDirty(def);
             result[name] = def;
         }
@@ -77,7 +88,7 @@ public static class EnemySetup
     {
         switch (name)
         {
-            case "ice_golem": case "loader": return "bullet_big";
+            case "ice_golem": case "loader": case "conductor": return "bullet_big";
             case "stoker": return "bullet_long";
             default: return "bullet_small";
         }
@@ -148,7 +159,134 @@ public static class EnemySetup
                 d.bulletsPerVolley = 2; d.volleys = 12; d.volleyInterval = 0.16f; d.rotationStep = 160f;
                 d.bulletSpeed = 3.5f; d.bulletRadius = 0.15f; d.moveWhileAttacking = 0.3f;
                 break;
+            case "ice_mite": // мелкий и быстрый, кусает вплотную (только ближний бой)
+                d.displayName = "Ледяной клещ";
+                d.maxHealth = 12; d.moveSpeed = 3f; d.bodyRadius = 0.24f; d.knockbackScale = 1.3f; d.walkFps = 10f;
+                d.movement = EnemyMovement.Swarm;
+                d.attack = EnemyAttack.None;
+                break;
+            case "conductor": // босс локомотива: пар, сигнальный фонарь, таран; со второй фазой
+                d.displayName = "Машинист";
+                d.maxHealth = 600; d.moveSpeed = 1.3f; d.bodyRadius = 0.45f; d.contactDamage = 1; d.knockbackScale = 0.1f;
+                d.walkFps = 7f;
+                d.movement = EnemyMovement.KeepDistance; d.preferredDistance = 3.5f;
+                d.attack = EnemyAttack.None; // атаки — в attackRotation
+                d.phaseTwoAt = 0.5f; d.phaseTwoCooldownMultiplier = 0.6f; d.phaseTwoSpeedMultiplier = 1.4f;
+                break;
         }
+    }
+
+    /// <summary>
+    /// Роли и стихии всех врагов. Ближний — только вплотную, Дальний — только издалека, Гибрид — и так и так.
+    /// Применяется к ассетам один раз (по CombatRolesVersion), дальше числа можно править в инспекторе.
+    /// </summary>
+    static void ApplyCombatRoles(EnemyDefinition d, string name)
+    {
+        if (d.combatRolesVersion >= CombatRolesVersion) return;
+        d.combatRolesVersion = CombatRolesVersion;
+        switch (name)
+        {
+            case "snow_spirit": // ДАЛЬНИЙ. Ледяной веер — замедляет мага
+                SetElements(d, Element.Ice, Element.Fire, Element.Ice);
+                break;
+            case "ice_golem": // ГИБРИД. Вплотную — удар по кругу, издалека — ледяное кольцо
+                SetElements(d, Element.Ice, Element.Fire, Element.Ice);
+                Melee(d, 1.3f, 360f, 0.55f, 1.8f, 8f, Element.Ice);
+                break;
+            case "fire_imp": // БЛИЖНИЙ. Огненный рывок и когти — под магом загорается пол
+                SetElements(d, Element.Fire, Element.Ice, Element.Fire);
+                Melee(d, 0.9f, 120f, 0.25f, 0.9f, 5f, Element.Fire);
+                break;
+            case "stoker": // ГИБРИД. Вплотную — лопатой, издалека — очередь горящего угля (жжёт укрытия)
+                SetElements(d, Element.Fire, Element.Ice, Element.Fire);
+                Melee(d, 1.2f, 140f, 0.35f, 1.4f, 7f, Element.None);
+                break;
+            case "rat": // БЛИЖНИЙ. Рой: рывки-укусы
+                SetElements(d, Element.None, Element.Fire, Element.None);
+                break;
+            case "loader": // ГИБРИД. Издалека — бросает ящики, вплотную — толкает плечом очень далеко
+                SetElements(d, Element.None, Element.Lightning, Element.Wind);
+                Melee(d, 1.3f, 150f, 0.45f, 2f, 11f, Element.None);
+                break;
+            case "guard": // ДАЛЬНИЙ. Электро-очереди — после попадания маг на миг без магии
+                SetElements(d, Element.Lightning, Element.Wind, Element.Lightning);
+                break;
+            case "ghost": // ДАЛЬНИЙ. Теневая спираль — летит сквозь стены, укрытия и щит
+                SetElements(d, Element.Shadow, Element.Holy, Element.Wind);
+                break;
+            case "ice_mite": // БЛИЖНИЙ. Ледяной укус — замедляет
+                SetElements(d, Element.Ice, Element.Fire, Element.Ice);
+                Melee(d, 0.85f, 120f, 0.22f, 0.9f, 4f, Element.Ice);
+                break;
+            case "conductor": // ГИБРИД-БОСС. Вплотную — фонарём, издалека — по очереди пар, сигнал, таран
+                SetElements(d, Element.None, Element.None, Element.None);
+                Melee(d, 1.4f, 200f, 0.45f, 1.6f, 9f, Element.None);
+                break;
+        }
+    }
+
+    static void SetElements(EnemyDefinition d, Element damage, Element weakness, Element resistance)
+    {
+        d.damageElement = damage;
+        d.weakness = weakness;
+        d.resistance = resistance;
+    }
+
+    static void Melee(EnemyDefinition d, float range, float arc, float windup, float cooldown, float knockback, Element element)
+    {
+        d.hasMelee = true;
+        d.meleeRange = range;
+        d.meleeArc = arc;
+        d.meleeDamage = 1;
+        d.meleeWindup = windup;
+        d.meleeCooldown = cooldown;
+        d.meleeKnockback = knockback;
+        d.meleeElement = element;
+    }
+
+    /// <summary>Три атаки машиниста (отдельные ассеты в Assets/Enemies/Attacks). Числа существующих не трогаем.</summary>
+    static EnemyDefinition[] EnsureConductorAttacks()
+    {
+        EnsureFolder(AttacksDir);
+        return new[]
+        {
+            Attack("conductor_steam", "Пар из котла", Frames("conductor", "steam", 3), a =>
+            {
+                a.attack = EnemyAttack.Ring; a.damageElement = Element.Fire;
+                a.attackRange = 9; a.attackCooldown = 2.2f; a.windupTime = 0.7f;
+                a.bulletsPerVolley = 16; a.volleys = 3; a.volleyInterval = 0.3f; a.rotationStep = 11.25f;
+                a.bulletSpeed = 3.2f; a.bulletRadius = 0.22f; a.bulletSprite = Bullet("bullet_big");
+            }),
+            Attack("conductor_signal", "Сигнальный фонарь", Frames("conductor", "signal", 3), a =>
+            {
+                a.attack = EnemyAttack.Fan; a.damageElement = Element.Lightning;
+                a.attackRange = 11; a.attackCooldown = 1.8f; a.windupTime = 0.5f;
+                a.bulletsPerVolley = 3; a.spreadAngle = 24; a.volleys = 4; a.volleyInterval = 0.15f;
+                a.bulletSpeed = 7f; a.bulletRadius = 0.13f; a.bulletRotates = true; a.bulletSprite = Bullet("bullet_long");
+            }),
+            Attack("conductor_charge", "Таран", Frames("conductor", "charge", 3), a =>
+            {
+                a.attack = EnemyAttack.Dash; a.damageElement = Element.None;
+                a.attackRange = 7; a.attackCooldown = 2.2f; a.windupTime = 0.6f;
+                a.dashSpeed = 13f; a.dashDuration = 0.45f;
+            }),
+        };
+    }
+
+    static EnemyDefinition Attack(string file, string title, Sprite[] frames, System.Action<EnemyDefinition> configure)
+    {
+        string path = $"{AttacksDir}/{file}.asset";
+        var a = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(path);
+        if (a == null)
+        {
+            a = ScriptableObject.CreateInstance<EnemyDefinition>();
+            a.displayName = title;
+            configure(a);
+            AssetDatabase.CreateAsset(a, path);
+        }
+        a.attackFrames = frames;
+        EditorUtility.SetDirty(a);
+        return a;
     }
 
     // ================= Сцена =================

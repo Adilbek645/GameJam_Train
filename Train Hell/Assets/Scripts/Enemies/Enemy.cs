@@ -6,8 +6,10 @@ using UnityEngine;
 /// <summary>
 /// Враг с простым ИИ на конечном автомате:
 ///   Появление (мигает, неуязвим) → Движение (по стилю из EnemyDefinition) →
-///   Замах (стоит, глаза горят — время игроку среагировать) → Атака (пули / рывок) → снова Движение.
-/// Атакует только если видит игрока (стены и мебель — укрытия), иначе обходит сбоку.
+///   Замах (стоит, глаза горят — время игроку среагировать) → Атака (пули / рывок / удар) → снова Движение.
+/// Атакует издалека только если видит игрока (стены и мебель — укрытия), иначе обходит сбоку.
+/// Если у врага есть ближний бой — бьёт, когда игрок подошёл вплотную (гибрид: и вблизи, и издалека).
+/// Стихии: на враге может висеть статус (огонь/лёд/молния), вторая стихия поверх даёт реакцию (см. ElementReactions).
 /// </summary>
 public class Enemy : MonoBehaviour, IDamageable
 {
@@ -21,12 +23,19 @@ public class Enemy : MonoBehaviour, IDamageable
     const float CenterHeight = 0.45f;
     const float HurtFlashTime = 0.06f;
     const float SeparationRadius = 0.8f;
+    const float MeleeRecoverTime = 0.25f;
 
     enum State { Spawning, Moving, Windup, Attacking, Dashing, Dead }
 
     public EnemyDefinition Definition { get; private set; }
     public Vector2 Center => (Vector2)transform.position + Vector2.up * CenterHeight;
     public bool IsAlive => state != State.Dead;
+    public float Health => health;
+
+    /// <summary>Стихия, висящая на враге (None — нет).</summary>
+    public Element Status { get; private set; }
+    public bool IsStunned => stunTimer > 0f;
+    public bool InPhaseTwo { get; private set; }
 
     Material material;
     SpriteRenderer sr;
@@ -34,9 +43,13 @@ public class Enemy : MonoBehaviour, IDamageable
     Collider2D body;
 
     State state;
-    float stateTimer, health, cooldown, animTime, hurtTimer;
+    float stateTimer, health, cooldown, meleeCooldown, animTime, hurtTimer;
     float strafeSign = 1f, strafeTimer, stuckTimer, losTimer, wanderTimer, seed;
+    float statusTimer, burnTimer, stunTimer;
     bool hasLineOfSight = true;
+    bool meleeSwing;
+    int rotationIndex;
+    EnemyDefinition atk; // откуда берутся параметры текущей атаки (сам враг или атака босса)
     Vector2 knockVelocity, dashDirection, wanderTarget;
 
     static readonly RaycastHit2D[] losHits = new RaycastHit2D[8];
@@ -75,6 +88,7 @@ public class Enemy : MonoBehaviour, IDamageable
     void Init(EnemyDefinition def, Material mat, SpriteRenderer renderer, Rigidbody2D body2D, Collider2D col)
     {
         Definition = def;
+        atk = def;
         material = mat;
         sr = renderer;
         rb = body2D;
@@ -83,6 +97,7 @@ public class Enemy : MonoBehaviour, IDamageable
         state = State.Spawning;
         stateTimer = SpawnTime;
         cooldown = def.attackCooldown * UnityEngine.Random.Range(0.4f, 1f); // чтобы не стреляли все разом
+        meleeCooldown = def.meleeWindup;
         seed = UnityEngine.Random.value * 100f;
         strafeSign = UnityEngine.Random.value < 0.5f ? -1f : 1f;
         All.Add(this);
@@ -97,6 +112,10 @@ public class Enemy : MonoBehaviour, IDamageable
         float dt = Time.deltaTime;
         animTime += dt;
         hurtTimer -= dt;
+        stunTimer -= dt;
+        UpdateStatus(dt);
+        if (state == State.Dead) { UpdateSprite(); return; }
+
         var player = PlayerHealth.Instance;
         bool playerAlive = player != null && !player.IsDead;
 
@@ -110,13 +129,12 @@ public class Enemy : MonoBehaviour, IDamageable
 
             case State.Moving:
                 cooldown -= dt;
-                if (playerAlive && cooldown <= 0f && Definition.attack != EnemyAttack.None
-                    && Vector2.Distance(Center, player.HitCenter) <= Definition.attackRange
-                    && (Definition.attack == EnemyAttack.Dash || hasLineOfSight))
-                    BeginWindup(player);
+                meleeCooldown -= dt;
+                if (playerAlive && !IsStunned) TryStartAttack(player);
                 break;
 
             case State.Windup:
+                if (IsStunned) { CancelAttack(); break; }
                 stateTimer -= dt;
                 if (stateTimer <= 0f) ReleaseAttack();
                 break;
@@ -125,16 +143,52 @@ public class Enemy : MonoBehaviour, IDamageable
                 stateTimer -= dt;
                 if (stateTimer <= 0f) EndAttack();
                 break;
-
-            case State.Dead:
-                UpdateSprite();
-                return;
         }
 
         if (playerAlive) TryContactDamage(player);
+        if (state != State.Spawning) sr.color = StatusColor();
         UpdateFacing(player);
         UpdateSprite();
     }
+
+    void TryStartAttack(PlayerHealth player)
+    {
+        var d = Definition;
+        float dist = Vector2.Distance(Center, player.HitCenter);
+
+        // Вплотную — бьём (гибриды предпочитают удар выстрелу)
+        if (d.hasMelee && meleeCooldown <= 0f && dist <= d.meleeRange + player.hitRadius)
+        {
+            BeginWindup(player, true);
+            return;
+        }
+
+        var next = PeekAttack();
+        if (cooldown <= 0f && next.attack != EnemyAttack.None && dist <= next.attackRange
+            && (next.attack == EnemyAttack.Dash || hasLineOfSight))
+            BeginWindup(player, false);
+    }
+
+    EnemyDefinition PeekAttack()
+    {
+        var r = Definition.attackRotation;
+        if (r == null || r.Length == 0) return Definition;
+        var a = r[rotationIndex % r.Length];
+        return a != null ? a : Definition;
+    }
+
+    float SpeedMultiplier
+    {
+        get
+        {
+            if (IsStunned) return 0f;
+            float m = InPhaseTwo ? Definition.phaseTwoSpeedMultiplier : 1f;
+            if (Status == Element.Ice) m *= ElementReactions.ChillSpeedMultiplier;
+            return m;
+        }
+    }
+
+    float CooldownMultiplier => InPhaseTwo ? Definition.phaseTwoCooldownMultiplier : 1f;
 
     void FixedUpdate()
     {
@@ -158,10 +212,10 @@ public class Enemy : MonoBehaviour, IDamageable
                 v = Vector2.zero;
                 break;
             case State.Dashing:
-                v = dashDirection * Definition.dashSpeed;
+                v = dashDirection * atk.dashSpeed * SpeedMultiplier;
                 break;
             case State.Attacking:
-                v = Steering(player, fdt) * Definition.moveWhileAttacking;
+                v = meleeSwing ? Vector2.zero : Steering(player, fdt) * Definition.moveWhileAttacking;
                 break;
             default:
                 v = Steering(player, fdt);
@@ -225,7 +279,7 @@ public class Enemy : MonoBehaviour, IDamageable
         }
         else stuckTimer = 0f;
 
-        return desired.sqrMagnitude > 0.0001f ? desired.normalized * Definition.moveSpeed : Vector2.zero;
+        return desired.sqrMagnitude > 0.0001f ? desired.normalized * (Definition.moveSpeed * SpeedMultiplier) : Vector2.zero;
     }
 
     Vector2 Wander(PlayerHealth player, float fdt)
@@ -281,10 +335,16 @@ public class Enemy : MonoBehaviour, IDamageable
     }
 
     // ================= Атаки =================
-    void BeginWindup(PlayerHealth player)
+    void BeginWindup(PlayerHealth player, bool melee)
     {
+        meleeSwing = melee;
+        if (!melee)
+        {
+            atk = PeekAttack();
+            rotationIndex++;
+        }
         state = State.Windup;
-        stateTimer = Definition.windupTime;
+        stateTimer = melee ? Definition.meleeWindup : atk.windupTime;
         animTime = 0f;
         dashDirection = (player.HitCenter - Center).normalized;
     }
@@ -292,10 +352,15 @@ public class Enemy : MonoBehaviour, IDamageable
     void ReleaseAttack()
     {
         animTime = 0f;
-        if (Definition.attack == EnemyAttack.Dash)
+        if (meleeSwing)
+        {
+            state = State.Attacking;
+            StartCoroutine(MeleeStrike());
+        }
+        else if (atk.attack == EnemyAttack.Dash)
         {
             state = State.Dashing;
-            stateTimer = Definition.dashDuration;
+            stateTimer = atk.dashDuration;
         }
         else
         {
@@ -307,12 +372,41 @@ public class Enemy : MonoBehaviour, IDamageable
     void EndAttack()
     {
         state = State.Moving;
-        cooldown = Definition.attackCooldown * UnityEngine.Random.Range(0.8f, 1.2f);
+        if (meleeSwing) meleeCooldown = Definition.meleeCooldown * UnityEngine.Random.Range(0.8f, 1.2f) * CooldownMultiplier;
+        else cooldown = atk.attackCooldown * UnityEngine.Random.Range(0.8f, 1.2f) * CooldownMultiplier;
+        meleeSwing = false;
+    }
+
+    void CancelAttack()
+    {
+        StopAllCoroutines();
+        EndAttack();
+    }
+
+    IEnumerator MeleeStrike()
+    {
+        var d = Definition;
+        Vector2 dir = dashDirection;
+        CombatFx.Play(CombatFx.Instance != null ? CombatFx.Instance.sparks : null,
+                      Center + dir * d.meleeRange * 0.6f, 1.2f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+
+        var player = PlayerHealth.Instance;
+        if (player != null && !player.IsDead)
+        {
+            Vector2 to = player.HitCenter - Center;
+            bool inReach = to.magnitude <= d.meleeRange + player.hitRadius;
+            bool inArc = d.meleeArc >= 359f || Vector2.Angle(dir, to) <= d.meleeArc * 0.5f;
+            if (inReach && inArc && !PlayerShield.TryBlockMelee(Center, d.meleeElement)
+                && player.TakeHit(d.meleeDamage, to, d.meleeKnockback))
+                PlayerStatus.ApplyHit(d.meleeElement, player.HitCenter);
+        }
+        yield return new WaitForSeconds(MeleeRecoverTime);
+        EndAttack();
     }
 
     IEnumerator FirePattern()
     {
-        var d = Definition;
+        var d = atk;
         int volleys = Mathf.Max(1, d.volleys);
         var wait = new WaitForSeconds(d.volleyInterval);
 
@@ -352,7 +446,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
     void FireFan(float centerAngle)
     {
-        var d = Definition;
+        var d = atk;
         int count = Mathf.Max(1, d.bulletsPerVolley);
         for (int i = 0; i < count; i++)
         {
@@ -363,9 +457,9 @@ public class Enemy : MonoBehaviour, IDamageable
 
     void Fire(float angleDeg)
     {
-        float a = (angleDeg + UnityEngine.Random.Range(-Definition.inaccuracy, Definition.inaccuracy)) * Mathf.Deg2Rad;
+        float a = (angleDeg + UnityEngine.Random.Range(-atk.inaccuracy, atk.inaccuracy)) * Mathf.Deg2Rad;
         var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-        EnemyBullet.Spawn(Definition, Center + dir * 0.25f, dir, material);
+        EnemyBullet.Spawn(atk, Center + dir * 0.25f, dir, material);
     }
 
     float AngleToPlayer()
@@ -377,10 +471,72 @@ public class Enemy : MonoBehaviour, IDamageable
 
     void TryContactDamage(PlayerHealth player)
     {
-        if (Definition.contactDamage <= 0 || state == State.Spawning) return;
+        if (Definition.contactDamage <= 0 || state == State.Spawning || IsStunned) return;
+        if (PlayerShield.BarrierActive) return;
         Vector2 d = player.HitCenter - Center;
-        if (d.sqrMagnitude <= Sq(Definition.bodyRadius + player.hitRadius))
-            player.TakeHit(Definition.contactDamage, d);
+        if (d.sqrMagnitude <= Sq(Definition.bodyRadius + player.hitRadius)
+            && player.TakeHit(Definition.contactDamage, d))
+            PlayerStatus.ApplyHit(state == State.Dashing ? atk.damageElement : Definition.damageElement, player.HitCenter);
+    }
+
+    // ================= Стихии =================
+    /// <summary>Попадание заклинанием игрока: урон с учётом слабостей, статусы и реакции.</summary>
+    public void TakeSpellHit(SpellDefinition spell, Vector2 direction)
+    {
+        ElementReactions.ApplyHit(this, spell.element, spell.damage, direction, spell.knockback);
+    }
+
+    public float DamageMultiplier(Element e)
+    {
+        if (e == Element.None) return 1f;
+        if (e == Definition.weakness) return 1.5f;
+        if (e == Definition.resistance) return 0.5f;
+        return 1f;
+    }
+
+    /// <summary>Повесить статус стихии (огонь, лёд, молния). Невосприимчивые к стихии его не получают.</summary>
+    public void SetStatus(Element e, float duration)
+    {
+        if (!IsAlive || e == Definition.resistance) return;
+        if (e != Element.Fire && e != Element.Ice && e != Element.Lightning) return;
+        if (Status != e) burnTimer = ElementReactions.BurnTickInterval;
+        Status = e;
+        statusTimer = Mathf.Max(statusTimer, duration);
+    }
+
+    public void ClearStatus()
+    {
+        Status = Element.None;
+        statusTimer = 0f;
+    }
+
+    public void Stun(float seconds)
+    {
+        if (!IsAlive) return;
+        stunTimer = Mathf.Max(stunTimer, seconds);
+    }
+
+    void UpdateStatus(float dt)
+    {
+        if (Status == Element.None) return;
+        statusTimer -= dt;
+        if (statusTimer <= 0f) { ClearStatus(); return; }
+        if (Status == Element.Fire)
+        {
+            burnTimer -= dt;
+            if (burnTimer <= 0f)
+            {
+                burnTimer = ElementReactions.BurnTickInterval;
+                TakeDamage(ElementReactions.BurnDamagePerTick, Vector2.zero, 0f);
+            }
+        }
+    }
+
+    Color StatusColor()
+    {
+        if (IsStunned) return new Color(0.7f, 0.7f, 0.75f);
+        if (Status == Element.None) return Color.white;
+        return Color.Lerp(Color.white, Elements.Tint(Status), 0.6f);
     }
 
     // ================= Урон и смерть =================
@@ -391,7 +547,16 @@ public class Enemy : MonoBehaviour, IDamageable
         hurtTimer = HurtFlashTime;
         if (hitDirection.sqrMagnitude > 0f)
             knockVelocity += hitDirection.normalized * knockback * Definition.knockbackScale * 2f;
-        if (health <= 0f) Die();
+        if (health <= 0f) { Die(); return; }
+
+        if (!InPhaseTwo && Definition.phaseTwoAt > 0f && health <= Definition.maxHealth * Definition.phaseTwoAt)
+        {
+            InPhaseTwo = true;
+            Stun(0.6f);
+            CombatFx.Play(CombatFx.Instance != null ? CombatFx.Instance.steam : null, Center, 2.5f);
+            FloatingText.Show("Вторая фаза!", Center + Vector2.up * 0.4f, new Color(1f, 0.5f, 0.4f));
+            CameraFollow.Shake(0.2f, 0.25f);
+        }
     }
 
     void Die()
@@ -399,6 +564,7 @@ public class Enemy : MonoBehaviour, IDamageable
         state = State.Dead;
         animTime = 0f;
         StopAllCoroutines();
+        ClearStatus();
         body.enabled = false;
         if (rb.bodyType == RigidbodyType2D.Dynamic) rb.linearVelocity = Vector2.zero;
         sr.color = Color.white;
@@ -428,12 +594,16 @@ public class Enemy : MonoBehaviour, IDamageable
         }
         if (hurtTimer > 0f && d.deathFrames != null && d.deathFrames.Length > 0) { sr.sprite = d.deathFrames[0]; return; }
 
-        bool hasAttack = d.attackFrames != null && d.attackFrames.Length >= 2;
-        if (hasAttack && state == State.Windup) { sr.sprite = d.attackFrames[0]; return; }
-        if (hasAttack && (state == State.Dashing || (state == State.Attacking && animTime < 0.25f))) { sr.sprite = d.attackFrames[1]; return; }
+        // Кадры атаки: у удара — свои (самого врага), у выстрела/рывка — из ассета текущей атаки
+        var frames = meleeSwing ? d.attackFrames : atk.attackFrames;
+        if (frames == null || frames.Length < 2) frames = d.attackFrames;
+        bool hasAttack = frames != null && frames.Length >= 2;
+        if (hasAttack && state == State.Windup) { sr.sprite = frames[0]; return; }
+        if (hasAttack && (state == State.Dashing || (state == State.Attacking && animTime < 0.25f))) { sr.sprite = frames[frames.Length - 1]; return; }
 
-        if (d.walkFrames == null || d.walkFrames.Length == 0) return;
-        sr.sprite = d.walkFrames[Mathf.FloorToInt(animTime * d.walkFps) % d.walkFrames.Length];
+        var walk = InPhaseTwo && d.phaseTwoFrames != null && d.phaseTwoFrames.Length > 0 ? d.phaseTwoFrames : d.walkFrames;
+        if (walk == null || walk.Length == 0) return;
+        sr.sprite = walk[Mathf.FloorToInt(animTime * d.walkFps) % walk.Length];
     }
 
     static float Sq(float v) => v * v;
@@ -445,5 +615,10 @@ public class Enemy : MonoBehaviour, IDamageable
         Gizmos.DrawWireSphere(Center, Definition.attackRange);
         Gizmos.color = Color.green;
         Gizmos.DrawWireSphere(Center, Definition.preferredDistance);
+        if (Definition.hasMelee)
+        {
+            Gizmos.color = Color.red;
+            Gizmos.DrawWireSphere(Center, Definition.meleeRange);
+        }
     }
 }

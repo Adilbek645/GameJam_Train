@@ -20,7 +20,7 @@ public class Wave
 /// <summary>
 /// Волны врагов в вагоне: следующая волна — когда все враги убиты; после последней — «Вагон зачищен».
 /// Враги появляются в случайных свободных местах пола, не ближе minDistanceFromPlayer к игроку.
-/// Отладка (в редакторе): клавиши 1–8 спавнят врагов из debugEnemies рядом с игроком.
+/// Отладка (в редакторе): клавиши F1–F10 спавнят врагов из debugEnemies рядом с игроком (цифры 1–5 — выбор магии).
 /// </summary>
 public class WaveSpawner : MonoBehaviour
 {
@@ -39,11 +39,11 @@ public class WaveSpawner : MonoBehaviour
     public Rect flyBounds = new Rect(0.7f, 1.1f, 30.6f, 7.6f);
     public float minDistanceFromPlayer = 5f;
 
-    [Header("Отладка: клавиши 1–8")]
+    [Header("Отладка: клавиши F1–F10")]
     public List<EnemyDefinition> debugEnemies = new List<EnemyDefinition>();
 
     static readonly Collider2D[] overlap = new Collider2D[4];
-    static readonly Key[] DebugKeys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9 };
+    static readonly Key[] DebugKeys = { Key.F1, Key.F2, Key.F3, Key.F4, Key.F5, Key.F6, Key.F7, Key.F8, Key.F9, Key.F10 };
 
     void Awake()
     {

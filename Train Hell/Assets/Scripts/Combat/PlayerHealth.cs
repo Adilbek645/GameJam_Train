@@ -49,13 +49,13 @@ public class PlayerHealth : MonoBehaviour
     }
 
     /// <summary>Получить урон. Возвращает true, если урон прошёл.</summary>
-    public bool TakeHit(int damage, Vector2 fromDirection)
+    public bool TakeHit(int damage, Vector2 fromDirection, float push = 4f)
     {
         if (IsInvulnerable || damage <= 0) return false;
         Hearts = Mathf.Max(0, Hearts - damage);
         HeartsChanged?.Invoke(Hearts, maxHearts);
         CameraFollow.Shake(0.15f, 0.18f);
-        if (rb != null) rb.linearVelocity += fromDirection.normalized * 4f;
+        if (rb != null) rb.linearVelocity += fromDirection.normalized * push;
 
         if (Hearts <= 0) Die();
         else invulnTimer = invulnerableTime;

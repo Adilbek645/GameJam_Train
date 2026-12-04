@@ -10,7 +10,7 @@ public enum EnemyMovement
 
 public enum EnemyAttack
 {
-    None,
+    [Tooltip("Без атаки издалека (только ближний бой / касание)")] None,
     [Tooltip("Веер пуль в сторону игрока (1 пуля + несколько залпов = прицельная очередь)")] Fan,
     [Tooltip("Кольцо пуль во все стороны")] Ring,
     [Tooltip("Вращающаяся спираль пуль")] Spiral,
@@ -88,4 +88,41 @@ public class EnemyDefinition : ScriptableObject
     [Header("Рывок (Dash)")]
     public float dashSpeed = 10f;
     public float dashDuration = 0.3f;
+
+    [Header("Стихии")]
+    [Tooltip("Стихия пуль, рывка и касания: огонь поджигает пол, лёд замедляет, молния блокирует магию, тень летит сквозь укрытия")]
+    public Element damageElement = Element.None;
+    [Tooltip("Получает ×1.5 урона от этой стихии")]
+    public Element weakness = Element.None;
+    [Tooltip("Получает ×0.5 урона от этой стихии и не получает её статус")]
+    public Element resistance = Element.None;
+
+    [Header("Ближний бой (удар вплотную)")]
+    [Tooltip("Бьёт, если игрок подошёл вплотную. Вместе с атакой выше — враг бьёт и вблизи, и издалека")]
+    public bool hasMelee;
+    [Tooltip("Дальность удара от центра тела, юниты")]
+    public float meleeRange = 1.1f;
+    [Tooltip("Ширина удара, градусы (360 — удар по кругу)")]
+    public float meleeArc = 120f;
+    public int meleeDamage = 1;
+    [Tooltip("Замах — время отскочить")]
+    public float meleeWindup = 0.35f;
+    public float meleeCooldown = 1.3f;
+    [Tooltip("Насколько отбрасывает игрока")]
+    public float meleeKnockback = 6f;
+    public Element meleeElement = Element.None;
+
+    [Header("Босс: набор атак и вторая фаза")]
+    [Tooltip("Если задано — атаки берутся отсюда по очереди (параметры атаки, пули и кадры атаки из этих ассетов)")]
+    public EnemyDefinition[] attackRotation;
+    [Tooltip("Доля здоровья, при которой начинается вторая фаза (0 — нет)")]
+    [Range(0f, 1f)] public float phaseTwoAt = 0f;
+    [Tooltip("Множитель пауз между атаками во второй фазе")]
+    public float phaseTwoCooldownMultiplier = 0.6f;
+    [Tooltip("Множитель скорости во второй фазе")]
+    public float phaseTwoSpeedMultiplier = 1.4f;
+    public Sprite[] phaseTwoFrames;
+
+    [HideInInspector, Tooltip("Версия автонастройки ролей (для EnemySetup)")]
+    public int combatRolesVersion;
 }

@@ -9,8 +9,8 @@ public class PixelArtImporter : AssetPostprocessor
 {
     public const int PixelsPerUnit = 16;
 
-    // Pivot по центру: тайлы, пули, иконки интерфейса
-    static readonly string[] TileFolders = { "Assets/Art/Tilesets/Tiles/", "Assets/Art/Bullets/", "Assets/Art/UI/" };
+    // Pivot по центру: тайлы, пули, иконки интерфейса, эффекты магии
+    static readonly string[] TileFolders = { "Assets/Art/Tilesets/Tiles/", "Assets/Art/Bullets/", "Assets/Art/UI/", "Assets/Art/FX/" };
     static readonly string[] SpriteFolders = { "Assets/Art/Props/", "Assets/Chaarcters/Player/Sprites/", "Assets/Chaarcters/Enemies/Sprites/" };
     // Только нужные паки эффектов (весь Gigapack не трогаем — он огромный)
     public static readonly string[] VfxFolders = { "Assets/Effects/Holy VFX 01/Separated Frames/" };

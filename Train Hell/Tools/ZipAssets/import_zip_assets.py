@@ -1,0 +1,79 @@
+"""
+Нарезает нужные кадры из набора train-assets-16px (распакованного) в отдельные PNG проекта:
+  * новые враги: ледяной клещ (ice_mite) и машинист-босс (conductor);
+  * снаряды и эффекты магии: огонь, лёд, ветер, молния, пар, искры, дым;
+  * иконки заклинаний для HUD;
+  * кольцо магического барьера (рисуется кодом).
+
+Запуск: python import_zip_assets.py <папка_распакованного_архива> <папка_проекта_Train_Hell>
+"""
+import json
+import os
+import sys
+from PIL import Image, ImageDraw
+
+src, project = sys.argv[1], sys.argv[2]
+atlas = json.load(open(os.path.join(src, "atlas.json"), encoding="utf-8"))["atlases"]
+
+ENEMIES = os.path.join(project, "Assets", "Chaarcters", "Enemies", "Sprites")
+FX = os.path.join(project, "Assets", "Art", "FX")
+UI = os.path.join(project, "Assets", "Art", "UI")
+
+
+def frames(sheet, clip):
+    img = Image.open(os.path.join(src, sheet)).convert("RGBA")
+    return [img.crop((x, y, x + w, y + h)) for x, y, w, h in atlas[sheet]["clips"][clip]["frames"]]
+
+
+def save(images, folder, prefix):
+    os.makedirs(folder, exist_ok=True)
+    for i, im in enumerate(images):
+        im.save(os.path.join(folder, f"{prefix}{i}.png"))
+
+
+def silhouette(im):
+    """Белый силуэт — проект использует deathFrames[0] как вспышку при попадании."""
+    out = Image.new("RGBA", im.size)
+    px, po = im.load(), out.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            if px[x, y][3] > 0:
+                po[x, y] = (255, 255, 255, 255)
+    return out
+
+
+# ---------- ледяной клещ ----------
+d = os.path.join(ENEMIES, "ice_mite")
+move = frames("actors/ice_mite.png", "move")
+death = frames("actors/ice_mite.png", "death")
+save(move, d, "ice_mite_walk")
+save(frames("actors/ice_mite.png", "attack"), d, "ice_mite_attack")
+save([silhouette(move[0])] + death[1:], d, "ice_mite_death")
+
+# ---------- машинист (босс) ----------
+d = os.path.join(ENEMIES, "conductor")
+idle = frames("actors/conductor.png", "idle")
+save(idle, d, "conductor_walk")
+for clip, name in [("attack_steam", "steam"), ("attack_signal", "signal"),
+                   ("attack_charge", "charge"), ("phase_two", "phase")]:
+    save(frames("actors/conductor.png", clip), d, f"conductor_{name}")
+puff = frames("fx/spells_and_particles.png", "death_puff")
+save([silhouette(idle[0])] + puff[1:], d, "conductor_death")
+
+# ---------- эффекты ----------
+for clip in ["fireball", "fire_impact", "ice_shard", "ice_impact", "wind_wave",
+             "lightning", "hit_sparks", "steam", "smoke", "death_puff"]:
+    save(frames("fx/spells_and_particles.png", clip), FX, f"{clip}_")
+
+# ---------- иконки заклинаний ----------
+os.makedirs(UI, exist_ok=True)
+for clip, name in [("fireball", "fire"), ("ice_shard", "ice"), ("wind_wave", "wind"), ("lightning", "lightning")]:
+    frames("ui/icons.png", clip)[0].save(os.path.join(UI, f"icon_{name}.png"))
+
+# ---------- кольцо барьера 32x32 ----------
+ring = Image.new("RGBA", (32, 32))
+dr = ImageDraw.Draw(ring)
+dr.ellipse((1, 1, 30, 30), outline=(0xd8, 0xf7, 0xff, 255), width=2)
+dr.ellipse((4, 4, 27, 27), outline=(0x74, 0xc6, 0xdc, 160), width=1)
+ring.save(os.path.join(FX, "barrier.png"))
+print("готово")
