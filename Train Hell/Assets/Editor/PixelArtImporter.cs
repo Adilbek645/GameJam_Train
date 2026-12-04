@@ -42,9 +42,35 @@ public class PixelArtImporter : AssetPostprocessor
             s.spriteAlignment = (int)SpriteAlignment.Custom;
             s.spritePivot = projectile ? new Vector2(19f / 32f, 0.5f) : new Vector2(0.5f, 0.5f);
         }
+        if (TryGetProjectileHead(assetPath, out float headX))
+        {
+            s.spriteAlignment = (int)SpriteAlignment.Custom;
+            s.spritePivot = new Vector2(headX, 0.5f);
+        }
         s.spriteMeshType = SpriteMeshType.FullRect;
         s.spriteGenerateFallbackPhysicsShape = true;
         ti.SetTextureSettings(s);
+    }
+
+    /// <summary>
+    /// Снаряды заклинаний из Art/FX нарисованы летящими вправо и занимают почти весь кадр 16 px.
+    /// Pivot ставим в «голову» снаряда: попадание считается по острию, а хвост тянется назад.
+    /// (доля ширины кадра, 0 — левый край, 1 — правый)
+    /// </summary>
+    public static readonly (string prefix, float headX)[] ProjectileHeads =
+    {
+        ("Assets/Art/FX/fireball_", 11f / 16f),
+        ("Assets/Art/FX/ice_shard_", 13f / 16f),
+        ("Assets/Art/FX/lightning_", 13f / 16f),
+        ("Assets/Art/FX/wind_wave_", 11f / 16f),
+    };
+
+    public static bool TryGetProjectileHead(string path, out float headX)
+    {
+        foreach (var (prefix, x) in ProjectileHeads)
+            if (path.StartsWith(prefix)) { headX = x; return true; }
+        headX = 0.5f;
+        return false;
     }
 
     static bool StartsWithAny(string path, string[] prefixes)

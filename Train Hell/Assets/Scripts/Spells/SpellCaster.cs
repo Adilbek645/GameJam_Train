@@ -12,10 +12,12 @@ using UnityEngine.InputSystem;
 public class SpellCaster : MonoBehaviour
 {
     public List<SpellDefinition> spells = new List<SpellDefinition>();
-    [Tooltip("Откуда вылетают снаряды относительно ступней мага")]
+    [Tooltip("Центр тела мага относительно ступней (от него считается прицел)")]
     public Vector2 castOrigin = new Vector2(0f, 0.5f);
-    [Tooltip("Насколько впереди мага появляется снаряд")]
-    public float muzzleDistance = 0.45f;
+    [Tooltip("Рука со сферой в кадре каста, относительно ступней, когда маг смотрит вправо (влево — зеркально)")]
+    public Vector2 handOffset = new Vector2(0.38f, 0.62f);
+    [Tooltip("На сколько впереди руки появляется хвост снаряда")]
+    public float muzzleGap = 0.05f;
     public int projectileSortingOrder = 10;
     [Tooltip("Стрелять всеми заклинаниями сразу (старый режим, без выбора)")]
     public bool fireAllAtOnce = false;
@@ -60,8 +62,11 @@ public class SpellCaster : MonoBehaviour
     {
         HandleSelection();
 
-        Vector2 origin = (Vector2)transform.position + castOrigin;
-        bool wantsFire = TryGetAim(origin, out Vector2 aim);
+        Vector2 body = (Vector2)transform.position + castOrigin;
+        bool wantsFire = TryGetAim(body, out Vector2 aim, out Vector2? cursor);
+        Vector2 origin = HandPosition(aim);
+        // Целимся из руки, чтобы снаряд летел точно в курсор
+        if (cursor.HasValue && (cursor.Value - origin).sqrMagnitude > 0.25f) aim = (cursor.Value - origin).normalized;
         AimDirection = aim;
         if (status != null && status.Silenced) wantsFire = false; // молния врага: пару мгновений без магии
 
@@ -113,9 +118,17 @@ public class SpellCaster : MonoBehaviour
         }
     }
 
-    bool TryGetAim(Vector2 origin, out Vector2 aim)
+    /// <summary>Где рука мага: сбоку тела, со стороны прицела.</summary>
+    public Vector2 HandPosition(Vector2 aim)
+    {
+        bool left = Mathf.Abs(aim.x) > 0.05f ? aim.x < 0f : (player != null && player.FacingLeft);
+        return (Vector2)transform.position + new Vector2(left ? -handOffset.x : handOffset.x, handOffset.y);
+    }
+
+    bool TryGetAim(Vector2 origin, out Vector2 aim, out Vector2? cursor)
     {
         aim = AimDirection;
+        cursor = null;
 
         var pad = Gamepad.current;
         if (pad != null)
@@ -127,6 +140,7 @@ public class SpellCaster : MonoBehaviour
         if (Mouse.current != null && cam != null)
         {
             Vector2 mouse = cam.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+            cursor = mouse;
             Vector2 d = mouse - origin;
             if (d.sqrMagnitude > 0.0001f) aim = d.normalized;
         }
@@ -147,10 +161,67 @@ public class SpellCaster : MonoBehaviour
             float angle = baseAngle + (t - 0.5f) * spell.spreadAngle + UnityEngine.Random.Range(-spell.inaccuracy, spell.inaccuracy);
             Vector2 dir = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
 
-            var p = Instantiate(spell.projectilePrefab, origin + aim * muzzleDistance, Quaternion.identity);
+            // Хвост снаряда начинается у руки: сдвигаем точку появления вперёд на длину хвоста за pivot
+            float tail = TailLength(FirstFrame(spell)) * spell.scale;
+            Vector2 spawn = origin + dir * (tail + muzzleGap);
+            // Вплотную к стене или врагу — появляемся у руки, чтобы не проскочить сквозь них
+            if (IsBlocked(origin, spawn)) spawn = origin;
+            var p = Instantiate(spell.projectilePrefab, spawn, Quaternion.identity);
             p.GetComponent<SpriteRenderer>().sortingOrder = projectileSortingOrder;
             p.Launch(spell, dir, transform);
         }
         if (player != null) player.PlayCastAnimation();
+    }
+
+    static readonly RaycastHit2D[] blockHits = new RaycastHit2D[8];
+
+    bool IsBlocked(Vector2 from, Vector2 to)
+    {
+        int n = Physics2D.Linecast(from, to, ContactFilter2D.noFilter, blockHits);
+        for (int i = 0; i < n; i++)
+        {
+            var col = blockHits[i].collider;
+            if (col == null || col.transform.IsChildOf(transform)) continue;
+            if (col.isTrigger && col.GetComponentInParent<IDamageable>() == null) continue;
+            return true;
+        }
+        return false;
+    }
+
+    // ---------- длина хвоста снаряда ----------
+    static readonly Dictionary<Sprite, float> tailCache = new Dictionary<Sprite, float>();
+    static readonly List<Vector2> shapePoints = new List<Vector2>();
+
+    static Sprite FirstFrame(SpellDefinition spell)
+    {
+        if (spell.spawnFrames != null && spell.spawnFrames.Length > 0 && spell.spawnFrames[0] != null) return spell.spawnFrames[0];
+        if (spell.loopFrames != null && spell.loopFrames.Length > 0) return spell.loopFrames[0];
+        return null;
+    }
+
+    /// <summary>
+    /// Насколько видимая часть спрайта тянется назад от pivot (в юнитах). Считается по физической форме
+    /// спрайта — она повторяет непрозрачные пиксели, поэтому прозрачные поля кадра не учитываются.
+    /// </summary>
+    static float TailLength(Sprite s)
+    {
+        if (s == null) return 0f;
+        if (tailCache.TryGetValue(s, out float cached)) return cached;
+        float minX = s.bounds.min.x;
+        int shapes = s.GetPhysicsShapeCount();
+        if (shapes > 0)
+        {
+            float m = float.MaxValue;
+            for (int i = 0; i < shapes; i++)
+            {
+                shapePoints.Clear();
+                s.GetPhysicsShape(i, shapePoints);
+                foreach (var pt in shapePoints) m = Mathf.Min(m, pt.x);
+            }
+            if (m < float.MaxValue) minX = m;
+        }
+        float tail = Mathf.Max(0f, -minX);
+        tailCache[s] = tail;
+        return tail;
     }
 }

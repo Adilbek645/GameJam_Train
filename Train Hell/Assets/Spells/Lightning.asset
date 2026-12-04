@@ -26,7 +26,7 @@ MonoBehaviour:
   damage: 5
   speed: 18
   lifetime: 0.6
-  hitRadius: 0.18
+  hitRadius: 0.21875
   pierce: 0
   knockback: 0.5
   scale: 1
