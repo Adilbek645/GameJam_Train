@@ -99,6 +99,9 @@ public static class WagonSceneBuilder
         var holyBullet = HolyBulletSetup.EnsureSpellAsset();
         if (holyBullet != null) HolyBulletSetup.SetupScene(scene, holyBullet);
 
+        // ---------- Враги, волны, сердца ----------
+        EnemySetup.SetupScene(scene, EnemySetup.EnsureEnemyAssets());
+
         EnsureFolder("Assets/Scenes");
         EditorSceneManager.SaveScene(scene, ScenePath);
         AddSceneToBuild(ScenePath);
@@ -166,6 +169,32 @@ public static class WagonSceneBuilder
         walls.SetTile(new Vector3Int(0, 4, 0), T("door_l_bottom"));
         walls.SetTile(new Vector3Int(W - 1, 5, 0), T("door_r_top"));
         walls.SetTile(new Vector3Int(W - 1, 4, 0), T("door_r_bottom"));
+    }
+
+    /// <summary>
+    /// Применяет изменения к сцене вагона: если она открыта — к открытой (помечает изменённой),
+    /// иначе открывает её фоном, применяет и сохраняет.
+    /// </summary>
+    public static void ApplyToWagonScene(System.Func<UnityEngine.SceneManagement.Scene, bool> apply, string message)
+    {
+        if (!File.Exists(ScenePath)) return;
+        var active = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        if (active.path == ScenePath)
+        {
+            if (apply(active))
+            {
+                EditorSceneManager.MarkSceneDirty(active);
+                Debug.Log($"[Train Hell] {message} Сохраните сцену (Ctrl+S).");
+            }
+            return;
+        }
+        var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+        if (apply(scene))
+        {
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log($"[Train Hell] {message}");
+        }
+        EditorSceneManager.CloseScene(scene, true);
     }
 
     // ================= Помощники =================

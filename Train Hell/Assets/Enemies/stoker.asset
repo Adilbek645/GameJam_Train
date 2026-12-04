@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19c7ccf1e4a3e444b0b23d54bc734dc, type: 3}
+  m_Name: stoker
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  displayName: "\u041A\u043E\u0447\u0435\u0433\u0430\u0440"
+  walkFrames:
+  - {fileID: 21300000, guid: 40456e0052a559341a8dd0b7b7ee00b7, type: 3}
+  - {fileID: 21300000, guid: 3621b35310f12e649b129bff65c3aec6, type: 3}
+  - {fileID: 21300000, guid: b8435e2ff073c15459f33354db6ee35b, type: 3}
+  - {fileID: 21300000, guid: 116cbea27c7ef8d4b8ff163be43b27f4, type: 3}
+  attackFrames:
+  - {fileID: 21300000, guid: 58787873d46e76c4cac79a52e565c771, type: 3}
+  - {fileID: 21300000, guid: ed5bd8141bf1c8348af217c43ceef79d, type: 3}
+  deathFrames:
+  - {fileID: 21300000, guid: f65077b5009bdbc4da87897a9eb39425, type: 3}
+  - {fileID: 21300000, guid: 7a2745cee6418f849a78c2c6ff0adde4, type: 3}
+  - {fileID: 21300000, guid: 974381e9fb2c609408e09ad3a36ced17, type: 3}
+  - {fileID: 21300000, guid: 148a66c7dca322b43b3ae2870af7f598, type: 3}
+  walkFps: 8
+  deathFps: 12
+  maxHealth: 40
+  flying: 0
+  bodyRadius: 0.32
+  contactDamage: 1
+  knockbackScale: 0.6
+  movement: 1
+  moveSpeed: 1.6
+  preferredDistance: 5
+  moveWhileAttacking: 0.2
+  attack: 1
+  attackRange: 9
+  attackCooldown: 2.4
+  windupTime: 0.4
+  bulletSprite: {fileID: 21300000, guid: e402730e3cc935441835de9584ae1461, type: 3}
+  bulletRotates: 1
+  bulletSpeed: 6.5
+  bulletRadius: 0.13
+  bulletDamage: 1
+  bulletsPerVolley: 1
+  volleys: 4
+  volleyInterval: 0.12
+  spreadAngle: 40
+  inaccuracy: 6
+  rotationStep: 15
+  dashSpeed: 10
+  dashDuration: 0.3

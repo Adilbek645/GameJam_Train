@@ -36,27 +36,8 @@ public static class HolyBulletSetup
         var spell = EnsureSpellAsset();
         if (spell == null) return;
 
-        string scenePath = WagonSceneBuilder.ScenePath;
-        if (!File.Exists(scenePath)) return; // сцену соберёт WagonSceneBuilder и сам вызовет SetupScene
-
-        var active = SceneManager.GetActiveScene();
-        if (active.path == scenePath)
-        {
-            if (SetupScene(active, spell))
-            {
-                EditorSceneManager.MarkSceneDirty(active);
-                Debug.Log("[Train Hell] Святая пуля выдана магу. Сохраните сцену (Ctrl+S) и нажмите Play.");
-            }
-            return;
-        }
-
-        var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);
-        if (SetupScene(scene, spell))
-        {
-            EditorSceneManager.SaveScene(scene);
-            Debug.Log($"[Train Hell] Святая пуля выдана магу в {scenePath}.");
-        }
-        EditorSceneManager.CloseScene(scene, true);
+        // Если сцены ещё нет — её соберёт WagonSceneBuilder и сам вызовет SetupScene
+        WagonSceneBuilder.ApplyToWagonScene(scene => SetupScene(scene, spell), "Святая пуля выдана магу.");
     }
 
     /// <summary>Добавляет магу SpellCaster со святой пулей, предметам — Destructible. true, если что-то поменялось.</summary>

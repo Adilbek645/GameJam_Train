@@ -1,0 +1,129 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+[Serializable]
+public class WaveEntry
+{
+    public EnemyDefinition enemy;
+    [Min(1)] public int count = 1;
+}
+
+[Serializable]
+public class Wave
+{
+    public List<WaveEntry> enemies = new List<WaveEntry>();
+}
+
+/// <summary>
+/// Волны врагов в вагоне: следующая волна — когда все враги убиты; после последней — «Вагон зачищен».
+/// Враги появляются в случайных свободных местах пола, не ближе minDistanceFromPlayer к игроку.
+/// Отладка (в редакторе): клавиши 1–8 спавнят врагов из debugEnemies рядом с игроком.
+/// </summary>
+public class WaveSpawner : MonoBehaviour
+{
+    public static event Action<int, int> WaveStarted;   // (индекс, всего)
+    public static event Action AllWavesCleared;
+
+    public List<Wave> waves = new List<Wave>();
+    [Tooltip("Материал спрайтов (Sprite-Unlit-Default)")]
+    public Material spriteMaterial;
+    public float firstWaveDelay = 1.2f;
+    public float timeBetweenWaves = 1.5f;
+
+    [Header("Где появляться (пол вагона)")]
+    public Rect spawnArea = new Rect(1.5f, 1.5f, 29f, 6.5f);
+    [Tooltip("Границы полёта летающих врагов")]
+    public Rect flyBounds = new Rect(0.7f, 1.1f, 30.6f, 7.6f);
+    public float minDistanceFromPlayer = 5f;
+
+    [Header("Отладка: клавиши 1–8")]
+    public List<EnemyDefinition> debugEnemies = new List<EnemyDefinition>();
+
+    static readonly Collider2D[] overlap = new Collider2D[4];
+    static readonly Key[] DebugKeys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9 };
+
+    void Awake()
+    {
+        Enemy.FlyBounds = flyBounds;
+    }
+
+    void Start() => StartCoroutine(Run());
+
+    IEnumerator Run()
+    {
+        yield return new WaitForSeconds(firstWaveDelay);
+        for (int w = 0; w < waves.Count; w++)
+        {
+            if (PlayerDead) yield break;
+            WaveStarted?.Invoke(w, waves.Count);
+            foreach (var entry in waves[w].enemies)
+            {
+                if (entry.enemy == null) continue;
+                for (int i = 0; i < entry.count; i++)
+                {
+                    SpawnEnemy(entry.enemy);
+                    yield return new WaitForSeconds(0.15f);
+                }
+            }
+            yield return new WaitUntil(() => Enemy.All.Count == 0 || PlayerDead);
+            if (PlayerDead) yield break;
+            if (w < waves.Count - 1) yield return new WaitForSeconds(timeBetweenWaves);
+        }
+        AllWavesCleared?.Invoke();
+    }
+
+    static bool PlayerDead => PlayerHealth.Instance == null || PlayerHealth.Instance.IsDead;
+
+    public Enemy SpawnEnemy(EnemyDefinition def)
+    {
+        Vector2 player = PlayerHealth.Instance != null ? PlayerHealth.Instance.HitCenter : spawnArea.center;
+        Vector2 best = spawnArea.center;
+        float bestDist = -1f;
+        for (int attempt = 0; attempt < 40; attempt++)
+        {
+            var p = new Vector2(UnityEngine.Random.Range(spawnArea.xMin, spawnArea.xMax),
+                                UnityEngine.Random.Range(spawnArea.yMin, spawnArea.yMax));
+            if (!def.flying && IsBlocked(p)) continue;
+            float d = Vector2.Distance(p, player);
+            if (d >= minDistanceFromPlayer) { best = p; break; }
+            if (d > bestDist) { bestDist = d; best = p; }
+        }
+        return Enemy.Spawn(def, best, spriteMaterial);
+    }
+
+    static bool IsBlocked(Vector2 feet)
+    {
+        int n = Physics2D.OverlapCircle(feet + Vector2.up * 0.45f, 0.45f, ContactFilter2D.noFilter, overlap);
+        for (int i = 0; i < n; i++)
+            if (!overlap[i].isTrigger) return true;
+        return false;
+    }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    void Update()
+    {
+        var kb = Keyboard.current;
+        if (kb == null || PlayerHealth.Instance == null) return;
+        for (int i = 0; i < debugEnemies.Count && i < DebugKeys.Length; i++)
+        {
+            if (!kb[DebugKeys[i]].wasPressedThisFrame || debugEnemies[i] == null) continue;
+            Vector2 around = PlayerHealth.Instance.transform.position;
+            Vector2 p = around + UnityEngine.Random.insideUnitCircle.normalized * 4f;
+            p.x = Mathf.Clamp(p.x, spawnArea.xMin, spawnArea.xMax);
+            p.y = Mathf.Clamp(p.y, spawnArea.yMin, spawnArea.yMax);
+            Enemy.Spawn(debugEnemies[i], p, spriteMaterial);
+        }
+    }
+#endif
+
+    void OnDrawGizmos()
+    {
+        Gizmos.color = new Color(1f, 0.5f, 0f, 0.6f);
+        Gizmos.DrawWireCube(spawnArea.center, spawnArea.size);
+        Gizmos.color = new Color(0f, 0.8f, 1f, 0.4f);
+        Gizmos.DrawWireCube(flyBounds.center, flyBounds.size);
+    }
+}

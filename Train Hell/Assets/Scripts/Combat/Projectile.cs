@@ -48,7 +48,9 @@ public class Projectile : MonoBehaviour
         {
             var hit = hitBuffer[i];
             var col = hit.collider;
-            if (col == null || col.isTrigger || alreadyHit.Contains(col)) continue;
+            if (col == null || alreadyHit.Contains(col)) continue;
+            // Триггеры пропускаем, кроме тел летающих врагов (у них тело — триггер)
+            if (col.isTrigger && col.GetComponentInParent<IDamageable>() == null) continue;
             if (owner != null && col.transform.IsChildOf(owner)) continue;
 
             alreadyHit.Add(col);

@@ -1,0 +1,173 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+/// <summary>
+/// Интерфейс: сердца слева сверху, номер волны, сообщения «Волна N», «Вагон зачищен», «Вы погибли».
+/// Канвас создаётся кодом — ничего не надо настраивать в сцене, кроме спрайтов сердец.
+/// R / Start — начать заново после смерти или победы.
+/// </summary>
+public class GameHUD : MonoBehaviour
+{
+    public Sprite heartFull;
+    public Sprite heartEmpty;
+    [Tooltip("Разрешение интерфейса (как у игры)")]
+    public Vector2 referenceResolution = new Vector2(320, 180);
+
+    readonly List<Image> hearts = new List<Image>();
+    RectTransform heartsRoot;
+    Text waveText;
+    Text centerText;
+    Text hintText;
+    float centerTimer;
+    bool gameOver;
+
+    void Awake()
+    {
+        BuildCanvas();
+    }
+
+    void OnEnable()
+    {
+        WaveSpawner.WaveStarted += OnWaveStarted;
+        WaveSpawner.AllWavesCleared += OnCleared;
+    }
+
+    void OnDisable()
+    {
+        WaveSpawner.WaveStarted -= OnWaveStarted;
+        WaveSpawner.AllWavesCleared -= OnCleared;
+        if (PlayerHealth.Instance != null)
+        {
+            PlayerHealth.Instance.HeartsChanged -= OnHeartsChanged;
+            PlayerHealth.Instance.Died -= OnDied;
+        }
+    }
+
+    void Start()
+    {
+        var hp = PlayerHealth.Instance;
+        if (hp != null)
+        {
+            hp.HeartsChanged += OnHeartsChanged;
+            hp.Died += OnDied;
+            OnHeartsChanged(hp.Hearts, hp.maxHearts);
+        }
+    }
+
+    void Update()
+    {
+        if (centerTimer > 0f)
+        {
+            centerTimer -= Time.deltaTime;
+            if (centerTimer <= 0f && !gameOver) centerText.text = "";
+        }
+
+        if (gameOver)
+        {
+            bool restart = (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+                        || (Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame);
+            if (restart) SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+    }
+
+    // ---------- события ----------
+    void OnHeartsChanged(int current, int max)
+    {
+        while (hearts.Count < max) hearts.Add(CreateHeart(hearts.Count));
+        for (int i = 0; i < hearts.Count; i++)
+        {
+            hearts[i].gameObject.SetActive(i < max);
+            hearts[i].sprite = i < current ? heartFull : heartEmpty;
+        }
+    }
+
+    void OnWaveStarted(int index, int total)
+    {
+        waveText.text = $"Волна {index + 1}/{total}";
+        ShowCenter($"Волна {index + 1}", 1.2f);
+    }
+
+    void OnCleared()
+    {
+        if (gameOver) return;
+        gameOver = true;
+        waveText.text = "";
+        centerText.text = "Вагон зачищен!";
+        hintText.text = "R — заново";
+    }
+
+    void OnDied()
+    {
+        gameOver = true;
+        centerText.text = "Вы погибли";
+        hintText.text = "R — заново";
+    }
+
+    void ShowCenter(string text, float time)
+    {
+        if (gameOver) return;
+        centerText.text = text;
+        centerTimer = time;
+    }
+
+    // ---------- построение UI ----------
+    void BuildCanvas()
+    {
+        var canvasGo = new GameObject("HUD Canvas", typeof(Canvas), typeof(CanvasScaler));
+        canvasGo.transform.SetParent(transform, false);
+        var canvas = canvasGo.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.pixelPerfect = true;
+        canvas.sortingOrder = 100;
+        var scaler = canvasGo.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = referenceResolution;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        scaler.matchWidthOrHeight = 1f;
+
+        heartsRoot = new GameObject("Hearts", typeof(RectTransform)).GetComponent<RectTransform>();
+        heartsRoot.SetParent(canvasGo.transform, false);
+        heartsRoot.anchorMin = heartsRoot.anchorMax = heartsRoot.pivot = new Vector2(0f, 1f);
+        heartsRoot.anchoredPosition = new Vector2(6f, -6f);
+
+        var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        waveText = CreateText(canvasGo.transform, font, 10, new Vector2(1f, 1f), new Vector2(-6f, -4f), TextAnchor.UpperRight);
+        centerText = CreateText(canvasGo.transform, font, 20, new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), TextAnchor.MiddleCenter);
+        hintText = CreateText(canvasGo.transform, font, 10, new Vector2(0.5f, 0.5f), new Vector2(0f, -4f), TextAnchor.MiddleCenter);
+    }
+
+    Image CreateHeart(int i)
+    {
+        var go = new GameObject($"Heart{i}", typeof(RectTransform), typeof(Image));
+        var rt = go.GetComponent<RectTransform>();
+        rt.SetParent(heartsRoot, false);
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
+        rt.sizeDelta = new Vector2(9f, 8f);
+        rt.anchoredPosition = new Vector2(i * 10f, 0f);
+        var img = go.GetComponent<Image>();
+        img.sprite = heartFull;
+        return img;
+    }
+
+    static Text CreateText(Transform parent, Font font, int size, Vector2 anchor, Vector2 pos, TextAnchor align)
+    {
+        var go = new GameObject("Text", typeof(RectTransform), typeof(Text), typeof(Outline));
+        var rt = go.GetComponent<RectTransform>();
+        rt.SetParent(parent, false);
+        rt.anchorMin = rt.anchorMax = rt.pivot = anchor;
+        rt.anchoredPosition = pos;
+        rt.sizeDelta = new Vector2(300f, 30f);
+        var t = go.GetComponent<Text>();
+        t.font = font;
+        t.fontSize = size;
+        t.alignment = align;
+        t.color = new Color(0.95f, 0.95f, 1f);
+        t.horizontalOverflow = HorizontalWrapMode.Overflow;
+        t.raycastTarget = false;
+        go.GetComponent<Outline>().effectColor = new Color(0.08f, 0.06f, 0.11f);
+        return t;
+    }
+}

@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19c7ccf1e4a3e444b0b23d54bc734dc, type: 3}
+  m_Name: guard
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  displayName: "\u041E\u0445\u0440\u0430\u043D\u043D\u0438\u043A"
+  walkFrames:
+  - {fileID: 21300000, guid: 0524a3fa7e8436542a2a5e391789f5d7, type: 3}
+  - {fileID: 21300000, guid: 6c14243b80ecd70449eab585b90fb5e9, type: 3}
+  - {fileID: 21300000, guid: 8112691852d61f04a93e164d3b135096, type: 3}
+  - {fileID: 21300000, guid: 392f72009c2fba84db9fada85860d9b8, type: 3}
+  attackFrames:
+  - {fileID: 21300000, guid: 453265b97d81a6845b57dd6144222669, type: 3}
+  - {fileID: 21300000, guid: a80af77b173363b4989a8c5d622a676c, type: 3}
+  deathFrames:
+  - {fileID: 21300000, guid: b21873d0d0c01064790fa34380839b9c, type: 3}
+  - {fileID: 21300000, guid: 2e45d6bec671aa6478b39e3d1cc284b5, type: 3}
+  - {fileID: 21300000, guid: 46b18d466a852af47a40a56ae308d7e3, type: 3}
+  - {fileID: 21300000, guid: 57cd9f2370c6de448a8a121c857ba1ae, type: 3}
+  walkFps: 8
+  deathFps: 12
+  maxHealth: 35
+  flying: 0
+  bodyRadius: 0.32
+  contactDamage: 0
+  knockbackScale: 1
+  movement: 1
+  moveSpeed: 1.8
+  preferredDistance: 5.5
+  moveWhileAttacking: 0.2
+  attack: 1
+  attackRange: 10
+  attackCooldown: 1.8
+  windupTime: 0.55
+  bulletSprite: {fileID: 21300000, guid: 794316a7cafcc4842a5d85770a6e49ce, type: 3}
+  bulletRotates: 0
+  bulletSpeed: 7.5
+  bulletRadius: 0.13
+  bulletDamage: 1
+  bulletsPerVolley: 1
+  volleys: 3
+  volleyInterval: 0.1
+  spreadAngle: 40
+  inaccuracy: 2
+  rotationStep: 15
+  dashSpeed: 10
+  dashDuration: 0.3

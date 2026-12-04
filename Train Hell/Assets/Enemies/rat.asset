@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19c7ccf1e4a3e444b0b23d54bc734dc, type: 3}
+  m_Name: rat
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  displayName: "\u041A\u0440\u044B\u0441\u0430"
+  walkFrames:
+  - {fileID: 21300000, guid: da40fb8d617ad4848a0bbc15e16bdbfc, type: 3}
+  - {fileID: 21300000, guid: ec5a2783aecaab146bcddeb6f8d02e7d, type: 3}
+  - {fileID: 21300000, guid: fe721850f3b3a87499c8702b239069fe, type: 3}
+  - {fileID: 21300000, guid: 275ce3aa94ea656459e17f11302f3201, type: 3}
+  attackFrames:
+  - {fileID: 21300000, guid: 4205e8263b6352c4d8e44858533bd9fd, type: 3}
+  - {fileID: 21300000, guid: a1c9a4d0a230a884b9d9f3628445fd09, type: 3}
+  deathFrames:
+  - {fileID: 21300000, guid: 2b3e4af820a19774a8f106bb682d374c, type: 3}
+  - {fileID: 21300000, guid: ecf25d02ee3969a43836d564ad30b37d, type: 3}
+  - {fileID: 21300000, guid: c2b799c348b15d04fb04cedabb607042, type: 3}
+  - {fileID: 21300000, guid: 8888786d0ba225647bdcc7a6052127bf, type: 3}
+  walkFps: 12
+  deathFps: 12
+  maxHealth: 8
+  flying: 0
+  bodyRadius: 0.25
+  contactDamage: 1
+  knockbackScale: 1.5
+  movement: 2
+  moveSpeed: 3.6
+  preferredDistance: 4
+  moveWhileAttacking: 0.2
+  attack: 4
+  attackRange: 1.8
+  attackCooldown: 1.2
+  windupTime: 0.25
+  bulletSprite: {fileID: 21300000, guid: 794316a7cafcc4842a5d85770a6e49ce, type: 3}
+  bulletRotates: 0
+  bulletSpeed: 4
+  bulletRadius: 0.15
+  bulletDamage: 1
+  bulletsPerVolley: 3
+  volleys: 1
+  volleyInterval: 0.15
+  spreadAngle: 40
+  inaccuracy: 0
+  rotationStep: 15
+  dashSpeed: 8
+  dashDuration: 0.18
