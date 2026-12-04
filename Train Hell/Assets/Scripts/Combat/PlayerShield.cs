@@ -84,6 +84,7 @@ public class PlayerShield : MonoBehaviour
         UpdateBarrierVisual();
 
         if (health != null && health.IsDead) { if (Held != null) Drop(); return; }
+        if (GameMenus.InputBlocked) return; // открыто меню выбора
 
         if (Held != null && (Held.IsBroken || !Held.gameObject.activeInHierarchy)) Held = null;
 
@@ -112,6 +113,7 @@ public class PlayerShield : MonoBehaviour
         if (best == null) return false;
         Held = best;
         Held.BeginHold();
+        Sfx.Play("tk_grab");
         CombatFx.Play(CombatFx.Instance != null ? CombatFx.Instance.sparks : null, best.Center, 1f);
         return true;
     }
@@ -121,6 +123,7 @@ public class PlayerShield : MonoBehaviour
         if (barrierCdTimer > 0f) return;
         barrierTimer = barrierDuration;
         barrierCdTimer = barrierCooldown;
+        Sfx.Play("barrier");
     }
 
     void Throw()
@@ -129,6 +132,7 @@ public class PlayerShield : MonoBehaviour
         Held = null;
         prop.EndHold(false);
         prop.gameObject.AddComponent<ThrownProp>().Launch(prop, Aim, this);
+        Sfx.Play("tk_throw");
     }
 
     void Drop()

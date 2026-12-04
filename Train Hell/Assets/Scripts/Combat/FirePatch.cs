@@ -21,6 +21,13 @@ public class FirePatch : MonoBehaviour
 
     public static void Spawn(Vector2 at, bool hurtsPlayer)
     {
+        // В воду огонь не падает — шипит паром; масло, наоборот, вспыхивает
+        if (FloorPool.BlocksFire(at))
+        {
+            CombatFx.Play(CombatFx.Instance != null ? CombatFx.Instance.steam : null, at, 1f);
+            return;
+        }
+        FloorPool.ApplyElement(at, Radius * 0.5f, Element.Fire, !hurtsPlayer);
         if (all.Count >= MaxPatches) return;
         foreach (var p in all)
             if ((p.Position - at).sqrMagnitude < Radius * Radius) { p.age = 0f; p.hurtsPlayer |= hurtsPlayer; return; }
@@ -49,9 +56,12 @@ public class FirePatch : MonoBehaviour
             var p = all[i];
             if ((p.Position - at).sqrMagnitude > (radius + Radius) * (radius + Radius)) continue;
             CombatFx.Play(CombatFx.Instance != null ? CombatFx.Instance.steam : null, p.Position, 1.5f);
+            // Растаявший огонь оставляет лужу — её можно заморозить или ударить молнией
+            FloorPool.Spawn(p.Position, FloorPool.Liquid.Water, 0.7f, 14f);
             Destroy(p.gameObject);
             any = true;
         }
+        if (any) Sfx.Play("sizzle", 0.8f);
         return any;
     }
 

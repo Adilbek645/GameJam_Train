@@ -72,6 +72,14 @@ public class PlayerHealth : MonoBehaviour
         return true;
     }
 
+    /// <summary>Задать сердца и максимум (данные забега между вагонами).</summary>
+    public void SetHearts(int current, int max)
+    {
+        maxHearts = Mathf.Max(1, max);
+        Hearts = Mathf.Clamp(current, 1, maxHearts);
+        HeartsChanged?.Invoke(Hearts, maxHearts);
+    }
+
     public void Heal(int amount)
     {
         if (IsDead) return;

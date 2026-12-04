@@ -24,6 +24,8 @@ public class SpellCaster : MonoBehaviour
 
     /// <summary>(индекс активного заклинания)</summary>
     public event Action<int> ActiveSpellChanged;
+    /// <summary>Список заклинаний изменился (выбрано новое или прокачано).</summary>
+    public event Action SpellsChanged;
 
     public int ActiveIndex { get; private set; }
     public SpellDefinition ActiveSpell => ActiveIndex >= 0 && ActiveIndex < spells.Count ? spells[ActiveIndex] : null;
@@ -32,6 +34,7 @@ public class SpellCaster : MonoBehaviour
 
     PlayerController player;
     PlayerStatus status;
+    PlayerMana mana;
     Camera cam;
     InputAction attackAction;
     bool ownsAction;
@@ -43,6 +46,7 @@ public class SpellCaster : MonoBehaviour
     {
         player = GetComponent<PlayerController>();
         status = GetComponent<PlayerStatus>();
+        mana = GetComponent<PlayerMana>();
         cam = Camera.main;
         attackAction = InputSystem.actions != null ? InputSystem.actions.FindAction("Player/Attack") : null;
         if (attackAction == null)
@@ -60,6 +64,8 @@ public class SpellCaster : MonoBehaviour
 
     void Update()
     {
+        if (GameMenus.InputBlocked) return; // пауза: меню выбора
+        if (mana == null) mana = GetComponent<PlayerMana>();
         HandleSelection();
 
         Vector2 body = (Vector2)transform.position + castOrigin;
@@ -79,11 +85,35 @@ public class SpellCaster : MonoBehaviour
             bool canFire = fireAllAtOnce || i == ActiveIndex;
             if (wantsFire && canFire && cd <= 0f)
             {
-                Cast(spell, origin, aim);
-                cd = spell.cooldown;
+                if (mana == null || mana.TrySpend(ManaCost(spell)))
+                {
+                    Cast(spell, origin, aim);
+                    cd = spell.cooldown;
+                }
+                else cd = 0.15f; // маны нет — полоска мигает, ждём регенерацию
             }
             cooldowns[spell] = Mathf.Max(cd, -0.1f);
         }
+    }
+
+    /// <summary>Сколько маны стоит выстрел.</summary>
+    public static float ManaCost(SpellDefinition spell)
+    {
+        if (spell == null) return 0f;
+        return spell.manaCost > 0f ? spell.manaCost : Mathf.Max(0.5f, spell.cooldown * 16f);
+    }
+
+    /// <summary>Заменить набор заклинаний (данные забега). Активным остаётся то же по имени, если есть.</summary>
+    public void SetSpells(List<SpellDefinition> list)
+    {
+        string activeName = ActiveSpell != null ? ActiveSpell.displayName : null;
+        spells = new List<SpellDefinition>(list);
+        cooldowns.Clear();
+        ActiveIndex = 0;
+        for (int i = 0; i < spells.Count; i++)
+            if (spells[i] != null && spells[i].displayName == activeName) { ActiveIndex = i; break; }
+        SpellsChanged?.Invoke();
+        ActiveSpellChanged?.Invoke(ActiveIndex);
     }
 
     public void SelectSpell(int index)
@@ -153,6 +183,7 @@ public class SpellCaster : MonoBehaviour
     {
         if (spell.projectilePrefab == null) { Debug.LogWarning($"У заклинания {spell.name} нет префаба снаряда"); return; }
 
+        Sfx.Cast(spell.element);
         int count = Mathf.Max(1, spell.projectileCount);
         float baseAngle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
         for (int i = 0; i < count; i++)

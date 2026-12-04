@@ -19,11 +19,15 @@ public class CameraFollow : MonoBehaviour
     /// <summary>Тряска экрана: сила в юнитах, длительность в секундах.</summary>
     public static void Shake(float strength, float duration)
     {
+        strength *= GameSettings.ScreenShake; // сила тряски из настроек (0 — выключена)
         shakeStrength = Mathf.Max(shakeStrength, strength);
         shakeTimer = Mathf.Max(shakeTimer, duration);
     }
 
     Vector3 smoothPos;
+
+    /// <summary>Добавочный сдвиг кадра (покачивание вагона на стыках рельсов).</summary>
+    public static Vector2 RideOffset;
 
     void Awake()
     {
@@ -54,7 +58,7 @@ public class CameraFollow : MonoBehaviour
 
         // Плавная позиция хранится без тряски, на экран идёт с тряской и снапом к пикселям
         smoothPos = p;
-        Vector3 shown = p + shake;
+        Vector3 shown = p + shake + (Vector3)RideOffset;
         shown.x = Mathf.Round(shown.x * pixelsPerUnit) / pixelsPerUnit;
         shown.y = Mathf.Round(shown.y * pixelsPerUnit) / pixelsPerUnit;
         transform.position = shown;

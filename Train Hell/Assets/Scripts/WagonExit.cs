@@ -39,6 +39,7 @@ public class WagonExit : MonoBehaviour
         if (!IsOpen) return;
         var p = PlayerHealth.Instance;
         if (p == null || p.IsDead) return;
+        if (GameMenus.Blocking) return;
         if (p.transform.position.x >= exitX) TrainRoute.GoToNextWagon();
     }
 

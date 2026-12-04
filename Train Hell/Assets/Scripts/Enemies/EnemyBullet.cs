@@ -9,6 +9,9 @@ using UnityEngine;
 /// </summary>
 public class EnemyBullet : MonoBehaviour
 {
+    /// <summary>Все пули врагов (пар из клапана их гасит).</summary>
+    public static readonly System.Collections.Generic.List<EnemyBullet> All = new System.Collections.Generic.List<EnemyBullet>();
+
     const float PropDamage = 5f;
     const float MaxLifetime = 8f;
     const float FirePatchChance = 0.35f;
@@ -32,10 +35,11 @@ public class EnemyBullet : MonoBehaviour
         if (def.damageElement == Element.Shadow) sr.color = new Color(0.75f, 0.6f, 1f, 0.8f); // полупрозрачные — «сквозь стены»
 
         var b = go.AddComponent<EnemyBullet>();
-        b.velocity = direction.normalized * def.bulletSpeed;
+        b.velocity = direction.normalized * def.bulletSpeed * RunState.BulletSpeedMult;
         b.radius = def.bulletRadius;
         b.damage = def.bulletDamage;
         b.element = def.damageElement;
+        All.Add(b);
         return b;
     }
 
@@ -75,6 +79,8 @@ public class EnemyBullet : MonoBehaviour
                 var col = hits[i].collider;
                 if (col == null || col.isTrigger) continue;
                 if (col.GetComponentInParent<Enemy>() != null || col.GetComponentInParent<PlayerHealth>() != null) continue;
+                var receiver = col.GetComponentInParent<IElementReceiver>();
+                if (receiver != null) receiver.ReceiveElement(element, velocity, false);
                 var d = col.GetComponentInParent<Destructible>();
                 if (d != null) d.TakeElementalDamage(PropDamage, element, velocity);
                 if (element == Element.Fire && Random.value < FirePatchChance)
@@ -90,8 +96,12 @@ public class EnemyBullet : MonoBehaviour
         }
 
         transform.position = pos + step;
+        // Лужи: молния врага тоже бьёт током по воде, огонь поджигает масло
+        FloorPool.ApplyElement(pos, radius, element, false);
         if (age > MaxLifetime) Destroy(gameObject);
     }
+
+    void OnDestroy() => All.Remove(this);
 
     void OnDrawGizmos()
     {

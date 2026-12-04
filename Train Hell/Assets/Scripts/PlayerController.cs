@@ -103,7 +103,9 @@ public class PlayerController : MonoBehaviour
         if (status != null) speedMul *= status.SpeedMultiplier;
         if (shield != null && shield.IsHolding) speedMul *= shield.holdSpeedMultiplier;
         Vector2 target = moveInput * (moveSpeed * speedMul);
-        rb.linearVelocity = Vector2.MoveTowards(rb.linearVelocity, target, acceleration * Time.fixedDeltaTime);
+        // Лёд и масло на полу: маг скользит (меньше сцепления — медленнее разгон и торможение)
+        float traction = FloorPool.TractionAt(rb.position);
+        rb.linearVelocity = Vector2.MoveTowards(rb.linearVelocity, target, acceleration * traction * Time.fixedDeltaTime);
     }
 
     void UpdateFacing()

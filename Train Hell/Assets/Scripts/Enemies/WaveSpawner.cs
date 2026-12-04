@@ -54,15 +54,22 @@ public class WaveSpawner : MonoBehaviour
 
     IEnumerator Run()
     {
+        // Ждём выбора начального заклинания и закрытия меню
+        yield return new WaitUntil(() => (RunState.Started || TrainRoute.CurrentIndex < 0) && !GameMenus.Blocking);
         yield return new WaitForSeconds(firstWaveDelay);
-        for (int w = 0; w < waves.Count; w++)
+        // Модификатор «Час пик»: врагов больше и одна лишняя волна (повтор последней)
+        var plan = new List<Wave>(waves);
+        if (RunState.ExtraWave && waves.Count > 0) plan.Add(waves[waves.Count - 1]);
+        float countMult = RunState.EnemyCountMult;
+        for (int w = 0; w < plan.Count; w++)
         {
             if (PlayerDead) yield break;
-            WaveStarted?.Invoke(w, waves.Count);
-            foreach (var entry in waves[w].enemies)
+            WaveStarted?.Invoke(w, plan.Count);
+            foreach (var entry in plan[w].enemies)
             {
                 if (entry.enemy == null) continue;
-                for (int i = 0; i < entry.count; i++)
+                int count = entry.enemy.phaseTwoAt > 0f ? entry.count : Mathf.Max(1, Mathf.RoundToInt(entry.count * countMult));
+                for (int i = 0; i < count; i++)
                 {
                     SpawnEnemy(entry.enemy);
                     yield return new WaitForSeconds(0.15f);
@@ -70,7 +77,7 @@ public class WaveSpawner : MonoBehaviour
             }
             yield return new WaitUntil(() => Enemy.All.Count == 0 || PlayerDead);
             if (PlayerDead) yield break;
-            if (w < waves.Count - 1) yield return new WaitForSeconds(timeBetweenWaves);
+            if (w < plan.Count - 1) yield return new WaitForSeconds(timeBetweenWaves);
         }
         AllWavesCleared?.Invoke();
     }

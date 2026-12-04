@@ -22,9 +22,13 @@ public static class TrainRoute
     public static bool IsLastWagon => CurrentIndex == Scenes.Length - 1;
     public static string CurrentTitle => CurrentIndex >= 0 ? Titles[CurrentIndex] : SceneManager.GetActiveScene().name;
 
-    /// <summary>Перейти в следующий вагон, взяв с собой сердца мага.</summary>
+    /// <summary>
+    /// Маг вышел в дверь. В забеге — открыть выбор следующего вагона и модификатора (WagonSelectScreen),
+    /// без забега (сцена запущена отдельно) — просто следующий вагон по порядку.
+    /// </summary>
     public static void GoToNextWagon()
     {
+        if (RunState.Started) { WagonSelectScreen.Open(); return; }
         int next = CurrentIndex + 1;
         if (next <= 0 || next >= Scenes.Length) return;
         if (PlayerHealth.Instance != null) PlayerHealth.CarryOver(PlayerHealth.Instance.Hearts);
@@ -38,10 +42,12 @@ public static class TrainRoute
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
-    /// <summary>Начать поездку с первого вагона (после победы).</summary>
+    /// <summary>Новый забег с первого вагона: сброс уровня, заклинаний и модификаторов (после смерти или победы).</summary>
     public static void RestartRun()
     {
         PlayerHealth.CarryOver(-1);
+        RunState.Reset();
+        GameMenus.ResetAll();
         SceneManager.LoadScene(Scenes[0]);
     }
 }

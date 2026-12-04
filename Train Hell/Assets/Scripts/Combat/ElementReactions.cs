@@ -101,6 +101,7 @@ public static class ElementReactions
     public static void Explosion(Vector2 at, float radius, float damage)
     {
         Fx(f => f.explosion, at, radius * 1.2f);
+        Sfx.Play("explosion", 0.85f);
         CameraFollow.Shake(0.15f, 0.2f);
         foreach (var e in EnemiesAround(at, radius))
             e.TakeDamage(damage, e.Center - at, ExplosionKnockback);
@@ -151,7 +152,14 @@ public static class ElementReactions
         return new List<Enemy>(buffer); // копия: урон может убить врага и изменить Enemy.All
     }
 
-    static void Announce(string text, Vector2 at, Element color) => FloatingText.Show(text, at, Elements.Tint(color));
+    static void Announce(string text, Vector2 at, Element color)
+    {
+        FloatingText.Show(text, at, Elements.Tint(color));
+        // Звук реакции: пар и раскол — свои, остальное — общий «аккорд» (взрыв звучит в Explosion)
+        if (text == "Пар!") Sfx.Play("steam", 0.6f, 1.2f);
+        else if (text == "Раскол!") Sfx.Play("shatter");
+        Sfx.Play("reaction", 0.7f);
+    }
 
     static void Fx(System.Func<CombatFx, Sprite[]> pick, Vector2 at, float scale)
     {
