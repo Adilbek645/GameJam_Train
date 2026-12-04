@@ -269,6 +269,7 @@ GameObject:
   - component: {fileID: 103516225}
   - component: {fileID: 103516227}
   - component: {fileID: 103516226}
+  - component: {fileID: 103516228}
   m_Layer: 0
   m_Name: crate
   m_TagString: Untagged
@@ -397,6 +398,21 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &103516228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 103516224}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c425ea1b4a86f684eab51e6bb1300b72, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Destructible
+  maxHealth: 30
+  brokenSprite: {fileID: 21300000, guid: 54a267c1315aee74aa7859688058f394, type: 3}
+  flashTime: 0.08
 --- !u!1 &467662182
 GameObject:
   m_ObjectHideFlags: 0
@@ -450,6 +466,7 @@ GameObject:
   - component: {fileID: 896047208}
   - component: {fileID: 896047210}
   - component: {fileID: 896047209}
+  - component: {fileID: 896047211}
   m_Layer: 0
   m_Name: barrel
   m_TagString: Untagged
@@ -578,6 +595,21 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &896047211
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 896047207}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c425ea1b4a86f684eab51e6bb1300b72, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Destructible
+  maxHealth: 20
+  brokenSprite: {fileID: 0}
+  flashTime: 0.08
 --- !u!1 &915257904
 GameObject:
   m_ObjectHideFlags: 0
@@ -3740,6 +3772,53 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &1207819207
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1207819209}
+  - component: {fileID: 1207819208}
+  m_Layer: 0
+  m_Name: HUD
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1207819208
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1207819207}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20071ed14b5c6df4b82c1809b32518fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameHUD
+  heartFull: {fileID: 21300000, guid: 46a52102910da9b4c8592449a4e21076, type: 3}
+  heartEmpty: {fileID: 21300000, guid: 76d79eaa88fdc8b4ead85a84e01d305e, type: 3}
+  referenceResolution: {x: 320, y: 180}
+--- !u!4 &1207819209
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1207819207}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1298988065
 GameObject:
   m_ObjectHideFlags: 0
@@ -5275,6 +5354,8 @@ GameObject:
   - component: {fileID: 1536705952}
   - component: {fileID: 1536705951}
   - component: {fileID: 1536705950}
+  - component: {fileID: 1536705954}
+  - component: {fileID: 1536705955}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -5446,6 +5527,39 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1536705954
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1536705948}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa5ca067606611d4483baf7e14dbdf09, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpellCaster
+  spells:
+  - {fileID: 11400000, guid: 25e0e3d7d7a15e346b08786a2b3dc5ec, type: 2}
+  castOrigin: {x: 0, y: 0.5}
+  muzzleDistance: 0.45
+  projectileSortingOrder: 10
+--- !u!114 &1536705955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1536705948}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44fb6846f4a786a4ba9f66b0fda066e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  maxHearts: 5
+  invulnerableTime: 1
+  hitCenterOffset: {x: 0, y: 0.45}
+  hitRadius: 0.18
 --- !u!1 &1567148261
 GameObject:
   m_ObjectHideFlags: 0
@@ -5798,6 +5912,7 @@ GameObject:
   - component: {fileID: 1701984976}
   - component: {fileID: 1701984978}
   - component: {fileID: 1701984977}
+  - component: {fileID: 1701984979}
   m_Layer: 0
   m_Name: barrel
   m_TagString: Untagged
@@ -5926,6 +6041,104 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1701984979
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1701984975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c425ea1b4a86f684eab51e6bb1300b72, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Destructible
+  maxHealth: 20
+  brokenSprite: {fileID: 0}
+  flashTime: 0.08
+--- !u!1 &1711285146
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1711285148}
+  - component: {fileID: 1711285147}
+  m_Layer: 0
+  m_Name: Enemies
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1711285147
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1711285146}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cbaa1f6cff9e644ab5419f31ee2eb0c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaveSpawner
+  waves:
+  - enemies:
+    - enemy: {fileID: 11400000, guid: b448d2efe5e34584fa03240211211b54, type: 2}
+      count: 2
+  - enemies:
+    - enemy: {fileID: 11400000, guid: b448d2efe5e34584fa03240211211b54, type: 2}
+      count: 3
+    - enemy: {fileID: 11400000, guid: 7717ffbc3e05bef4d816fde4662d730e, type: 2}
+      count: 1
+  - enemies:
+    - enemy: {fileID: 11400000, guid: 7717ffbc3e05bef4d816fde4662d730e, type: 2}
+      count: 2
+    - enemy: {fileID: 11400000, guid: b448d2efe5e34584fa03240211211b54, type: 2}
+      count: 2
+  spriteMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  firstWaveDelay: 1.2
+  timeBetweenWaves: 1.5
+  spawnArea:
+    serializedVersion: 2
+    x: 1.5
+    y: 1.5
+    width: 29
+    height: 6.5
+  flyBounds:
+    serializedVersion: 2
+    x: 0.7
+    y: 1.1
+    width: 30.6
+    height: 7.6
+  minDistanceFromPlayer: 5
+  debugEnemies:
+  - {fileID: 11400000, guid: b448d2efe5e34584fa03240211211b54, type: 2}
+  - {fileID: 11400000, guid: 7717ffbc3e05bef4d816fde4662d730e, type: 2}
+  - {fileID: 11400000, guid: 5ad38e68118c8724ba512ec89dddf83c, type: 2}
+  - {fileID: 11400000, guid: 8fb97c76b59a75d4fbda799bafcef80c, type: 2}
+  - {fileID: 11400000, guid: 1633fc57db212ca40976dedc35ef11a4, type: 2}
+  - {fileID: 11400000, guid: 8184cc49f84ff404cadc849fba9c4a65, type: 2}
+  - {fileID: 11400000, guid: 65f1691e47962f14faf393154818487f, type: 2}
+  - {fileID: 11400000, guid: bc650f78fc1371b458cc9dcd872439c6, type: 2}
+--- !u!4 &1711285148
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1711285146}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1854547010
 GameObject:
   m_ObjectHideFlags: 0
@@ -6122,6 +6335,7 @@ GameObject:
   - component: {fileID: 2003934570}
   - component: {fileID: 2003934572}
   - component: {fileID: 2003934571}
+  - component: {fileID: 2003934573}
   m_Layer: 0
   m_Name: crate
   m_TagString: Untagged
@@ -6250,6 +6464,21 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &2003934573
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2003934569}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c425ea1b4a86f684eab51e6bb1300b72, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Destructible
+  maxHealth: 30
+  brokenSprite: {fileID: 21300000, guid: 54a267c1315aee74aa7859688058f394, type: 3}
+  flashTime: 0.08
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -6258,3 +6487,5 @@ SceneRoots:
   - {fileID: 467662183}
   - {fileID: 1536705949}
   - {fileID: 1567148265}
+  - {fileID: 1711285148}
+  - {fileID: 1207819209}

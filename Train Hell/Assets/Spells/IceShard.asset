@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 224ea46469336eb49a5f5686270919ee, type: 3}
+  m_Name: IceShard
+  m_EditorClassIdentifier: Assembly-CSharp::SpellDefinition
+  displayName: "\u041B\u0435\u0434\u044F\u043D\u043E\u0439 \u043E\u0441\u043A\u043E\u043B\u043E\u043A"
+  description: "\u0411\u044B\u0441\u0442\u0440\u044B\u0439, \u043F\u0440\u043E\u0431\u0438\u0432\u0430\u0435\u0442
+    \u043E\u0434\u043D\u0443 \u0446\u0435\u043B\u044C, \u0437\u0430\u043C\u0435\u0434\u043B\u044F\u0435\u0442.
+    \u0413\u0430\u0441\u0438\u0442 \u0433\u043E\u0440\u044F\u0449\u0438\u0439 \u043F\u043E\u043B."
+  icon: {fileID: 21300000, guid: e76ccb5de2eb6e642a94884fd37dd231, type: 3}
+  element: 2
+  cooldown: 0.3
+  projectileCount: 1
+  spreadAngle: 0
+  inaccuracy: 2
+  projectilePrefab: {fileID: 5902866209506095704, guid: a4f761d1c1d19af439896d7c7a94bc3a, type: 3}
+  damage: 6
+  speed: 14
+  lifetime: 1
+  hitRadius: 0.15
+  pierce: 1
+  knockback: 0.5
+  scale: 1
+  spawnFrames: []
+  loopFrames:
+  - {fileID: 21300000, guid: 8e9fff844f2e9fb4a9c292231a70b141, type: 3}
+  - {fileID: 21300000, guid: da124542849d0744391a1a8c967c459f, type: 3}
+  - {fileID: 21300000, guid: 43990f6d3148c8b409592e9eac4e945e, type: 3}
+  impactFrames:
+  - {fileID: 21300000, guid: c432c2e8976d20e4d8f2f58192741ed7, type: 3}
+  - {fileID: 21300000, guid: 17d570d426d7e78479a9328bc058be12, type: 3}
+  - {fileID: 21300000, guid: ad51b7f5c2d547d439c936f6065842a3, type: 3}
+  - {fileID: 21300000, guid: d5a8aacda95c5ef4b92a713a38691238, type: 3}
+  spawnFps: 20
+  loopFps: 12
+  impactFps: 16

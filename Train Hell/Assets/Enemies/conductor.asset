@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19c7ccf1e4a3e444b0b23d54bc734dc, type: 3}
+  m_Name: conductor
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  displayName: "\u041C\u0430\u0448\u0438\u043D\u0438\u0441\u0442"
+  walkFrames:
+  - {fileID: 21300000, guid: 74e674aa4cf8e784b94f2911aff267e0, type: 3}
+  - {fileID: 21300000, guid: c076e05618533964ca5d57dbb558a764, type: 3}
+  - {fileID: 21300000, guid: 8a28529a2ae74fe429e0dc2398457d3a, type: 3}
+  attackFrames:
+  - {fileID: 21300000, guid: 901e81d200f0b2f42966873f821d0854, type: 3}
+  - {fileID: 21300000, guid: 3c2b531b79baba64184f5f70841b1240, type: 3}
+  - {fileID: 21300000, guid: a359c70d9e7049d4989fb17751252973, type: 3}
+  deathFrames:
+  - {fileID: 21300000, guid: 64b564356550cf24c99979b0dd59d135, type: 3}
+  - {fileID: 21300000, guid: 10b5d3f2b6cd6cb4dbc04caa4430caa1, type: 3}
+  - {fileID: 21300000, guid: 8cce795b03f9627419f33bc895e42bb9, type: 3}
+  - {fileID: 21300000, guid: 43014e34965c0dd4796eca9a548e9a33, type: 3}
+  walkFps: 7
+  deathFps: 12
+  maxHealth: 600
+  flying: 0
+  bodyRadius: 0.45
+  contactDamage: 1
+  knockbackScale: 0.1
+  movement: 1
+  moveSpeed: 1.3
+  preferredDistance: 3.5
+  moveWhileAttacking: 0.2
+  attack: 0
+  attackRange: 7
+  attackCooldown: 2
+  windupTime: 0.5
+  bulletSprite: {fileID: 21300000, guid: 281b8bb44ccba4d4aa36f31ef3fe1bb1, type: 3}
+  bulletRotates: 0
+  bulletSpeed: 4
+  bulletRadius: 0.15
+  bulletDamage: 1
+  bulletsPerVolley: 3
+  volleys: 1
+  volleyInterval: 0.15
+  spreadAngle: 40
+  inaccuracy: 0
+  rotationStep: 15
+  dashSpeed: 10
+  dashDuration: 0.3
+  damageElement: 0
+  weakness: 0
+  resistance: 0
+  hasMelee: 1
+  meleeRange: 1.4
+  meleeArc: 200
+  meleeDamage: 1
+  meleeWindup: 0.45
+  meleeCooldown: 1.6
+  meleeKnockback: 9
+  meleeElement: 0
+  attackRotation:
+  - {fileID: 11400000, guid: 5ddc0e68c2fe7464d85f5281e1e8b671, type: 2}
+  - {fileID: 11400000, guid: e33c54d5ae9089444af6e9e51c029187, type: 2}
+  - {fileID: 11400000, guid: 8198cb5509e4b2e488de26aacb290c88, type: 2}
+  phaseTwoAt: 0.5
+  phaseTwoCooldownMultiplier: 0.6
+  phaseTwoSpeedMultiplier: 1.4
+  phaseTwoFrames:
+  - {fileID: 21300000, guid: 6be174e6be446b349a3b60a99950ed3a, type: 3}
+  - {fileID: 21300000, guid: 6353ec9550183ad499255b409287241c, type: 3}
+  - {fileID: 21300000, guid: 9e9d314683870884f951417d3a095b5e, type: 3}
+  combatRolesVersion: 1

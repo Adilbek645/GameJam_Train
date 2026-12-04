@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce4662446757abb4b8ec8138ae82c6ab, type: 3}
+  m_Name: CombatFx
+  m_EditorClassIdentifier: Assembly-CSharp::CombatFx
+  spriteMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  sparks:
+  - {fileID: 21300000, guid: 56ac6d50fc9ac1c4cb8ab55859c58881, type: 3}
+  - {fileID: 21300000, guid: 719f85d4d0b533b4a9a02f959bb70def, type: 3}
+  - {fileID: 21300000, guid: c0490b58b2733b74fb396caed62b7c15, type: 3}
+  - {fileID: 21300000, guid: 93d3164ab64c2de46a23d156a1a96d11, type: 3}
+  steam:
+  - {fileID: 21300000, guid: 849aeb6e852e1db42a5363e8930d7dd6, type: 3}
+  - {fileID: 21300000, guid: 419e193d05f56054bbc5e030add8c810, type: 3}
+  - {fileID: 21300000, guid: 15261355ff6526a49ae010463e655013, type: 3}
+  - {fileID: 21300000, guid: ab3c40822753cc64192934731d9102bf, type: 3}
+  explosion:
+  - {fileID: 21300000, guid: c0bac97538b1ee54989c88e136cd03b8, type: 3}
+  - {fileID: 21300000, guid: b420469a06de26049876c34aed197097, type: 3}
+  - {fileID: 21300000, guid: 7e66f48a628e3fe40a7e89b98c38d10b, type: 3}
+  - {fileID: 21300000, guid: bd3dd28809dc90b4d8a9de7af4308a17, type: 3}
+  shatter:
+  - {fileID: 21300000, guid: c432c2e8976d20e4d8f2f58192741ed7, type: 3}
+  - {fileID: 21300000, guid: 17d570d426d7e78479a9328bc058be12, type: 3}
+  - {fileID: 21300000, guid: ad51b7f5c2d547d439c936f6065842a3, type: 3}
+  - {fileID: 21300000, guid: d5a8aacda95c5ef4b92a713a38691238, type: 3}
+  smoke:
+  - {fileID: 21300000, guid: b409daa1ad79c1f4b94f0172a1acb3d2, type: 3}
+  - {fileID: 21300000, guid: dc0f6e582ee28614b915a418a9dfa2e0, type: 3}
+  - {fileID: 21300000, guid: 516a60b989c52ce4da7d4edd8564c2be, type: 3}
+  - {fileID: 21300000, guid: b44316b73059b9747b7a0166bd383941, type: 3}
+  lightning:
+  - {fileID: 21300000, guid: 53534ea2a3243d744af6ffd24c8bde8c, type: 3}
+  - {fileID: 21300000, guid: f12124f4b524a8d40b172ffae5acb2b5, type: 3}
+  - {fileID: 21300000, guid: 2525982fc70bb8442be8acdfbed52b89, type: 3}
+  firePatch:
+  - {fileID: 21300000, guid: c0bac97538b1ee54989c88e136cd03b8, type: 3}
+  - {fileID: 21300000, guid: b420469a06de26049876c34aed197097, type: 3}
+  barrier: {fileID: 21300000, guid: e01a9a7ca974f7f4c9f4c3a147085cba, type: 3}
+  fps: 14

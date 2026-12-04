@@ -54,3 +54,20 @@ MonoBehaviour:
   rotationStep: 15
   dashSpeed: 10
   dashDuration: 0.3
+  damageElement: 0
+  weakness: 4
+  resistance: 3
+  hasMelee: 1
+  meleeRange: 1.3
+  meleeArc: 150
+  meleeDamage: 1
+  meleeWindup: 0.45
+  meleeCooldown: 2
+  meleeKnockback: 11
+  meleeElement: 0
+  attackRotation: []
+  phaseTwoAt: 0
+  phaseTwoCooldownMultiplier: 0.6
+  phaseTwoSpeedMultiplier: 1.4
+  phaseTwoFrames: []
+  combatRolesVersion: 1
