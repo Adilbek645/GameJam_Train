@@ -256,7 +256,7 @@ public static class WagonSceneBuilder
         }
     }
 
-    static GameObject CreatePlayer(Vector3 pos, Material mat)
+    public static GameObject CreatePlayer(Vector3 pos, Material mat)
     {
         var frames = new Sprite[6];
         for (int i = 0; i < 6; i++)

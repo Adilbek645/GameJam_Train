@@ -82,6 +82,13 @@ public class Projectile : MonoBehaviour
         UpdateSprite();
     }
 
+    void OnDrawGizmos()
+    {
+        if (spell == null) return;
+        Gizmos.color = new Color(0.4f, 1f, 0.6f, 0.9f);
+        Gizmos.DrawWireSphere(transform.position, spell.hitRadius * spell.scale);
+    }
+
     void UpdateSprite()
     {
         if (!spawnDone)

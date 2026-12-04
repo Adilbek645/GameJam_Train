@@ -23,6 +23,7 @@ public class GameHUD : MonoBehaviour
     Text hintText;
     float centerTimer;
     bool gameOver;
+    bool victory;
 
     void Awake()
     {
@@ -56,7 +57,7 @@ public class GameHUD : MonoBehaviour
             OnHeartsChanged(hp.Hearts, hp.maxHearts);
         }
 
-        caster = FindFirstObjectByType<SpellCaster>();
+        caster = FindAnyObjectByType<SpellCaster>();
         if (caster != null)
         {
             BuildSpellBar();
@@ -68,6 +69,46 @@ public class GameHUD : MonoBehaviour
     void OnDestroy()
     {
         if (caster != null) caster.ActiveSpellChanged -= OnActiveSpellChanged;
+    }
+
+    // ---------- полоска босса (сверху по центру) ----------
+    RectTransform bossFill;
+    GameObject bossBar;
+    Text bossName;
+    const float BossBarWidth = 120f;
+
+    void UpdateBossBar()
+    {
+        Enemy boss = null;
+        foreach (var e in Enemy.All)
+            if (e.IsAlive && e.Definition.phaseTwoAt > 0f) { boss = e; break; }
+        if (boss == null) { if (bossBar != null) bossBar.SetActive(false); return; }
+        if (bossBar == null) BuildBossBar();
+        bossBar.SetActive(true);
+        bossName.text = boss.InPhaseTwo ? boss.Definition.displayName + " — в ярости!" : boss.Definition.displayName;
+        bossFill.sizeDelta = new Vector2(BossBarWidth * Mathf.Clamp01(boss.Health / boss.Definition.maxHealth), 4f);
+    }
+
+    void BuildBossBar()
+    {
+        var canvas = GetComponentInChildren<Canvas>().transform;
+        bossBar = new GameObject("BossBar", typeof(RectTransform), typeof(Image));
+        var rt = bossBar.GetComponent<RectTransform>();
+        rt.SetParent(canvas, false);
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 1f);
+        rt.anchoredPosition = new Vector2(0f, -18f);
+        rt.sizeDelta = new Vector2(BossBarWidth + 2f, 6f);
+        bossBar.GetComponent<Image>().color = new Color(0.08f, 0.06f, 0.11f, 0.85f);
+
+        var fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+        bossFill = fill.GetComponent<RectTransform>();
+        bossFill.SetParent(rt, false);
+        bossFill.anchorMin = bossFill.anchorMax = bossFill.pivot = new Vector2(0f, 0.5f);
+        bossFill.anchoredPosition = new Vector2(1f, 0f);
+        fill.GetComponent<Image>().color = new Color(0.85f, 0.25f, 0.25f);
+
+        var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        bossName = CreateText(rt, font, 8, new Vector2(0.5f, 0f), new Vector2(0f, 6f), TextAnchor.LowerCenter);
     }
 
     // ---------- панель магии (снизу по центру) ----------
@@ -126,6 +167,7 @@ public class GameHUD : MonoBehaviour
 
     void Update()
     {
+        UpdateBossBar();
         if (centerTimer > 0f)
         {
             centerTimer -= Time.deltaTime;
@@ -136,7 +178,11 @@ public class GameHUD : MonoBehaviour
         {
             bool restart = (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
                         || (Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame);
-            if (restart) SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            if (restart)
+            {
+                if (victory) TrainRoute.RestartRun();
+                else TrainRoute.RestartWagon();
+            }
         }
     }
 
@@ -153,24 +199,32 @@ public class GameHUD : MonoBehaviour
 
     void OnWaveStarted(int index, int total)
     {
-        waveText.text = $"Волна {index + 1}/{total}";
+        waveText.text = $"{TrainRoute.CurrentTitle} · Волна {index + 1}/{total}";
         ShowCenter($"Волна {index + 1}", 1.2f);
     }
 
     void OnCleared()
     {
         if (gameOver) return;
+        waveText.text = TrainRoute.CurrentTitle;
+        bool hasNext = TrainRoute.CurrentIndex >= 0 && !TrainRoute.IsLastWagon;
+        if (hasNext)
+        {
+            ShowCenter("Вагон зачищен!", 2f);
+            hintText.text = "Дверь открыта — идите направо →";
+            return;
+        }
         gameOver = true;
-        waveText.text = "";
-        centerText.text = "Вагон зачищен!";
-        hintText.text = "R — заново";
+        victory = true;
+        centerText.text = TrainRoute.IsLastWagon ? "Поезд остановлен!" : "Вагон зачищен!";
+        hintText.text = "Победа! R — сыграть снова";
     }
 
     void OnDied()
     {
         gameOver = true;
         centerText.text = "Вы погибли";
-        hintText.text = "R — заново";
+        hintText.text = "R — заново с этого вагона";
     }
 
     void ShowCenter(string text, float time)

@@ -77,3 +77,20 @@ dr.ellipse((1, 1, 30, 30), outline=(0xd8, 0xf7, 0xff, 255), width=2)
 dr.ellipse((4, 4, 27, 27), outline=(0x74, 0xc6, 0xdc, 160), width=1)
 ring.save(os.path.join(FX, "barrier.png"))
 print("готово")
+
+# ---------- тайлы и предметы новых вагонов ----------
+TILES = os.path.join(project, "Assets", "Art", "Tilesets", "Tiles")
+PROPS = os.path.join(project, "Assets", "Art", "Props")
+for biome in ["boiler", "cargo", "luxury", "engine"]:
+    sheet = f"tiles/{biome}.png"
+    folder = os.path.join(TILES, biome)
+    os.makedirs(folder, exist_ok=True)
+    for clip in atlas[sheet]["clips"]:
+        frames(sheet, clip)[0].save(os.path.join(folder, f"{clip}.png"))
+for group in ["boiler", "cargo", "luxury", "engine", "common"]:
+    sheet = f"props/{group}.png"
+    folder = os.path.join(PROPS, group)
+    os.makedirs(folder, exist_ok=True)
+    for clip in atlas[sheet]["clips"]:
+        frames(sheet, clip)[0].save(os.path.join(folder, f"{clip}.png"))
+print("вагоны готовы")

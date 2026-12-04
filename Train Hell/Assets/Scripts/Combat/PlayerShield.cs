@@ -103,7 +103,7 @@ public class PlayerShield : MonoBehaviour
     {
         Destructible best = null;
         float bestDist = grabRadius;
-        foreach (var d in FindObjectsByType<Destructible>(FindObjectsSortMode.None))
+        foreach (var d in FindObjectsByType<Destructible>())
         {
             if (!d.canBeLifted || d.IsBroken || d.IsHeld || d.GetComponent<ThrownProp>() != null) continue;
             float dist = Vector2.Distance(d.Center, PlayerCenter);

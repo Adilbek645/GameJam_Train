@@ -40,8 +40,10 @@ public class EnemyDefinition : ScriptableObject
     public float maxHealth = 20f;
     [Tooltip("Летает над мебелью (сквозь предметы, но не сквозь стены)")]
     public bool flying;
-    [Tooltip("Радиус тела в юнитах")]
+    [Tooltip("Радиус тела в юнитах (хитбокс; считается по спрайту: Train Hell → Пересчитать хитбоксы)")]
     public float bodyRadius = 0.32f;
+    [Tooltip("Высота центра тела над ступнями, юниты (считается по спрайту)")]
+    public float bodyCenterHeight = 0.45f;
     [Tooltip("Сердец урона при касании (0 — не ранит касанием)")]
     public int contactDamage = 0;
     [Tooltip("Насколько сильно отлетает от попаданий (0 — не отлетает)")]

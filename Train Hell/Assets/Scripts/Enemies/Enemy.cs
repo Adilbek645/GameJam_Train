@@ -20,7 +20,6 @@ public class Enemy : MonoBehaviour, IDamageable
     public static Rect FlyBounds = new Rect(0.7f, 1.1f, 30.6f, 7.6f);
 
     const float SpawnTime = 0.7f;
-    const float CenterHeight = 0.45f;
     const float HurtFlashTime = 0.06f;
     const float SeparationRadius = 0.8f;
     const float MeleeRecoverTime = 0.25f;
@@ -28,7 +27,7 @@ public class Enemy : MonoBehaviour, IDamageable
     enum State { Spawning, Moving, Windup, Attacking, Dashing, Dead }
 
     public EnemyDefinition Definition { get; private set; }
-    public Vector2 Center => (Vector2)transform.position + Vector2.up * CenterHeight;
+    public Vector2 Center => (Vector2)transform.position + Vector2.up * (Definition != null ? Definition.bodyCenterHeight : 0.45f);
     public bool IsAlive => state != State.Dead;
     public float Health => health;
 
@@ -71,7 +70,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
         var col = go.AddComponent<CircleCollider2D>();
         col.radius = def.bodyRadius;
-        col.offset = new Vector2(0f, CenterHeight);
+        col.offset = new Vector2(0f, def.bodyCenterHeight);
 
         if (def.flying)
         {
@@ -607,6 +606,14 @@ public class Enemy : MonoBehaviour, IDamageable
     }
 
     static float Sq(float v) => v * v;
+
+    // Хитбокс тела — виден в Game с включённой кнопкой Gizmos
+    void OnDrawGizmos()
+    {
+        if (Definition == null || !IsAlive) return;
+        Gizmos.color = new Color(1f, 0.3f, 0.3f, 0.9f);
+        Gizmos.DrawWireSphere(Center, Definition.bodyRadius);
+    }
 
     void OnDrawGizmosSelected()
     {

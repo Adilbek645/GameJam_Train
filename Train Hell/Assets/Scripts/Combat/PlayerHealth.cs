@@ -20,6 +20,14 @@ public class PlayerHealth : MonoBehaviour
     [Tooltip("Радиус хитбокса в юнитах (0.18 ≈ 3 пикселя)")]
     public float hitRadius = 0.18f;
 
+    [Tooltip("Сколько сердец восстанавливается при переходе в следующий вагон")]
+    public int healBetweenWagons = 1;
+
+    static int carriedHearts = -1;
+
+    /// <summary>Запомнить сердца для следующей сцены (-1 — начать с полными).</summary>
+    public static void CarryOver(int hearts) => carriedHearts = hearts;
+
     public int Hearts { get; private set; }
     public bool IsDead => Hearts <= 0;
     public bool IsInvulnerable => invulnTimer > 0f || IsDead;
@@ -36,7 +44,9 @@ public class PlayerHealth : MonoBehaviour
     void Awake()
     {
         Instance = this;
-        Hearts = maxHearts;
+        // Из прошлого вагона: оставшиеся сердца + одно в награду за зачистку
+        Hearts = carriedHearts > 0 ? Mathf.Min(maxHearts, carriedHearts + healBetweenWagons) : maxHearts;
+        carriedHearts = -1;
         sr = GetComponentInChildren<SpriteRenderer>();
         rb = GetComponent<Rigidbody2D>();
     }
@@ -88,7 +98,8 @@ public class PlayerHealth : MonoBehaviour
         sr.enabled = invulnTimer <= 0f || Mathf.FloorToInt(invulnTimer * 12f) % 2 == 0;
     }
 
-    void OnDrawGizmosSelected()
+    // Хитбокс видно в сцене и в Game с включённой кнопкой Gizmos
+    void OnDrawGizmos()
     {
         Gizmos.color = Color.magenta;
         Gizmos.DrawWireSphere((Vector2)transform.position + hitCenterOffset, hitRadius);

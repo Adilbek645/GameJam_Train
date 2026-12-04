@@ -58,7 +58,7 @@ public static class MagicSetup
     }
 
     // ================= Сцена =================
-    static bool SetupScene(Scene scene, List<SpellDefinition> spells, Dictionary<string, EnemyDefinition> enemies)
+    public static bool SetupScene(Scene scene, List<SpellDefinition> spells, Dictionary<string, EnemyDefinition> enemies)
     {
         bool changed = EnemySetup.SetupScene(scene, enemies);
         var player = scene.GetRootGameObjects().FirstOrDefault(r => r.name == "Player");
@@ -79,7 +79,7 @@ public static class MagicSetup
     }
 
     // ================= Заклинания =================
-    static List<SpellDefinition> EnsureSpells(Material mat)
+    public static List<SpellDefinition> EnsureSpells(Material mat)
     {
         var prefab = EnsurePrefab(mat);
         var result = new List<SpellDefinition>
@@ -163,7 +163,7 @@ public static class MagicSetup
     }
 
     // ================= Эффекты =================
-    static void EnsureCombatFx(Material mat)
+    public static void EnsureCombatFx(Material mat)
     {
         var fx = AssetDatabase.LoadAssetAtPath<CombatFx>(FxAssetPath);
         if (fx == null)

@@ -93,6 +93,12 @@ public class EnemyBullet : MonoBehaviour
         if (age > MaxLifetime) Destroy(gameObject);
     }
 
+    void OnDrawGizmos()
+    {
+        Gizmos.color = new Color(1f, 0.6f, 0.2f, 0.9f);
+        Gizmos.DrawWireSphere(transform.position, radius);
+    }
+
     static float Sq(float v) => v * v;
 
     static Vector2 ClosestPointOnSegment(Vector2 a, Vector2 b, Vector2 p)
