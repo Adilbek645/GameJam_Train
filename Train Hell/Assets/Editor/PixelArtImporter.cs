@@ -10,7 +10,7 @@ public class PixelArtImporter : AssetPostprocessor
     public const int PixelsPerUnit = 16;
 
     static readonly string[] TileFolders = { "Assets/Art/Tilesets/Tiles/" };
-    static readonly string[] SpriteFolders = { "Assets/Art/Props/", "Assets/Chaarcters/Player/Sprites/" };
+    static readonly string[] SpriteFolders = { "Assets/Art/Props/", "Assets/Chaarcters/Player/Sprites/", "Assets/Chaarcters/Enemies/Sprites/" };
     // Только нужные паки эффектов (весь Gigapack не трогаем — он огромный)
     public static readonly string[] VfxFolders = { "Assets/Effects/Holy VFX 01/Separated Frames/" };
 
