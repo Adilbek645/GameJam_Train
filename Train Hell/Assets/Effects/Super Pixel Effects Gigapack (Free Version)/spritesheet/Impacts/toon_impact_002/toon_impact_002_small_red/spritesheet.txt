@@ -1,0 +1,16 @@
+PNG/Impacts/toon_impact_002/toon_impact_002_small_red/frame0000.png = 0 0 64 64
+PNG/Impacts/toon_impact_002/toon_impact_002_small_red/frame0001.png = 64 0 64 64
+PNG/Impacts/toon_impact_002/toon_impact_002_small_red/frame0002.png = 128 0 64 64
+PNG/Impacts/toon_impact_002/toon_impact_002_small_red/frame0003.png = 192 0 64 64
+PNG/Impacts/toon_impact_002/toon_impact_002_small_red/frame0004.png = 0 64 64 64
+PNG/Impacts/toon_impact_002/toon_impact_002_small_red/frame0005.png = 64 64 64 64
+PNG/Impacts/toon_impact_002/toon_impact_002_small_red/frame0006.png = 128 64 64 64
+PNG/Impacts/toon_impact_002/toon_impact_002_small_red/frame0007.png = 192 64 64 64
+PNG/Impacts/toon_impact_002/toon_impact_002_small_red/frame0008.png = 0 128 64 64
+PNG/Impacts/toon_impact_002/toon_impact_002_small_red/frame0009.png = 64 128 64 64
+PNG/Impacts/toon_impact_002/toon_impact_002_small_red/frame0010.png = 128 128 64 64
+PNG/Impacts/toon_impact_002/toon_impact_002_small_red/frame0011.png = 192 128 64 64
+PNG/Impacts/toon_impact_002/toon_impact_002_small_red/frame0012.png = 0 192 64 64
+PNG/Impacts/toon_impact_002/toon_impact_002_small_red/frame0013.png = 64 192 64 64
+PNG/Impacts/toon_impact_002/toon_impact_002_small_red/frame0014.png = 128 192 64 64
+PNG/Impacts/toon_impact_002/toon_impact_002_small_red/frame0015.png = 192 192 64 64
