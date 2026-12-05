@@ -35,6 +35,8 @@ public static class RunState
     public static int XpToNext => 12 + 8 * (Level - 1);
     /// <summary>Сколько повышений уровня ждут выбора награды.</summary>
     public static int PendingLevelUps { get; set; }
+    /// <summary>В этом вагоне ждёт выбор прокачки мага (каждый второй новый вагон).</summary>
+    public static bool PendingMageUpgrade { get; set; }
 
     public static float Mana = BaseMaxMana;
     public static float MaxMana = BaseMaxMana;
@@ -57,9 +59,9 @@ public static class RunState
     public static bool ExtraWave => Modifier.extraWave;
     public static bool Darkness => Modifier.darkness;
     public static float XpMult => Modifier.xp * (CurrentType != null ? CurrentType.xpBonus : 1f);
-    public static float PlayerDamageMult => Modifier.playerDamage;
-    public static float ManaRegen => BaseManaRegen * Modifier.manaRegen;
-    public static float InvulnerabilityMult => Modifier.invulnerability;
+    public static float PlayerDamageMult => Modifier.playerDamage * MagePerks.DamageMult;
+    public static float ManaRegen => BaseManaRegen * Modifier.manaRegen * MagePerks.ManaRegenMult;
+    public static float InvulnerabilityMult => Modifier.invulnerability * MagePerks.InvulnerabilityMult;
 
     // ---------- забег ----------
     /// <summary>Сбросить всё (новый забег). Начальное заклинание выберет игрок.</summary>
@@ -70,6 +72,8 @@ public static class RunState
         CurrentType = WagonCatalog.Types[0];
         Modifier = WagonCatalog.Calm;
         Level = 1; Xp = 0; PendingLevelUps = 0;
+        PendingMageUpgrade = false;
+        MagePerks.Reset();
         MaxMana = BaseMaxMana; Mana = MaxMana;
         Hearts = -1; BonusHearts = 0;
         Spells.Clear();
@@ -89,6 +93,7 @@ public static class RunState
     public static void EnterNextWagon(WagonType type, WagonModifier mod, int heartsNow)
     {
         WagonNumber++;
+        if (WagonNumber % MagePerks.Every == 0) PendingMageUpgrade = true;
         CurrentType = type;
         Modifier = mod ?? WagonCatalog.Calm;
         Hearts = heartsNow;
@@ -131,6 +136,9 @@ public static class RunState
         SpellsChanged?.Invoke();
     }
 
+    /// <summary>Пересобрать заклинания мага (изменились общие множители — урон, перезарядка).</summary>
+    public static void RebuildSpells() => SpellsChanged?.Invoke();
+
     /// <summary>Копии заклинаний с учётом уровня и модификатора вагона (ассеты не меняются).</summary>
     public static List<SpellDefinition> BuildRuntimeSpells()
     {
@@ -157,6 +165,7 @@ public static class RunState
             s.scale *= 1.15f;
         }
         s.damage *= PlayerDamageMult;
+        s.cooldown *= MagePerks.CooldownMult;
         return s;
     }
 

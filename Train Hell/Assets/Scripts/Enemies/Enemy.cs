@@ -403,8 +403,7 @@ public class Enemy : MonoBehaviour, IDamageable
             Vector2 to = player.HitCenter - Center;
             bool inReach = to.magnitude <= d.meleeRange + player.hitRadius;
             bool inArc = d.meleeArc >= 359f || Vector2.Angle(dir, to) <= d.meleeArc * 0.5f;
-            if (inReach && inArc && !PlayerShield.TryBlockMelee(Center, d.meleeElement)
-                && player.TakeHit(d.meleeDamage, to, d.meleeKnockback))
+            if (inReach && inArc && player.TakeHit(d.meleeDamage, to, d.meleeKnockback))
                 PlayerStatus.ApplyHit(d.meleeElement, player.HitCenter);
         }
         yield return new WaitForSeconds(MeleeRecoverTime);
@@ -480,7 +479,6 @@ public class Enemy : MonoBehaviour, IDamageable
     void TryContactDamage(PlayerHealth player)
     {
         if (Definition.contactDamage <= 0 || state == State.Spawning || IsStunned) return;
-        if (PlayerShield.BarrierActive) return;
         Vector2 d = player.HitCenter - Center;
         if (d.sqrMagnitude <= Sq(Definition.bodyRadius + player.hitRadius)
             && player.TakeHit(Definition.contactDamage, d))

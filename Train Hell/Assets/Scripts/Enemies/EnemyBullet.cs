@@ -50,13 +50,6 @@ public class EnemyBullet : MonoBehaviour
         Vector2 pos = transform.position;
         Vector2 step = velocity * dt;
 
-        // Щит мага (поднятый предмет или барьер)
-        if (PlayerShield.TryBlockBullet(pos + step, radius, element))
-        {
-            Destroy(gameObject);
-            return;
-        }
-
         // Игрок
         var player = PlayerHealth.Instance;
         if (player != null && !player.IsDead)

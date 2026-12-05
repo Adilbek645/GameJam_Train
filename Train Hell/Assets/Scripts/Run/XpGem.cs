@@ -78,7 +78,7 @@ public class XpGem : MonoBehaviour
         {
             Vector2 to = player.HitCenter - pos;
             float dist = to.magnitude;
-            if (!magnet && age > 0.35f && (dist < MagnetRadius || vacuum)) magnet = true;
+            if (!magnet && age > 0.35f && (dist < MagnetRadius * MagePerks.MagnetMult || vacuum)) magnet = true;
             if (magnet)
             {
                 // Ускоряется к магу

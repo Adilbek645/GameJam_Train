@@ -2,7 +2,6 @@ using UnityEngine;
 
 /// <summary>
 /// Разрушаемый предмет (ящик, бочка): мигает от попаданий, при поломке меняет спрайт или исчезает.
-/// Маг может поднять его телекинезом (PlayerShield) и закрываться им от пуль, а потом швырнуть во врагов.
 /// Деревянные предметы горят: огонь наносит им ×FireMultiplier урона.
 /// </summary>
 public class Destructible : MonoBehaviour, IDamageable

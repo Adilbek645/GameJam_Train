@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<< Updated upstream
 guid: 6f87bb79549abb042829ecc08ffbf1b6
+=======
+guid: 5bb5f42419d2fcf49a2e40ab1a4c1203
+>>>>>>> Stashed changes
 NativeFormatImporter:
   externalObjects: {}
   mainObjectFileID: 11400000

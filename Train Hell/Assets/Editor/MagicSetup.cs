@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Пять школ магии (огонь, лёд, ветер, молния, свет), эффекты реакций, защита мага (телекинез/барьер)
+/// Пять школ магии (огонь, лёд, ветер, молния, свет), эффекты реакций
 /// и новые враги (ледяной клещ, машинист). Запускается сам один раз; вручную: Train Hell → Настроить магию и защиту.
 /// Числа уже созданных заклинаний не перезаписываются — их можно балансить в инспекторе.
 /// </summary>
@@ -18,7 +18,6 @@ public static class MagicSetup
     const string PrefabPath = "Assets/Prefabs/Spells/SpellProjectile.prefab";
     const string HolyPath = "Assets/Spells/HolyBullet.asset";
     const string FxAssetPath = "Assets/Resources/CombatFx.asset";
-    const string ShieldScript = "Assets/Scripts/Combat/PlayerShield.cs";
     const string UnlitSpriteMat = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat";
 
     [InitializeOnLoadMethod]
@@ -46,15 +45,12 @@ public static class MagicSetup
         AssetDatabase.SaveAssets();
 
         WagonSceneBuilder.ApplyToWagonScene(scene => SetupScene(scene, spells, enemies),
-            "Магия (1–5), телекинез/барьер (ПКМ) и новые враги добавлены.");
+            "Магия (1–5) и новые враги добавлены.");
     }
 
     static bool NeedsSetup()
     {
-        if (!File.Exists(FxAssetPath) || !File.Exists($"{SpellsDir}/Fireball.asset")) return true;
-        if (!File.Exists(WagonSceneBuilder.ScenePath)) return false;
-        string guid = AssetDatabase.AssetPathToGUID(ShieldScript);
-        return !string.IsNullOrEmpty(guid) && !File.ReadAllText(WagonSceneBuilder.ScenePath).Contains(guid);
+        return !File.Exists(FxAssetPath) || !File.Exists($"{SpellsDir}/Fireball.asset");
     }
 
     // ================= Сцена =================
@@ -65,7 +61,6 @@ public static class MagicSetup
         if (player == null) return changed;
 
         if (player.GetComponent<PlayerStatus>() == null) { player.AddComponent<PlayerStatus>(); changed = true; }
-        if (player.GetComponent<PlayerShield>() == null) { player.AddComponent<PlayerShield>(); changed = true; }
 
         var caster = player.GetComponent<SpellCaster>();
         if (caster == null) { caster = player.AddComponent<SpellCaster>(); changed = true; }

@@ -62,7 +62,8 @@ class Train:
         def rim(R,col):
             self.poly([(x+R*math.cos(i*math.tau/18),y,z+R*math.sin(i*math.tau/18)) for i in range(18)],col)
         rim(r,INK);rim(r-.9,IRON);rim(r-2,BLACK)
-        theta=t*math.tau*(7 if r<8 else 5)
+        # Train moves right, so wheels turn clockwise on screen (angle decreases).
+        theta=-t*math.tau*(7 if r<8 else 5)
         for j in range(8 if r>=8 else 5):
             a=theta+j*math.tau/(8 if r>=8 else 5)
             self.line([(x,y,z),(x+(r-1.5)*math.cos(a),y,z+(r-1.5)*math.sin(a))],COPPER if r>=8 else SMOKE)
@@ -144,6 +145,11 @@ class Train:
                     x,y=projection(*v)
                     self.f.line([(x-2,y),(x+1,y-1)],CORE)
 
+# One seamless mountain tile (first and last heights match) and the snowy ridges on it.
+RIDGE_TILE=200
+RIDGE_SHAPE=[(0,84),(18,76),(37,66),(52,59),(66,64),(80,72),(98,77),(117,70),(134,62),(147,67),(163,79),(181,86),(200,84)]
+RIDGE_CAPS=[(1,2,3,4,5),(7,8,9,10)]
+
 def environment(f,t,storm,night):
     for y,c in ((23,SKY2),(45,SKY3),(67,HORIZON),(86,HAZE),(103,EARTH)):
         f.box((0,y,319,179),c)
@@ -160,14 +166,15 @@ def environment(f,t,storm,night):
         for _ in range(37):
             x,y=rng.randrange(320),rng.randrange(0,64)
             f.dot(x,y,HAZE if _%5 else STAR)
-    phase=round(6*math.sin(math.tau*t))
-    ridge=[(-5,96),(26,79),(53,72),(77,59),(93,65),(111,73),(132,78),(158,71),(185,85),(204,90),(222,76),(247,70),(271,63),(293,75),(325,81)]
-    f.poly([(x+phase,y) for x,y in ridge]+[(325,119),(-8,118)],RIDGE)
-    for group in [(1,2,3,4,5),(8,9,10,11,12,13,14)]:
-        p=[(ridge[i][0]+phase,ridge[i][1]) for i in group]
-        f.line(p,HAZE)
-        for i in range(2,len(p)-1,2):
-            x,y=p[i]
+    # Mountains scroll left like the trees, but slower (one tile per loop: parallax).
+    shift=round(t*RIDGE_TILE)
+    ridge=[(k*RIDGE_TILE+x-shift,y) for k in range(-1,3) for x,y in RIDGE_SHAPE[:-1]]
+    f.poly(ridge+[(ridge[-1][0],119),(ridge[0][0],119)],RIDGE)
+    for k in range(-1,3):
+        for group in RIDGE_CAPS:
+            p=[(k*RIDGE_TILE+RIDGE_SHAPE[i][0]-shift,RIDGE_SHAPE[i][1]) for i in group]
+            f.line(p,HAZE)
+            x,y=min(p,key=lambda v:v[1])
             f.poly([(x-6,y+5),(x,y+1),(x+7,y+3),(x+2,y+4),(x-1,y+8)],HAZE)
     for i in range(32):
         r=random.Random(i+126)

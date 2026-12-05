@@ -12,7 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 13312, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: runner_end_left
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.Tilemaps.Tile
+<<<<<<< Updated upstream
   m_Sprite: {fileID: 21300000, guid: 6dd717d9daad00c4fb18bec668e6934d, type: 3}
+=======
+  m_Sprite: {fileID: 21300000, guid: 89fdcea3fa4bf7b4ab5d1c0db70b91dc, type: 3}
+>>>>>>> Stashed changes
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Transform:
     e00: 1

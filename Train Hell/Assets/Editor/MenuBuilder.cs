@@ -66,6 +66,37 @@ static class MenuBuilder
         };
     }
 
+    // ================= Устаревшие объекты =================
+    // Подсказки управления убраны из меню. Сцена, открытая в редакторе, может держать старую копию в памяти
+    // (и вернуть их при сохранении) — поэтому чистим и открытую сцену.
+    static readonly string[] ObsoleteMenuObjects = { "HintLeft", "HintRight" };
+
+    [InitializeOnLoadMethod]
+    static void CleanupHook()
+    {
+        if (Application.isBatchMode) return;
+        EditorSceneManager.sceneOpened -= OnSceneOpened;
+        EditorSceneManager.sceneOpened += OnSceneOpened;
+        EditorApplication.delayCall += () =>
+        {
+            for (int i = 0; i < SceneManager.sceneCount; i++) RemoveObsolete(SceneManager.GetSceneAt(i));
+        };
+    }
+
+    static void OnSceneOpened(Scene scene, OpenSceneMode mode) => RemoveObsolete(scene);
+
+    static void RemoveObsolete(Scene scene)
+    {
+        if (!scene.isLoaded || scene.path != ScenePath || EditorApplication.isPlayingOrWillChangePlaymode) return;
+        var found = scene.GetRootGameObjects()
+            .SelectMany(r => r.GetComponentsInChildren<Transform>(true))
+            .Where(t => ObsoleteMenuObjects.Contains(t.name)).Select(t => t.gameObject).ToList();
+        if (found.Count == 0) return;
+        foreach (var go in found) Object.DestroyImmediate(go);
+        EditorSceneManager.MarkSceneDirty(scene);
+        Debug.Log("[Train Hell] Из главного меню убраны подсказки управления — сохрани сцену MainMenu (Ctrl+S).");
+    }
+
     [MenuItem("Train Hell/Меню/Создать главное меню", priority = 100)]
     static void CreateMenu()
     {
@@ -224,6 +255,7 @@ static class MenuBuilder
     // Действие, клавиатура и мышь, геймпад. Меняй тексты прямо в префабе.
     static readonly string[,] ControlRows =
     {
+<<<<<<< Updated upstream
         { "Move", "WASD / Arrows", "Left Stick" },
         { "Aim", "Mouse", "Right Stick" },
         { "Cast Spell", "Left Click", "X" },
@@ -234,6 +266,16 @@ static class MenuBuilder
         { "Pause", "Esc", "Start" },
         { "Retry After Defeat", "R", "Start" },
         { "Music / Sound", "M / N", "-" },
+=======
+        { "Движение", "W A S D / стрелки", "Левый стик" },
+        { "Прицел", "Мышь", "Правый стик" },
+        { "Заклинание", "ЛКМ", "X" },
+        { "Сменить заклинание", "1–9 / колёсико", "D-pad ← →" },
+        { "Паровой клапан", "E", "Y" },
+        { "Пауза", "Esc", "Start" },
+        { "Заново (после смерти)", "R", "Start" },
+        { "Музыка / весь звук", "M / N", "—" },
+>>>>>>> Stashed changes
     };
 
     static GameObject BuildControlsWindow()
@@ -302,7 +344,10 @@ static class MenuBuilder
         pm.settings.gameObject.SetActive(false);
         pm.controls.gameObject.SetActive(false);
 
+<<<<<<< Updated upstream
         // Подсказки — над панелью HUD, по бокам от сердца (внизу экрана их закрывал бы HUD)
+=======
+>>>>>>> Stashed changes
 
         OnClick(resume, pm.Resume);
         OnClick(settingsBtn, pm.OpenSettings);

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -25,6 +26,8 @@ public class MainMenu : MonoBehaviour
     public Image fader;
     [Tooltip("Сцена первого вагона; пусто — первый вагон маршрута (TrainRoute)")]
     public string firstScene = "";
+    [Tooltip("Что прятать, пока открыты настройки или управление (пусто — объекты Title и Subtitle)")]
+    public GameObject[] hideWhileWindowOpen;
 
     public static MainMenu Current { get; private set; }
 
@@ -90,7 +93,22 @@ public class MainMenu : MonoBehaviour
     {
         if (w == null || starting) return;
         if (mainWindow != null) mainWindow.Hide();
-        w.Open(() => { if (mainWindow != null) mainWindow.Open(); });
+        // Окно больше логотипа и почти непрозрачное — логотип и подзаголовок на это время прячем
+        SetHeaderVisible(false);
+        w.Open(() =>
+        {
+            SetHeaderVisible(true);
+            if (mainWindow != null) mainWindow.Open();
+        });
+    }
+
+    void SetHeaderVisible(bool visible)
+    {
+        if (hideWhileWindowOpen == null || hideWhileWindowOpen.Length == 0)
+            hideWhileWindowOpen = new[] { transform.Find("Title"), transform.Find("Subtitle") }
+                .Where(t => t != null).Select(t => t.gameObject).ToArray();
+        foreach (var go in hideWhileWindowOpen)
+            if (go != null) go.SetActive(visible);
     }
 
     public void Quit()

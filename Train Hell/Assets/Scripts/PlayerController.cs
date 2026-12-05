@@ -27,7 +27,6 @@ public class PlayerController : MonoBehaviour
     Rigidbody2D rb;
     SpriteRenderer sr;
     PlayerStatus status;
-    PlayerShield shield;
     Camera cam;
     InputAction moveAction;
     bool ownsActions;
@@ -45,7 +44,6 @@ public class PlayerController : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         sr = GetComponentInChildren<SpriteRenderer>();
         status = GetComponent<PlayerStatus>();
-        shield = GetComponent<PlayerShield>();
         cam = Camera.main;
 
         // Берём действия из InputSystem_Actions (project-wide), иначе создаём свои.
@@ -98,10 +96,9 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
-        // Замедление льдом и вес поднятого телекинезом предмета
-        float speedMul = 1f;
+        // Замедление льдом и прокачка мага «Swift Feet»
+        float speedMul = MagePerks.MoveSpeedMult;
         if (status != null) speedMul *= status.SpeedMultiplier;
-        if (shield != null && shield.IsHolding) speedMul *= shield.holdSpeedMultiplier;
         Vector2 target = moveInput * (moveSpeed * speedMul);
         // Лёд и масло на полу: маг скользит (меньше сцепления — медленнее разгон и торможение)
         float traction = FloorPool.TractionAt(rb.position);

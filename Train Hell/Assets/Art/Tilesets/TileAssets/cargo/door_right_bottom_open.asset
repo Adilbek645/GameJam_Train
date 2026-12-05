@@ -12,7 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 13312, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: door_right_bottom_open
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.Tilemaps.Tile
+<<<<<<< Updated upstream
   m_Sprite: {fileID: 21300000, guid: 6fea65643cb6c65499a7dbe48402188e, type: 3}
+=======
+  m_Sprite: {fileID: 21300000, guid: 4318747ee2c29d3428fe25ddf45de4bd, type: 3}
+>>>>>>> Stashed changes
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Transform:
     e00: 1

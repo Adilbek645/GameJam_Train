@@ -119,8 +119,15 @@ public class RunDirector : MonoBehaviour
 
     void Update()
     {
+        // Каждый второй новый вагон — прокачка самого мага (раньше наград за уровень)
+        if (RunState.PendingMageUpgrade && RunState.Started && !GameMenus.Blocking && !WagonSelectScreen.IsOpen
+            && hp != null && !hp.IsDead && fadeT >= 0.3f)
+        {
+            RunState.PendingMageUpgrade = false;
+            SpellChoiceScreen.ShowMageUpgrade();
+        }
         // Новый уровень — выбор награды (по одному за раз)
-        if (RunState.PendingLevelUps > 0 && RunState.Started && !GameMenus.Blocking && !WagonSelectScreen.IsOpen
+        else if (RunState.PendingLevelUps > 0 && RunState.Started && !GameMenus.Blocking && !WagonSelectScreen.IsOpen
             && hp != null && !hp.IsDead && fadeT >= 0.3f)
         {
             RunState.PendingLevelUps--;

@@ -11,12 +11,13 @@ using System.Text.RegularExpressions;
 /// </summary>
 public class SpellChoiceScreen : MonoBehaviour
 {
-    enum Kind { NewSpell, Upgrade, Heal, MaxMana, MaxHeart }
+    enum Kind { NewSpell, Upgrade, Heal, MaxMana, MaxHeart, MagePerk }
 
     class Choice
     {
         public Kind kind;
         public SpellDefinition spell;
+        public MagePerk perk;
         public int toLevel;
         public string title, tag, desc;
         public Color tagColor;
@@ -46,9 +47,13 @@ public class SpellChoiceScreen : MonoBehaviour
     float pickedAt = -1f;
     int picked = -1;
     Image dim;
+<<<<<<< Updated upstream
     RectTransform titleRt, infoRt;
     Text infoText;
     int infoShown = -1;
+=======
+    RectTransform titleRt;
+>>>>>>> Stashed changes
     Action onDone;
 
     // ---------- открыть ----------
@@ -80,6 +85,22 @@ public class SpellChoiceScreen : MonoBehaviour
         int b = UnityEngine.Random.Range(0, bonuses.Length);
         while (picks.Count < 3) { picks.Add(bonuses[b % bonuses.Length]); b++; }
         Open(picks, false, $"LEVEL {RunState.Level}", "Choose a spell or reward", done);
+    }
+
+    /// <summary>Прокачка самого мага — на каждом втором новом вагоне.</summary>
+    public static void ShowMageUpgrade(Action done = null)
+    {
+        var list = new List<Choice>();
+        foreach (var p in MagePerks.Offer())
+        {
+            int lvl = MagePerks.Level(p.id);
+            list.Add(new Choice
+            {
+                kind = Kind.MagePerk, perk = p, title = p.title, desc = p.cardText, icon = RunArt.Sprite(p.icon),
+                tag = lvl > 0 ? $"MAGE LV {lvl + 1}" : "MAGE", tagColor = p.accent, accent = p.accent,
+            });
+        }
+        Open(list, false, "MAGE UPGRADE", $"Car {RunState.WagonNumber}: the mage grows stronger", done);
     }
 
     static Choice SpellChoice(SpellDefinition s, Kind kind, int toLevel)
@@ -153,10 +174,13 @@ public class SpellChoiceScreen : MonoBehaviour
             cards.Add(card);
         }
 
+<<<<<<< Updated upstream
         var info = UIKit.MakePanel(canvas, "Info", new Vector2(0.5f, 0f), new Vector2(0f, -40f), new Vector2(298, 17), UIKit.BorderDim, UIKit.Fill);
         infoRt = info.root;
         infoText = UIKit.Label(info.Content, "", 8, UIKit.Text, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(287, 10));
         infoText.supportRichText = true;
+=======
+>>>>>>> Stashed changes
         selected = 0;
         Sfx.Play("ui_open", 0.8f, 1f, 0f);
     }
@@ -170,6 +194,7 @@ public class SpellChoiceScreen : MonoBehaviour
             Kind.Upgrade => new Vector2(3, 7),
             Kind.Heal => new Vector2(4, 4),
             Kind.MaxMana => new Vector2(2, 9),
+            Kind.MagePerk => new Vector2(5, 5),
             _ => new Vector2(7, 4)
         };
         UIKit.Image(panel, "LeftEdge", new Vector2(0f, 1f), Vector2.zero, size, c.tagColor);
@@ -295,16 +320,6 @@ public class SpellChoiceScreen : MonoBehaviour
             }
         }
         if (picked >= 0) dim.color = new Color(0.03f, 0.02f, 0.06f, Mathf.Lerp(0.72f, 0f, (t - pickedAt - 0.2f) / 0.35f));
-
-        // Описание: выезжает снизу вместе с карточками, после выбора уезжает вниз
-        if (infoShown != selected)
-        {
-            infoShown = selected;
-            infoText.text = Highlight(cards[selected].choice.desc);
-        }
-        float iy = Mathf.Lerp(-40f, 15f, UIKit.EaseOutBack((t - 0.25f) / 0.4f));
-        if (picked >= 0) iy -= UIKit.EaseInCubic((t - pickedAt) / 0.35f) * 80f;
-        infoRt.anchoredPosition = UIKit.Snap(new Vector2(0f, iy));
     }
 
     void Apply(Choice c)
@@ -327,6 +342,9 @@ public class SpellChoiceScreen : MonoBehaviour
                 RunState.BonusHearts++;
                 var hp = PlayerHealth.Instance;
                 if (hp != null) hp.SetHearts(hp.Hearts + 1, hp.maxHearts + 1);
+                break;
+            case Kind.MagePerk:
+                MagePerks.Take(c.perk);
                 break;
         }
     }
