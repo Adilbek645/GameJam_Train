@@ -31,6 +31,7 @@ public class WagonExit : MonoBehaviour
         if (walls != null)
             for (int i = 0; i < doorCells.Length; i++)
                 walls.SetTile(doorCells[i], openTiles != null && i < openTiles.Length ? openTiles[i] : null);
+        Sfx.Play(SfxId.DoorOpen, null, 1f, false);
         Opened?.Invoke();
     }
 

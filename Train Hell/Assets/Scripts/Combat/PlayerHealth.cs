@@ -64,7 +64,7 @@ public class PlayerHealth : MonoBehaviour
         if (IsInvulnerable || damage <= 0) return false;
         Hearts = Mathf.Max(0, Hearts - damage);
         HeartsChanged?.Invoke(Hearts, maxHearts);
-        CameraFollow.Shake(0.15f, 0.18f);
+        if (Hearts > 0) { Sfx.Play(SfxId.PlayerHurt, HitCenter); Feedback.Impact(Feedback.Tier.Large); }
         if (rb != null) rb.linearVelocity += fromDirection.normalized * push;
 
         if (Hearts <= 0) Die();
@@ -81,7 +81,8 @@ public class PlayerHealth : MonoBehaviour
 
     void Die()
     {
-        CameraFollow.Shake(0.3f, 0.4f);
+        Sfx.Play(SfxId.PlayerDie, HitCenter, 1f, false);
+        Feedback.Impact(Feedback.Tier.Huge);
         var pc = GetComponent<PlayerController>(); if (pc) pc.enabled = false;
         var sc = GetComponent<SpellCaster>(); if (sc) sc.enabled = false;
         if (rb != null) { rb.linearVelocity = Vector2.zero; rb.bodyType = RigidbodyType2D.Kinematic; }

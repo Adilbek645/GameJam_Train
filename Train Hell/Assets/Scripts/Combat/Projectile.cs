@@ -70,6 +70,7 @@ public class Projectile : MonoBehaviour
             // Огненный шар, разбившийся о стену или предмет, поджигает пол (горит только для врагов)
             if (spell.element == Element.Fire && !(target is Enemy) && Random.value < FirePatchChance)
                 FirePatch.Spawn(hitPoint - direction * 0.3f, false);
+            if (target == null) Sfx.Play(SfxId.WallHit, hitPoint, 0.5f);
             Explode(hitPoint);
             return;
         }

@@ -13,15 +13,20 @@ public class CameraFollow : MonoBehaviour
     public Vector2 maxBounds = new Vector2(32f, 11f);
     public int pixelsPerUnit = 16;
 
-    Camera cam;
-    static float shakeStrength, shakeTimer;
+    [Tooltip("Смещение камеры при максимальной тряске, юниты")]
+    public float maxShakeOffset = 0.35f;
+    [Tooltip("Сколько «травмы» уходит за секунду реального времени")]
+    public float traumaDecay = 1.8f;
 
-    /// <summary>Тряска экрана: сила в юнитах, длительность в секундах.</summary>
-    public static void Shake(float strength, float duration)
-    {
-        shakeStrength = Mathf.Max(shakeStrength, strength);
-        shakeTimer = Mathf.Max(shakeTimer, duration);
-    }
+    Camera cam;
+    static float trauma;
+    float noiseTime;
+
+    /// <summary>
+    /// Добавить тряски (0..1). Удары складываются, а не сбрасывают друг друга.
+    /// Обычно вызывается через Feedback.Impact.
+    /// </summary>
+    public static void AddTrauma(float amount) => trauma = Mathf.Clamp01(trauma + amount);
 
     Vector3 smoothPos;
 
@@ -29,6 +34,7 @@ public class CameraFollow : MonoBehaviour
     {
         cam = GetComponent<Camera>();
         smoothPos = transform.position;
+        trauma = 0f;
     }
 
     void LateUpdate()
@@ -37,7 +43,7 @@ public class CameraFollow : MonoBehaviour
 
         Vector3 p = smoothPos;
         Vector3 goal = new Vector3(target.position.x, target.position.y, p.z);
-        p = Vector3.Lerp(p, goal, 1f - Mathf.Exp(-smoothing * Time.deltaTime));
+        p = Vector3.Lerp(p, goal, 1f - Mathf.Exp(-smoothing * Time.unscaledDeltaTime));
 
         float halfH = cam.orthographicSize;
         float halfW = halfH * cam.aspect;
@@ -45,11 +51,17 @@ public class CameraFollow : MonoBehaviour
         p.y = ClampAxis(p.y, minBounds.y, maxBounds.y, halfH);
 
         Vector3 shake = Vector3.zero;
-        if (shakeTimer > 0f)
+        if (trauma > 0f)
         {
-            shakeTimer -= Time.unscaledDeltaTime;
-            shake = (Vector3)(Random.insideUnitCircle * shakeStrength);
-            if (shakeTimer <= 0f) shakeStrength = 0f;
+            // Реальное время: во время стоп-кадра тряска продолжает затухать, а не замирает со сдвигом.
+            // Шум Перлина вместо случайного сдвига каждый кадр — плавно, без «дребезга».
+            // Сила линейна от травмы (а не квадратична): из-за снапа к пикселям слабые удары иначе не видны.
+            float dt = Time.unscaledDeltaTime;
+            trauma = Mathf.Max(0f, trauma - traumaDecay * dt);
+            noiseTime += dt * 25f;
+            float s = trauma * maxShakeOffset * Feedback.ShakeScale;
+            shake = new Vector3((Mathf.PerlinNoise(noiseTime, 0.3f) - 0.5f) * 2f * s,
+                                (Mathf.PerlinNoise(0.7f, noiseTime) - 0.5f) * 2f * s, 0f);
         }
 
         // Плавная позиция хранится без тряски, на экран идёт с тряской и снапом к пикселям

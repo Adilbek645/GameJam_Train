@@ -112,6 +112,7 @@ public class PlayerShield : MonoBehaviour
         if (best == null) return false;
         Held = best;
         Held.BeginHold();
+        Sfx.Play(SfxId.Grab, best.Center);
         CombatFx.Play(CombatFx.Instance != null ? CombatFx.Instance.sparks : null, best.Center, 1f);
         return true;
     }
@@ -121,6 +122,7 @@ public class PlayerShield : MonoBehaviour
         if (barrierCdTimer > 0f) return;
         barrierTimer = barrierDuration;
         barrierCdTimer = barrierCooldown;
+        Sfx.Play(SfxId.Barrier, PlayerCenter);
     }
 
     void Throw()
@@ -128,6 +130,7 @@ public class PlayerShield : MonoBehaviour
         var prop = Held;
         Held = null;
         prop.EndHold(false);
+        Sfx.Play(SfxId.Throw, prop.Center);
         prop.gameObject.AddComponent<ThrownProp>().Launch(prop, Aim, this);
     }
 
@@ -147,12 +150,14 @@ public class PlayerShield : MonoBehaviour
 
         if (s.barrierTimer > 0f && (bulletPos - s.PlayerCenter).sqrMagnitude <= Sq(s.barrierRadius + bulletRadius))
         {
+            Sfx.Play(SfxId.Block, bulletPos, 0.7f);
             CombatFx.Play(CombatFx.Instance != null ? CombatFx.Instance.sparks : null, bulletPos, 0.6f);
             return true;
         }
         if (s.Held != null && (bulletPos - s.Held.Center).sqrMagnitude <= Sq(s.shieldRadius + bulletRadius))
         {
             s.Held.TakeElementalDamage(s.bulletDamageToProp, element, Vector2.zero);
+            Sfx.Play(SfxId.Block, bulletPos, 0.7f);
             CombatFx.Play(CombatFx.Instance != null ? CombatFx.Instance.sparks : null, bulletPos, 0.6f);
             return true;
         }
@@ -164,11 +169,13 @@ public class PlayerShield : MonoBehaviour
     {
         var s = Instance;
         if (s == null || element == Element.Shadow) return false;
-        if (s.barrierTimer > 0f) return true;
+        if (s.barrierTimer > 0f) { Sfx.Play(SfxId.Block, s.PlayerCenter); Feedback.Impact(Feedback.Tier.Small); return true; }
         if (s.Held == null) return false;
         Vector2 toAttacker = attackerCenter - s.PlayerCenter;
         if (Vector2.Angle(s.Aim, toAttacker) > 70f) return false;
         s.Held.TakeElementalDamage(s.meleeDamageToProp, element, -toAttacker);
+        Sfx.Play(SfxId.Block, s.Held.Center);
+        Feedback.Impact(Feedback.Tier.Small);
         CombatFx.Play(CombatFx.Instance != null ? CombatFx.Instance.sparks : null, s.Held.Center, 1f);
         return true;
     }

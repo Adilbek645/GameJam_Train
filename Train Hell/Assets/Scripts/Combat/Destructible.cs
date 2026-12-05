@@ -44,6 +44,7 @@ public class Destructible : MonoBehaviour, IDamageable
         flashTimer = flashTime;
         enabled = true;
         if (health <= 0f) Break();
+        else Sfx.Play(SfxId.PropHit, Center);
     }
 
     public void TakeElementalDamage(float amount, Element element, Vector2 hitDirection)
@@ -78,6 +79,8 @@ public class Destructible : MonoBehaviour, IDamageable
     public void Break()
     {
         health = 0f;
+        Sfx.Play(SfxId.PropBreak, Center);
+        Feedback.Impact(Feedback.Tier.Small);
         if (brokenSprite != null)
         {
             sr.sprite = brokenSprite;

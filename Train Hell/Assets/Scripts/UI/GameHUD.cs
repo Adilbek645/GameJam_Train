@@ -168,6 +168,7 @@ public class GameHUD : MonoBehaviour
     void Update()
     {
         UpdateBossBar();
+        HandleSettingsKeys();
         if (centerTimer > 0f)
         {
             centerTimer -= Time.deltaTime;
@@ -186,6 +187,27 @@ public class GameHUD : MonoBehaviour
         }
     }
 
+    // ---------- настройки: M — громкость, N — тряска (100% → 50% → 0%) ----------
+    void HandleSettingsKeys()
+    {
+        var kb = Keyboard.current;
+        if (kb == null) return;
+        if (kb.mKey.wasPressedThisFrame)
+        {
+            Sfx.Volume = NextStep(Sfx.Volume);
+            ShowCenter($"Звук: {Mathf.RoundToInt(Sfx.Volume * 100)}%", 1f);
+            Sfx.Play(SfxId.UiTick, null, 1f, false);
+        }
+        if (kb.nKey.wasPressedThisFrame)
+        {
+            Feedback.ShakeScale = NextStep(Feedback.ShakeScale);
+            ShowCenter($"Тряска экрана: {Mathf.RoundToInt(Feedback.ShakeScale * 100)}%", 1f);
+            if (Feedback.ShakeScale > 0f) CameraFollow.AddTrauma(0.4f);
+        }
+    }
+
+    static float NextStep(float v) => v > 0.75f ? 0.5f : v > 0.25f ? 0f : 1f;
+
     // ---------- события ----------
     void OnHeartsChanged(int current, int max)
     {
@@ -201,6 +223,7 @@ public class GameHUD : MonoBehaviour
     {
         waveText.text = $"{TrainRoute.CurrentTitle} · Волна {index + 1}/{total}";
         ShowCenter($"Волна {index + 1}", 1.2f);
+        Sfx.Play(SfxId.WaveStart, null, 0.8f, false);
     }
 
     void OnCleared()
@@ -216,6 +239,7 @@ public class GameHUD : MonoBehaviour
         }
         gameOver = true;
         victory = true;
+        Sfx.Play(SfxId.Victory, null, 1f, false);
         centerText.text = TrainRoute.IsLastWagon ? "Поезд остановлен!" : "Вагон зачищен!";
         hintText.text = "Победа! R — сыграть снова";
     }

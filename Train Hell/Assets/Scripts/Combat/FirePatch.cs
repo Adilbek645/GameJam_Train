@@ -25,6 +25,7 @@ public class FirePatch : MonoBehaviour
         foreach (var p in all)
             if ((p.Position - at).sqrMagnitude < Radius * Radius) { p.age = 0f; p.hurtsPlayer |= hurtsPlayer; return; }
 
+        Sfx.Play(SfxId.Ignite, at, 0.6f);
         var fx = CombatFx.Instance;
         var go = new GameObject("FirePatch");
         go.transform.position = at;
@@ -49,6 +50,7 @@ public class FirePatch : MonoBehaviour
             var p = all[i];
             if ((p.Position - at).sqrMagnitude > (radius + Radius) * (radius + Radius)) continue;
             CombatFx.Play(CombatFx.Instance != null ? CombatFx.Instance.steam : null, p.Position, 1.5f);
+            Sfx.Play(SfxId.Steam, p.Position, 0.5f);
             Destroy(p.gameObject);
             any = true;
         }

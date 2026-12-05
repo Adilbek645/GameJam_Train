@@ -36,7 +36,7 @@ public class ThrownProp : MonoBehaviour
             {
                 e.TakeDamage(shield.throwDamage, velocity, shield.throwKnockback);
                 CombatFx.Play(CombatFx.Instance != null ? CombatFx.Instance.sparks : null, e.Center, 1.5f);
-                CameraFollow.Shake(0.08f, 0.1f);
+                Feedback.Impact(Feedback.Tier.Medium);
                 prop.Break();
                 Destroy(this);
                 return;

@@ -20,7 +20,7 @@ public class Enemy : MonoBehaviour, IDamageable
     public static Rect FlyBounds = new Rect(0.7f, 1.1f, 30.6f, 7.6f);
 
     const float SpawnTime = 0.7f;
-    const float HurtFlashTime = 0.06f;
+    const float HurtFlashTime = 0.1f;
     const float SeparationRadius = 0.8f;
     const float MeleeRecoverTime = 0.25f;
 
@@ -145,7 +145,8 @@ public class Enemy : MonoBehaviour, IDamageable
         }
 
         if (playerAlive) TryContactDamage(player);
-        if (state != State.Spawning) sr.color = StatusColor();
+        // при попадании — чистый цвет без оттенка стихии, чтобы кадр боли читался
+        if (state != State.Spawning) sr.color = hurtTimer > 0f ? Color.white : StatusColor();
         UpdateFacing(player);
         UpdateSprite();
     }
@@ -346,7 +347,10 @@ public class Enemy : MonoBehaviour, IDamageable
         stateTimer = melee ? Definition.meleeWindup : atk.windupTime;
         animTime = 0f;
         dashDirection = (player.HitCenter - Center).normalized;
+        Sfx.Play(SfxId.EnemyWindup, Center, IsBoss ? 1f : 0.6f); // звуковой телеграф атаки
     }
+
+    bool IsBoss => Definition != null && Definition.phaseTwoAt > 0f;
 
     void ReleaseAttack()
     {
@@ -360,6 +364,7 @@ public class Enemy : MonoBehaviour, IDamageable
         {
             state = State.Dashing;
             stateTimer = atk.dashDuration;
+            Sfx.Play(SfxId.Dash, Center);
         }
         else
         {
@@ -386,6 +391,7 @@ public class Enemy : MonoBehaviour, IDamageable
     {
         var d = Definition;
         Vector2 dir = dashDirection;
+        Sfx.Play(SfxId.Swing, Center);
         CombatFx.Play(CombatFx.Instance != null ? CombatFx.Instance.sparks : null,
                       Center + dir * d.meleeRange * 0.6f, 1.2f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
 
@@ -459,6 +465,7 @@ public class Enemy : MonoBehaviour, IDamageable
         float a = (angleDeg + UnityEngine.Random.Range(-atk.inaccuracy, atk.inaccuracy)) * Mathf.Deg2Rad;
         var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
         EnemyBullet.Spawn(atk, Center + dir * 0.25f, dir, material);
+        Sfx.Play(SfxId.EnemyShoot, Center, 0.7f);
     }
 
     float AngleToPlayer()
@@ -544,6 +551,9 @@ public class Enemy : MonoBehaviour, IDamageable
         if (state == State.Dead || state == State.Spawning) return;
         health -= amount;
         hurtTimer = HurtFlashTime;
+        bool tick = knockback <= 0f && hitDirection.sqrMagnitude == 0f; // горение, пар по области
+        if (tick) Sfx.Play(SfxId.Burn, Center, 0.5f);
+        else if (health > 0f) { Sfx.Play(SfxId.EnemyHit, Center); Feedback.Impact(Feedback.Tier.Small); }
         if (hitDirection.sqrMagnitude > 0f)
             knockVelocity += hitDirection.normalized * knockback * Definition.knockbackScale * 2f;
         if (health <= 0f) { Die(); return; }
@@ -554,7 +564,8 @@ public class Enemy : MonoBehaviour, IDamageable
             Stun(0.6f);
             CombatFx.Play(CombatFx.Instance != null ? CombatFx.Instance.steam : null, Center, 2.5f);
             FloatingText.Show("Вторая фаза!", Center + Vector2.up * 0.4f, new Color(1f, 0.5f, 0.4f));
-            CameraFollow.Shake(0.2f, 0.25f);
+            Sfx.Play(SfxId.BossRoar, Center, 1f, false);
+            Feedback.Impact(Feedback.Tier.Large);
         }
     }
 
@@ -568,7 +579,8 @@ public class Enemy : MonoBehaviour, IDamageable
         if (rb.bodyType == RigidbodyType2D.Dynamic) rb.linearVelocity = Vector2.zero;
         sr.color = Color.white;
         All.Remove(this);
-        CameraFollow.Shake(0.06f, 0.08f);
+        if (IsBoss) { Sfx.Play(SfxId.BossDie, Center, 1f, false); Feedback.Impact(Feedback.Tier.Huge); }
+        else { Sfx.Play(SfxId.EnemyDie, Center); Feedback.Impact(Feedback.Tier.Medium); }
         Killed?.Invoke(this);
     }
 

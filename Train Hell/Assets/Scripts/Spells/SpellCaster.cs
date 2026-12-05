@@ -87,6 +87,7 @@ public class SpellCaster : MonoBehaviour
         index = (index % spells.Count + spells.Count) % spells.Count;
         if (index == ActiveIndex) return;
         ActiveIndex = index;
+        Sfx.Play(SfxId.UiTick, null, 1f, false);
         ActiveSpellChanged?.Invoke(ActiveIndex);
     }
 
@@ -151,6 +152,19 @@ public class SpellCaster : MonoBehaviour
             p.GetComponent<SpriteRenderer>().sortingOrder = projectileSortingOrder;
             p.Launch(spell, dir, transform);
         }
+        Sfx.Play(CastSound(spell.element), origin, 0.8f);
         if (player != null) player.PlayCastAnimation();
+    }
+
+    static SfxId CastSound(Element e)
+    {
+        switch (e)
+        {
+            case Element.Fire: return SfxId.CastFire;
+            case Element.Ice: return SfxId.CastIce;
+            case Element.Wind: return SfxId.CastWind;
+            case Element.Lightning: return SfxId.CastLightning;
+            default: return SfxId.CastHoly;
+        }
     }
 }
