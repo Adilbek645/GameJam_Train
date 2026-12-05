@@ -12,11 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 224ea46469336eb49a5f5686270919ee, type: 3}
   m_Name: WindGust
   m_EditorClassIdentifier: Assembly-CSharp::SpellDefinition
-  displayName: "\u041F\u043E\u0440\u044B\u0432 \u0432\u0435\u0442\u0440\u0430"
-  description: "\u0428\u0438\u0440\u043E\u043A\u0430\u044F \u0432\u043E\u043B\u043D\u0430:
-    \u0441\u0438\u043B\u044C\u043D\u043E \u043E\u0442\u0431\u0440\u0430\u0441\u044B\u0432\u0430\u0435\u0442
-    \u0438 \u0440\u0430\u0437\u043D\u043E\u0441\u0438\u0442 \u0441\u0442\u0438\u0445\u0438\u044E
-    \u0446\u0435\u043B\u0438 \u043F\u043E \u0442\u043E\u043B\u043F\u0435."
+  displayName: "Wind Gust"
+  description: "Pushes foes and spreads effects."
   icon: {fileID: 21300000, guid: e13b8fd549b60044d998921f3cb4e842, type: 3}
   element: 3
   cooldown: 0.6

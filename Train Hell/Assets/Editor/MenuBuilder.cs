@@ -340,17 +340,17 @@ static class MenuBuilder
         bob.amplitude = new Vector2(0f, 1f);
         bob.period = 2.4f;
         bob.knock = false;
-        Txt(Node("Subtitle", root.transform, Top, new Vector2(0, -39), new Vector2(300, 10)), "Прорвись через вагоны к машинисту", 7, UIKit.TextDim, TextAnchor.MiddleCenter);
+        Txt(Node("Subtitle", root.transform, Top, new Vector2(0, -39), new Vector2(300, 10)), "Fight your way to the engine", 7, UIKit.TextDim, TextAnchor.MiddleCenter);
 
         var main = Node("MainWindow", root.transform, Center, new Vector2(0, 6), new Vector2(92, 61));
         Column(main, 3f);
         var mw = main.gameObject.AddComponent<MenuWindow>();
         mw.closeOnCancel = false;
         mw.openSound = "";
-        var play = MakeButton(main, "Play", "Играть", new Vector2(92, 13));
-        var settingsBtn = MakeButton(main, "Settings", "Настройки", new Vector2(92, 13));
-        var controlsBtn = MakeButton(main, "Controls", "Управление", new Vector2(92, 13));
-        var quit = MakeButton(main, "Quit", "Выход", new Vector2(92, 13));
+        var play = MakeButton(main, "Play", "Start Run", new Vector2(92, 13));
+        var settingsBtn = MakeButton(main, "Settings", "Settings", new Vector2(92, 13));
+        var controlsBtn = MakeButton(main, "Controls", "Controls", new Vector2(92, 13));
+        var quit = MakeButton(main, "Quit", "Exit", new Vector2(92, 13));
         mw.firstSelected = play;
 
         var settings = Instance(settingsPrefab, root.transform).GetComponent<SettingsWindow>();
@@ -360,8 +360,8 @@ static class MenuBuilder
         settings.gameObject.SetActive(false);
         controls.gameObject.SetActive(false);
 
-        Txt(Node("HintLeft", root.transform, BottomLeft, new Vector2(4, 3), new Vector2(200, 8)), "Enter / A — выбрать     Esc / B — назад", 6, UIKit.TextDim, TextAnchor.MiddleLeft);
-        Txt(Node("HintRight", root.transform, BottomRight, new Vector2(-4, 3), new Vector2(140, 8)), "Game Jam · «Поезда»", 6, UIKit.TextDim, TextAnchor.MiddleRight);
+        Txt(Node("HintLeft", root.transform, BottomLeft, new Vector2(4, 3), new Vector2(200, 8)), "Enter / A Select     Esc / B Back", 6, UIKit.TextDim, TextAnchor.MiddleLeft);
+        Txt(Node("HintRight", root.transform, BottomRight, new Vector2(-4, 3), new Vector2(140, 8)), "", 6, UIKit.TextDim, TextAnchor.MiddleRight);
 
         // Затемнение: в редакторе прозрачное, в игре MainMenu проявляет из него экран
         var fader = Img(Stretch("Fader", root.transform), null, new Color(0f, 0f, 0f, 0f), false);

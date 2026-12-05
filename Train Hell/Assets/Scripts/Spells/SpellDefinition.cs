@@ -7,8 +7,8 @@ using UnityEngine;
 public class SpellDefinition : ScriptableObject
 {
     [Header("Описание")]
-    public string displayName = "Святая пуля";
-    [TextArea] public string description = "Выпускает сгусток святого света в сторону курсора.";
+    public string displayName = "Holy Bolt";
+    [TextArea] public string description = "Fires a bolt of holy light.";
     public Sprite icon;
     [Tooltip("Школа магии: огонь/лёд/молния вешают статус, вторая стихия поверх даёт реакцию (см. ElementReactions)")]
     public Element element = Element.Holy;

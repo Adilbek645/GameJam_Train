@@ -84,23 +84,23 @@ public static class MagicSetup
         var prefab = EnsurePrefab(mat);
         var result = new List<SpellDefinition>
         {
-            Spell("Fireball", "Огненный шар", "Поджигает врага (урон со временем). Разбившись о стену, поджигает пол.",
+            Spell("Fireball", "Fireball", "Burns enemies. Ignites the floor.",
                 Element.Fire, "icon_fire", "fireball_", 3, "fire_impact_", 4, prefab, s =>
                 {
                     s.cooldown = 0.45f; s.damage = 9; s.speed = 9; s.lifetime = 1.3f; s.hitRadius = 0.22f; s.knockback = 1.5f;
                 }),
-            Spell("IceShard", "Ледяной осколок", "Быстрый, пробивает одну цель, замедляет. Гасит горящий пол.",
+            Spell("IceShard", "Ice Shard", "Pierces 1 enemy. Slows and douses fire.",
                 Element.Ice, "icon_ice", "ice_shard_", 3, "ice_impact_", 4, prefab, s =>
                 {
                     s.cooldown = 0.3f; s.damage = 6; s.speed = 14; s.lifetime = 1f; s.hitRadius = 0.15f; s.pierce = 1; s.knockback = 0.5f;
                 }),
-            Spell("WindGust", "Порыв ветра", "Широкая волна: сильно отбрасывает и разносит стихию цели по толпе.",
+            Spell("WindGust", "Wind Gust", "Pushes foes and spreads effects.",
                 Element.Wind, "icon_wind", "wind_wave_", 3, "smoke_", 4, prefab, s =>
                 {
                     s.cooldown = 0.6f; s.damage = 3; s.speed = 8; s.lifetime = 0.6f; s.hitRadius = 0.4f; s.pierce = 5;
                     s.knockback = 9; s.scale = 1.5f; s.inaccuracy = 0f;
                 }),
-            Spell("Lightning", "Молния", "Очень быстрая, перескакивает на соседнего врага.",
+            Spell("Lightning", "Lightning", "Fast bolt that chains to a nearby foe.",
                 Element.Lightning, "icon_lightning", "lightning_", 3, "hit_sparks_", 4, prefab, s =>
                 {
                     s.cooldown = 0.35f; s.damage = 5; s.speed = 18; s.lifetime = 0.6f; s.hitRadius = 0.18f; s.knockback = 0.5f;
@@ -112,7 +112,7 @@ public static class MagicSetup
         if (holy != null)
         {
             holy.element = Element.Holy;
-            holy.description = "Сильный свет: ×1.5 по теням. Добивает врага со стихией — «Кара».";
+            holy.description = "1.5x vs Shadows. Smites afflicted foes.";
             EditorUtility.SetDirty(holy);
             result.Add(holy);
         }

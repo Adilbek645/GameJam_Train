@@ -204,6 +204,10 @@ public static class UIKit
     public static bool Right => Pressed(Key.D, Key.RightArrow) || PadPressed(p => p.dpad.right.wasPressedThisFrame) || StickPressed(1, 0);
     public static bool Confirm => Pressed(Key.Enter, Key.Space) || Pressed(Key.E, Key.NumpadEnter) || PadPressed(p => p.buttonSouth.wasPressedThisFrame || p.startButton.wasPressedThisFrame);
     public static bool Click => Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+    public static bool UseGamepadHints =>
+        Gamepad.current != null &&
+        Gamepad.current.lastUpdateTime > (Keyboard.current?.lastUpdateTime ?? -1) &&
+        Gamepad.current.lastUpdateTime > (Mouse.current?.lastUpdateTime ?? -1);
 
     static bool Pressed(Key a, Key b)
     {

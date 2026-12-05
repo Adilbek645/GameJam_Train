@@ -35,6 +35,7 @@ public class MainMenu : MonoBehaviour
         Current = this;
         GameMenus.ResetAll();
         EnsureEventSystem();
+        MainMenuBackdrop.Attach(transform.Find("Background"));
     }
 
     void OnDestroy()

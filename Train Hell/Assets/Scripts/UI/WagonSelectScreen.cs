@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using System.Globalization;
 
 /// <summary>
 /// Выбор следующего вагона после зачистки. Открывается, когда маг выходит в дверь.
@@ -67,7 +68,9 @@ public class WagonSelectScreen : MonoBehaviour
     readonly List<CardView> typeCards = new List<CardView>();
     readonly List<CardView> modCards = new List<CardView>();
     CardView button;
-    Text buttonText;
+    Text buttonText, inputHint;
+    Image departFace;
+    Sprite departIdle, departHover, departPressed, departDisabled;
 
     Vector2 leftHome = new Vector2(-65f, 0f), rightHome = new Vector2(93f, 0f);
 
@@ -88,8 +91,8 @@ public class WagonSelectScreen : MonoBehaviour
         viewport.gameObject.AddComponent<RectMask2D>();
         world = UIKit.Rect(viewport, "World", new Vector2(0f, 0f), Vector2.zero, new Vector2(ViewW, ViewH));
 
-        var sky = UIKit.StretchImage(world, "Sky", new Color(0.14f, 0.13f, 0.23f));
-        var horizon = UIKit.Image(world, "Glow", new Vector2(0f, 0f), new Vector2(0, 30), new Vector2(ViewW, 40), new Color(0.3f, 0.22f, 0.35f, 0.6f));
+        UIKit.StretchImage(world, "Sky", new Color(0.14f, 0.13f, 0.23f));
+        UIKit.Image(world, "Glow", new Vector2(0f, 0f), new Vector2(0, 30), new Vector2(ViewW, 40), new Color(0.3f, 0.22f, 0.35f, 0.6f));
         var rnd = new System.Random(7);
         for (int i = 0; i < 18; i++) // звёзды
             UIKit.Image(world, "Star", new Vector2(0f, 0f), new Vector2(rnd.Next(2, (int)ViewW - 2), rnd.Next(60, (int)ViewH - 3)), Vector2.one, new Color(0.8f, 0.8f, 1f, 0.35f + (float)rnd.NextDouble() * 0.5f));
@@ -130,37 +133,79 @@ public class WagonSelectScreen : MonoBehaviour
         var rp = UIKit.MakePanel(canvas, "Right", new Vector2(0.5f, 0.5f), rightHome, new Vector2(126, 172), UIKit.Border, UIKit.Fill);
         rightPanel = rp.root;
         var rc = rp.Content;
-        UIKit.Label(rc, RunState.NextIsBoss ? "ПОСЛЕДНИЙ ВАГОН" : "ТИП ВАГОНА", 8, UIKit.Gold, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(3, -1), new Vector2(118, 10));
+        UIKit.Label(rc, RunState.NextIsBoss ? "FINAL STOP" : "CHOOSE A CAR", 8, UIKit.Gold, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(3, 0), new Vector2(118, 10));
         for (int i = 0; i < types.Length; i++)
         {
             var type = types[i];
-            var card = MakeCard(rc, new Vector2(0, -12 - i * 24), new Vector2(120, 22), 0.15f + i * 0.06f);
-            UIKit.Icon(card.panel.Content, "Icon", RunArt.Sprite(type.icon), new Vector2(0f, 0.5f), new Vector2(3, 0));
-            UIKit.Label(card.panel.Content, type.title, 8, UIKit.Text, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(18, 0), new Vector2(100, 10));
-            for (int s = 0; s < 3; s++)
+            bool boss = type == WagonCatalog.Engine;
+            var card = MakeCard(rc, new Vector2(0, -10 - i * 27), new Vector2(120, boss ? 54 : 26), 0.14f + i * 0.06f);
+            var content = card.panel.Content;
+            UIKit.Image(content, "BiomeStripe", new Vector2(0f, 1f), Vector2.zero, new Vector2(2, boss ? 50 : 22), type.tint);
+            UIKit.Icon(content, "Biome", RunArt.Sprite(type.icon), new Vector2(0f, 1f), new Vector2(4, boss ? -5 : -2), boss ? 2f : 1f);
+            if (boss)
             {
-                var sp = RunArt.Sprite(s < type.stars ? "star" : "star_empty");
-                var img = UIKit.Icon(card.panel.Content, "Star", sp, new Vector2(0f, 0f), new Vector2(18 + s * 8, 1), 0.66f);
-                if (sp == null) { img.color = s < type.stars ? UIKit.Gold : UIKit.BorderDim; img.rectTransform.sizeDelta = new Vector2(6, 6); }
+                UIKit.Label(content, "THE ENGINE", 8, UIKit.Gold, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(36, -6), new Vector2(80, 13));
+                UIKit.Label(content, "BOSS", 16, UIKit.Bad, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(36, -17), new Vector2(72, 17));
+                UIKit.Label(content, type.enemies + "\n" + type.mechanic, 8, UIKit.Text, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(4, -32), new Vector2(109, 18));
+                AddStars(content, type, -24);
+                XpBadge(content, type, -2);
             }
-            UIKit.Label(card.panel.Content, $"опыт ×{type.xpBonus:0.##}", 6, UIKit.Xp, TextAnchor.LowerRight, new Vector2(1f, 0f), new Vector2(-3, 0), new Vector2(60, 9));
+            else
+            {
+                UIKit.Label(content, type.title, 8, UIKit.Text, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(22, 0), new Vector2(67, 9));
+                AddStars(content, type, 0);
+                UIKit.Label(content, type.enemies, 8, UIKit.TextDim, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(22, -8), new Vector2(92, 9));
+                UIKit.Label(content, type.mechanic, 8, type.tint, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(22, -15), new Vector2(65, 9));
+                XpBadge(content, type, 0);
+            }
             typeCards.Add(card);
         }
-        float my = -12 - 3 * 24 - 2;
-        UIKit.Label(rc, "МОДИФИКАТОР", 8, UIKit.Gold, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(3, my), new Vector2(118, 10));
+        const float my = -92f;
+        UIKit.Label(rc, "MODIFIER", 8, UIKit.Gold, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(3, my), new Vector2(118, 10));
         for (int i = 0; i < mods.Length; i++)
         {
             var mod = mods[i];
-            var card = MakeCard(rc, new Vector2(0, my - 11 - i * 19), new Vector2(120, 17), 0.3f + i * 0.06f);
-            UIKit.Icon(card.panel.Content, "Icon", RunArt.Sprite(mod.icon), new Vector2(0f, 0.5f), new Vector2(2, 0));
-            UIKit.Label(card.panel.Content, mod.title, 8, mod.id == "calm" ? UIKit.Text : (mod.positive ? UIKit.Good : UIKit.Bad), TextAnchor.MiddleLeft, new Vector2(0f, 0.5f), new Vector2(17, 0), new Vector2(100, 12));
+            var card = MakeCard(rc, new Vector2(0, my - 9 - i * 17), new Vector2(120, 17), 0.28f + i * 0.06f);
+            var fg = mod.id == "calm" ? UIKit.TextDim : mod.positive ? UIKit.Good : UIKit.Bad;
+            UIKit.Icon(card.panel.Content, "Modifier", RunArt.Sprite(mod.icon), new Vector2(0f, 0.5f), new Vector2(2, 0));
+            UIKit.Label(card.panel.Content, mod.title, 8, UIKit.Text, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(19, 1), new Vector2(96, 9));
+            UIKit.Label(card.panel.Content, mod.effect, 8, fg, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(19, -5), new Vector2(96, 9));
             modCards.Add(card);
         }
-        button = MakeCard(rc, new Vector2(0, -153), new Vector2(120, 14), 0.45f);
-        buttonText = UIKit.Label(button.panel.Content, "ОТПРАВИТЬСЯ ▶", 8, UIKit.Gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(118, 12));
+        button = MakeCard(rc, new Vector2(0, -153), new Vector2(120, 15), 0.45f);
+        departIdle = RunArt.Sprite("ui_button");
+        departHover = RunArt.Sprite("ui_button_hover");
+        departPressed = RunArt.Sprite("ui_button_pressed");
+        departDisabled = RunArt.Sprite("ui_button_disabled");
+        if (departIdle != null)
+        {
+            departFace = UIKit.StretchImage(button.rt, "DepartArt", Color.white);
+            departFace.sprite = departIdle;
+            departFace.type = Image.Type.Sliced;
+            departFace.pixelsPerUnitMultiplier = 1f;
+        }
+        buttonText = UIKit.Label(departFace != null ? departFace.transform : button.panel.Content, "Depart", 8, UIKit.Text, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(118, 12));
+        inputHint = UIKit.Label(lc, "", 8, UIKit.TextDim, TextAnchor.LowerRight, new Vector2(1f, 0f), new Vector2(-4, 4), new Vector2(172, 10));
 
         fade = UIKit.StretchImage(canvas, "Fade", new Color(0f, 0f, 0f, 0f));
         UpdateInfo();
+    }
+
+    static void AddStars(Transform content, WagonType type, float y)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            var sprite = RunArt.Sprite(i < type.stars ? "star" : "star_empty");
+            UIKit.Image(content, "DifficultyStar", new Vector2(1f, 1f), new Vector2(-3 - (2 - i) * 8, y), new Vector2(8, 8),
+                sprite != null ? Color.white : i < type.stars ? UIKit.Gold : UIKit.BorderDim, sprite);
+        }
+    }
+
+    static void XpBadge(Transform content, WagonType type, float y)
+    {
+        var badge = UIKit.Image(content, "XpBadge", new Vector2(1f, 0f), new Vector2(-1, y), new Vector2(40, 8), UIKit.Outline);
+        UIKit.Label(badge.transform, "XP x" + type.xpBonus.ToString("0.##", CultureInfo.InvariantCulture), 8, UIKit.Xp,
+            TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40, 9));
     }
 
     RawImage Layer(string texName, float y, float h, Color tint)
@@ -287,6 +332,7 @@ public class WagonSelectScreen : MonoBehaviour
 
         if (pendingType >= 0f && t >= pendingType) { pendingType = -1f; ShowType(selType); StampModifier(mods[selMod]); stampAt = t + ArriveTime; }
         if (departAt < 0f) HandleInput();
+        inputHint.text = UIKit.UseGamepadHints ? "D-PAD Move  |  A Select" : "W/S Move  |  Enter Select";
 
         AnimatePanels();
         AnimateTrain(dt);
@@ -308,8 +354,15 @@ public class WagonSelectScreen : MonoBehaviour
     {
         if (t < 0.4f) return;
         int rows = RowCount;
-        if (UIKit.Up) SetFocus((focus - 1 + rows) % rows, true);
-        if (UIKit.Down) SetFocus((focus + 1) % rows, true);
+        if (UIKit.Up || UIKit.Left) SetFocus((focus - 1 + rows) % rows, true);
+        if (UIKit.Down || UIKit.Right) SetFocus((focus + 1) % rows, true);
+        int digit = UIKit.DigitPressed();
+        if (digit >= 0 && digit < rows)
+        {
+            SetFocus(digit, true);
+            if (digit == rows - 1) StartDepart();
+            return;
+        }
 
         bool moved = UIKit.MouseMoved();
         hover = -1;
@@ -318,7 +371,7 @@ public class WagonSelectScreen : MonoBehaviour
             var card = CardAt(i);
             if (!UIKit.MouseOver(card.rt)) continue;
             hover = i;
-            if (moved) focus = i;
+            if (moved) SetFocus(i, true);
             if (UIKit.Click) { SetFocus(i, true); if (i == rows - 1) StartDepart(); return; }
         }
 
@@ -360,8 +413,8 @@ public class WagonSelectScreen : MonoBehaviour
         var mod = mods[selMod];
         int next = RunState.WagonNumber + 1;
         header.text = type == WagonCatalog.Engine
-            ? $"ВАГОН {RunState.WagonNumber:00} ЗАЧИЩЕН  →  ЛОКОМОТИВ"
-            : $"ВАГОН {RunState.WagonNumber:00} ЗАЧИЩЕН  →  ВАГОН {next:00}";
+            ? $"CAR {RunState.WagonNumber:00} CLEAR  >  ENGINE"
+            : $"CAR {RunState.WagonNumber:00} CLEAR  >  CAR {next:00}";
         infoTitle.text = type.title;
         infoTitle.color = Color.Lerp(UIKit.Text, type.tint, 0.6f);
         for (int i = 0; i < stars.Count; i++)
@@ -373,16 +426,16 @@ public class WagonSelectScreen : MonoBehaviour
         }
         infoEnemies.text = type.enemies;
         infoMechanic.text = type.mechanic;
-        infoMod.text = $"{mod.title}: {mod.effect}";
+        infoMod.text = mod.effect;
         infoMod.color = mod.id == "calm" ? UIKit.TextDim : (mod.positive ? UIKit.Good : UIKit.Bad);
-        infoXp.text = $"опыт ×{type.xpBonus * mod.xp:0.##}";
+        infoXp.text = "XP x" + (type.xpBonus * mod.xp).ToString("0.##", CultureInfo.InvariantCulture);
     }
 
     void StartDepart()
     {
-        if (departAt >= 0f) return;
+        if (departAt >= 0f || pendingType >= 0f || !coupled) return;
         departAt = t;
-        buttonText.text = "ПОЕХАЛИ!";
+        buttonText.text = "Departing";
         Sfx.Play("whistle", 0.9f, 1f, 0f);
         Puff(new Vector2(LocoX + 50f, BodyY + 44f), 6, 20f);
         CameraFollow.Shake(0.05f, 0.15f);
@@ -414,7 +467,7 @@ public class WagonSelectScreen : MonoBehaviour
             bool isFocus = i == focus, isHover = i == hover;
             bool isSelected = (i < types.Length && i == selType) || (i >= types.Length && i < types.Length + mods.Length && i - types.Length == selMod);
             float nudge = isSelected ? -3f : 0f;
-            c.rt.anchoredPosition = UIKit.Snap(c.home + new Vector2(Mathf.Lerp(140f, nudge, k), 0f));
+            c.rt.anchoredPosition = UIKit.Snap(c.home + new Vector2(Mathf.LerpUnclamped(140f, nudge, k), 0f));
 
             bool blink = Mathf.Repeat(t * 3f, 1f) < 0.5f;
             Color border = isSelected ? UIKit.Gold : UIKit.BorderDim;
@@ -425,7 +478,16 @@ public class WagonSelectScreen : MonoBehaviour
             c.panel.fill.color = isSelected || isFocus ? UIKit.FillLight : UIKit.Fill;
             if (i < types.Length && isSelected) c.panel.fill.color = Color.Lerp(UIKit.FillLight, types[i].tint, 0.18f);
         }
-        if (departAt < 0f)
+        if (departFace != null)
+        {
+            bool waiting = !coupled || pendingType >= 0f;
+            var state = departAt >= 0f ? (t - departAt < 0.18f ? departPressed : departDisabled)
+                : waiting ? departDisabled
+                : (focus == RowCount - 1 || hover == RowCount - 1) ? departHover : departIdle;
+            departFace.sprite = state != null ? state : departIdle;
+            buttonText.color = waiting && departAt < 0f ? UIKit.TextDim : UIKit.Text;
+        }
+        else if (departAt < 0f)
             button.panel.fill.color = focus == RowCount - 1 ? Color.Lerp(UIKit.FillLight, UIKit.Gold, 0.25f + Mathf.Sin(t * 6f) * 0.1f) : UIKit.FillLight;
         else
             button.panel.fill.color = Color.Lerp(UIKit.Gold, UIKit.FillLight, (t - departAt) * 3f);
@@ -458,7 +520,7 @@ public class WagonSelectScreen : MonoBehaviour
         Vector2 jolt = coupleShakeT > 0f ? new Vector2(Random.Range(-1, 2), 0) : Vector2.zero;
         coupleShakeT -= dt;
 
-        loco.anchoredPosition = new Vector2(LocoX + trainShift, BodyY + Bob(0f, speed)) + jolt;
+        loco.anchoredPosition = UIKit.Snap(new Vector2(LocoX + trainShift, BodyY + Bob(0f, speed)) + jolt);
         foreach (var w in locoWheels) if (ws != null) w.sprite = ws;
 
         // Дым из трубы

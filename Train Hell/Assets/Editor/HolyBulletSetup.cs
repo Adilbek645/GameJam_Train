@@ -103,8 +103,8 @@ public static class HolyBulletSetup
         if (spell == null)
         {
             spell = ScriptableObject.CreateInstance<SpellDefinition>();
-            spell.displayName = "Святая пуля";
-            spell.description = "Выпускает сгусток святого света в сторону курсора.";
+            spell.displayName = "Holy Bolt";
+            spell.description = "Fires a bolt of holy light.";
             AssetDatabase.CreateAsset(spell, SpellPath);
         }
         spell.projectilePrefab = prefab.GetComponent<Projectile>();
