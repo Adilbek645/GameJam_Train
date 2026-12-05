@@ -130,6 +130,7 @@ public static class TrainBuilder
         {
             if (NeedsBuild()) BuildAll();
             if (NeedsDoorUpgrade()) UpgradeDoors();
+            if (NeedsWinterUpgrade()) UpgradeWinter();
         };
     }
 
@@ -337,6 +338,80 @@ public static class TrainBuilder
         Debug.Log($"[Train Hell] Двери из двух клеток поставлены в вагонах: {changed}.");
     }
 
+    // ================= Зимний вагон из набора (Tiles/winter_pack) =================
+    const string WinterPack = "winter_pack";
+
+    static void PaintWinterPack(Tilemap floor, Tilemap walls)
+    {
+        floor.ClearAllTiles();
+        walls.ClearAllTiles();
+        var rnd = new System.Random(11);
+        for (int x = 0; x < W; x++) // пол лежит и под торцевыми стенами
+            for (int y = 1; y <= 8; y++)
+            {
+                double r = rnd.NextDouble();
+                string name = r < 0.5 ? "floor_a" : r < 0.75 ? "floor_b" : r < 0.9 ? "floor_c" : "floor_d";
+                floor.SetTile(new Vector3Int(x, y, 0), Tile(WinterPack, name, false));
+            }
+        // Ковровая дорожка вдоль прохода и пятна льда (лёд — только картинка, скользкие лужи делает FloorPool)
+        for (int x = 3; x <= W - 4; x++)
+            floor.SetTile(new Vector3Int(x, DoorY, 0), Tile(WinterPack, x == 3 ? "runner_end_left" : x == W - 4 ? "runner_end_right" : "runner_pattern", false));
+        floor.SetTile(new Vector3Int(9, 6, 0), Tile(WinterPack, "floor_ice", false));
+        floor.SetTile(new Vector3Int(10, 6, 0), Tile(WinterPack, "floor_ice_edge", false));
+        floor.SetTile(new Vector3Int(20, 2, 0), Tile(WinterPack, "floor_ice_break", false));
+        floor.SetTile(new Vector3Int(14, 7, 0), Tile(WinterPack, "floor_hazard", false));
+        floor.SetTile(new Vector3Int(24, 6, 0), Tile(WinterPack, "floor_hazard", false));
+
+        for (int x = 0; x < W; x++) walls.SetTile(new Vector3Int(x, 0, 0), Tile(WinterPack, "lower_wall", true));
+        for (int x = 1; x < W - 1; x++)
+        {
+            // Окна из двух клеток, между ними лампы
+            int m = x % 6;
+            string up = m == 1 ? "wp_window_l" : m == 2 ? "wp_window_r" : m == 4 ? "wall_lamp" : x % 12 == 5 ? "wall_panel" : "wall";
+            walls.SetTile(new Vector3Int(x, 10, 0), Tile(WinterPack, up, true));
+            walls.SetTile(new Vector3Int(x, 9, 0), Tile(WinterPack, x % 12 == 10 ? "panel" : "rail", true));
+        }
+        walls.SetTile(new Vector3Int(0, 10, 0), Tile(WinterPack, "corner_left", true));
+        walls.SetTile(new Vector3Int(W - 1, 10, 0), Tile(WinterPack, "corner_right", true));
+        for (int y = 1; y <= 9; y++)
+        {
+            walls.SetTile(new Vector3Int(0, y, 0), Tile(WinterPack, "end_wall", true));
+            walls.SetTile(new Vector3Int(W - 1, y, 0), Tile(WinterPack, "end_wall", true));
+        }
+        PaintDoors(WinterPack, walls);
+    }
+
+    /// <summary>Зимний вагон друга → зимний вагон из набора. Предметы, враги и всё остальное остаются.</summary>
+    [MenuItem("Train Hell/Перекрасить зимний вагон по набору")]
+    public static void UpgradeWinter()
+    {
+        Reimport($"{TileSpriteDir}/{WinterPack}");
+        Reimport($"{PropsDir}/winter");
+        HitboxBaker.BakeAssets();
+        WagonSceneBuilder.ApplyToWagonScene(scene =>
+        {
+            var grid = scene.GetRootGameObjects().FirstOrDefault(r => r.GetComponent<Grid>() != null);
+            var maps = grid != null ? grid.GetComponentsInChildren<Tilemap>() : new Tilemap[0];
+            var floor = maps.FirstOrDefault(t => t.name == "Floor");
+            var walls = maps.FirstOrDefault(t => t.name == "Walls");
+            if (floor == null || walls == null) { Debug.LogWarning("[Train Hell] В зимнем вагоне нет Floor/Walls"); return false; }
+            PaintWinterPack(floor, walls);
+            var exit = scene.GetRootGameObjects().Select(r => r.GetComponent<WagonExit>()).FirstOrDefault(e => e != null);
+            if (exit != null) { SetupExit(exit, WinterPack, walls); EditorUtility.SetDirty(exit); }
+            HitboxBaker.BakeScene(scene); // предметы перерисованы
+            EditorUtility.SetDirty(floor);
+            EditorUtility.SetDirty(walls);
+            return true;
+        }, "Зимний вагон перекрашен по набору train-hell-art-16px-complete.");
+    }
+
+    static bool NeedsWinterUpgrade()
+    {
+        if (!File.Exists(WagonSceneBuilder.ScenePath) || !File.Exists($"{TileSpriteDir}/{WinterPack}/wp_window_l.png")) return false;
+        string guid = AssetDatabase.AssetPathToGUID($"{TileAssetDir}/{WinterPack}/wp_window_l.asset");
+        return string.IsNullOrEmpty(guid) || !File.ReadAllText(WagonSceneBuilder.ScenePath).Contains(guid);
+    }
+
     static bool NeedsDoorUpgrade()
     {
         foreach (var plan in Plans)
@@ -390,6 +465,7 @@ public static class TrainBuilder
         var tile = AssetDatabase.LoadAssetAtPath<Tile>(path);
         if (tile == null)
         {
+            EnsureFolder($"{TileAssetDir}/{biome}");
             tile = ScriptableObject.CreateInstance<Tile>();
             AssetDatabase.CreateAsset(tile, path);
         }

@@ -131,8 +131,12 @@ public class GameHUD : MonoBehaviour
     Text heartText;
     float heartPunch, manaFlash, xpFlash, levelFlash;
 
+    Vector2 manaIconBase = new Vector2(6f, 0f), heartBase = new Vector2(0f, 4f);
+
     void BuildBottom()
     {
+        var packFrame = RunArt.Sprite("hud_frame");
+        if (packFrame != null) { BuildBottomPack(packFrame); return; }
         var panel = UIKit.MakePanel(canvas, "BottomPanel", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(400, PanelHeight), UIKit.Border, UIKit.Fill);
         panel.root.anchorMin = new Vector2(0f, 0f);
         panel.root.anchorMax = new Vector2(1f, 0f);
@@ -170,6 +174,53 @@ public class GameHUD : MonoBehaviour
         heartFill.fillMethod = Image.FillMethod.Vertical;
         heartFill.fillOrigin = (int)Image.OriginVertical.Bottom;
         heartText = UIKit.Label(heartRoot, "", 7, UIKit.Text, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0, -2), new Vector2(30, 9));
+    }
+
+    /// <summary>
+    /// Нижняя панель из набора train-hell-art-16px: рамка 320×34 с двумя ячейками полос
+    /// (мана x 39..136, опыт x 183..281, высота 7..18 снизу) и медальоном с сердцем по центру.
+    /// </summary>
+    void BuildBottomPack(Sprite frameSprite)
+    {
+        var frame = UIKit.Icon(canvas, "BottomFrame", frameSprite, new Vector2(0.5f, 0f), Vector2.zero);
+        var f = frame.rectTransform;
+
+        manaBar = SlotBar(f, 39f, 94f, 10, UIKit.Mana, UIKit.ManaDark);
+        xpBar = SlotBar(f, 183f, 95f, 8, UIKit.Xp, UIKit.XpDark);
+
+        manaIconBase = new Vector2(19f, 5f);
+        manaIcon = UIKit.Icon(f, "ManaIcon", RunArt.Sprite("hud_mana"), Vector2.zero, manaIconBase);
+        var gem = UIKit.Icon(f, "XpGem", RunArt.Sprite("xp_gem"), new Vector2(1f, 0f), new Vector2(-19f, 5f));
+        if (gem.sprite == null) gem.enabled = false;
+
+        // Подписи — над ячейками, по бокам от медальона
+        UIKit.Label(f, "МАНА", 7, UIKit.Mana, TextAnchor.LowerLeft, Vector2.zero, new Vector2(40f, 23f), new Vector2(40f, 10f));
+        manaText = UIKit.Label(f, "", 7, UIKit.Text, TextAnchor.LowerRight, Vector2.zero, new Vector2(77f, 23f), new Vector2(60f, 10f));
+        UIKit.Label(f, "ОПЫТ", 7, UIKit.Xp, TextAnchor.LowerLeft, Vector2.zero, new Vector2(184f, 23f), new Vector2(40f, 10f));
+        xpText = UIKit.Label(f, "", 8, UIKit.TextDim, TextAnchor.LowerCenter, Vector2.zero, new Vector2(212f, 23f), new Vector2(40f, 10f));
+        levelText = UIKit.Label(f, "", 8, UIKit.Text, TextAnchor.LowerRight, Vector2.zero, new Vector2(221f, 23f), new Vector2(60f, 11f));
+
+        // Сердце — в медальоне рамки
+        heartBase = Vector2.zero;
+        heartRoot = UIKit.Rect(f, "Heart", new Vector2(0.5f, 0f), heartBase, new Vector2(34, 34));
+        var full = RunArt.Sprite("hud_heart_big");
+        var empty = RunArt.Sprite("hud_heart_big_empty");
+        heartEmptyImg = UIKit.Icon(heartRoot, "Empty", empty, new Vector2(0.5f, 0.5f), new Vector2(0, 1));
+        heartFill = UIKit.Icon(heartRoot, "Full", full, new Vector2(0.5f, 0.5f), new Vector2(0, 1));
+        if (full == null) { heartFill.sprite = null; heartFill.rectTransform.sizeDelta = new Vector2(20, 19); }
+        heartFill.type = Image.Type.Filled;
+        heartFill.fillMethod = Image.FillMethod.Vertical;
+        heartFill.fillOrigin = (int)Image.OriginVertical.Bottom;
+        heartText = UIKit.Label(heartRoot, "", 7, UIKit.Text, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, 1), new Vector2(30, 9));
+    }
+
+    /// <summary>Полоса внутри ячейки рамки: своя обводка UIKit скрыта, видна только заливка.</summary>
+    static UIKit.Bar SlotBar(RectTransform frame, float x, float width, int segments, Color color, Color dark)
+    {
+        var bar = UIKit.MakeBar(frame, Vector2.zero, new Vector2(x, 7f), width, 8f, segments, color, dark);
+        bar.root.GetComponent<Image>().enabled = false;
+        bar.back.transform.parent.GetComponent<Image>().enabled = false;
+        return bar;
     }
 
     // ---------- заклинания (сверху по центру) ----------
@@ -270,7 +321,7 @@ public class GameHUD : MonoBehaviour
         bool flashOn = manaFlash > 0f && Mathf.Repeat(now * 10f, 1f) < 0.5f;
         manaBar.back.color = flashOn ? new Color(0.55f, 0.15f, 0.2f) : UIKit.ManaDark;
         manaText.color = flashOn ? UIKit.Bad : UIKit.Text;
-        if (manaIcon.sprite != null) manaIcon.rectTransform.anchoredPosition = new Vector2(6f, Mathf.Round(Mathf.Sin(now * 2.5f)));
+        if (manaIcon.sprite != null) manaIcon.rectTransform.anchoredPosition = manaIconBase + new Vector2(0f, Mathf.Round(Mathf.Sin(now * 2.5f)));
 
         // Опыт
         xpBar.Set(RunState.Xp / (float)RunState.XpToNext, dt);
@@ -289,7 +340,7 @@ public class GameHUD : MonoBehaviour
         float s = 1f + heartPunch * 0.35f + beat;
         heartFill.rectTransform.localScale = heartEmptyImg.rectTransform.localScale = new Vector3(s, s, 1f);
         Vector2 shake = heartPunch > 0.5f ? new Vector2(Random.Range(-1, 2), Random.Range(-1, 2)) : Vector2.zero;
-        heartRoot.anchoredPosition = new Vector2(0f, 4f) + shake;
+        heartRoot.anchoredPosition = heartBase + shake;
         float target = maxHearts > 0 ? hearts / (float)maxHearts : 0f;
         heartFill.fillAmount = Mathf.MoveTowards(heartFill.fillAmount, target, dt * 2f);
         heartFill.color = heartFill.sprite == null ? UIKit.Bad : (heartPunch > 0.6f ? new Color(2f, 2f, 2f) : Color.white);

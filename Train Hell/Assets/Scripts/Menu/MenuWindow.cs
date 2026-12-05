@@ -35,6 +35,7 @@ public class MenuWindow : MonoBehaviour
 
     protected virtual void Awake()
     {
+        ButtonTextTint.AddTo(transform); // тёмная подпись на светлой выбранной кнопке
         if (backButton != null) backButton.onClick.AddListener(Close);
     }
 
