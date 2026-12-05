@@ -198,3 +198,21 @@ for y in range(idle_btn.height):
         pg[x, y] = (v, v, v + 6, a)
 gray.save(os.path.join(MENU, "ui_button_disabled.png"))
 print("меню готово")
+
+# ---------- HUD: нижняя рамка (мана слева, опыт справа, медальон с сердцем), сердце, кристалл маны ----------
+UI = os.path.join(project, "Assets", "Art", "UI")
+HUD = os.path.join(src, "ui", "hud")
+Image.open(os.path.join(HUD, "frame.png")).convert("RGBA").save(os.path.join(UI, "hud_frame.png"))
+heart = Image.open(os.path.join(HUD, "heart.png")).convert("RGBA")
+heart = heart.crop(heart.getbbox())
+heart.save(os.path.join(UI, "hud_heart_big.png"))  # те же файлы — GUID в .meta сохраняются
+empty = Image.new("RGBA", heart.size)
+ph, pe = heart.load(), empty.load()
+for y in range(heart.height):
+    for x in range(heart.width):
+        r, g, b, a = ph[x, y]
+        v = (r * 3 + g * 6 + b) // 10
+        pe[x, y] = (v // 3 + 18, v // 4 + 12, v // 4 + 20, a)  # пустое сердце — тёмное, чуть сиреневое
+empty.save(os.path.join(UI, "hud_heart_big_empty.png"))
+Image.open(os.path.join(HUD, "mana_crystals.png")).convert("RGBA").save(os.path.join(UI, "hud_mana.png"))
+print("HUD готов")
