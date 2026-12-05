@@ -129,6 +129,7 @@ public static class TrainBuilder
         EditorApplication.delayCall += () =>
         {
             if (NeedsBuild()) BuildAll();
+            if (NeedsDoorUpgrade()) UpgradeDoors();
         };
     }
 
@@ -220,10 +221,7 @@ public static class TrainBuilder
             }).ToList();
 
             var exit = new GameObject("WagonExit").AddComponent<WagonExit>();
-            exit.walls = walls;
-            exit.doorCells = new[] { new Vector3Int(W - 1, DoorY, 0) };
-            exit.openTiles = new TileBase[] { Tile(plan.biome, "door_open", false) };
-            exit.exitX = W - 0.9f;
+            SetupExit(exit, plan.biome, walls);
 
             EnemySetup.SetupScene(scene, enemies);       // сердца, HUD, отладочный спавн
             MagicSetup.SetupScene(scene, spells, enemies); // магия, телекинез, статусы
@@ -265,9 +263,91 @@ public static class TrainBuilder
         walls.SetTile(new Vector3Int(W - 1, 9, 0), Tile(biome, "end_wall", true));
         for (int y = 1; y <= 8; y++)
         {
-            walls.SetTile(new Vector3Int(0, y, 0), Tile(biome, y == DoorY ? "door" : "end_wall", true));
-            walls.SetTile(new Vector3Int(W - 1, y, 0), Tile(biome, y == DoorY ? "door" : "end_wall", true));
+            walls.SetTile(new Vector3Int(0, y, 0), Tile(biome, "end_wall", true));
+            walls.SetTile(new Vector3Int(W - 1, y, 0), Tile(biome, "end_wall", true));
         }
+        PaintDoors(biome, walls);
+    }
+
+    // ================= Двери из двух клеток (набор train-hell-art-16px-complete) =================
+    // Створки нарисованы поверх торцевой стены (Tools/ZipAssets/import_zip_assets.py): door_{left|right}_{top|bottom}_{closed|open}.
+    static readonly Vector3Int[] ExitCells = { new Vector3Int(W - 1, DoorY, 0), new Vector3Int(W - 1, DoorY + 1, 0) };
+
+    static void PaintDoors(string biome, Tilemap walls)
+    {
+        walls.SetTile(new Vector3Int(0, DoorY, 0), Tile(biome, "door_left_bottom_closed", true));
+        walls.SetTile(new Vector3Int(0, DoorY + 1, 0), Tile(biome, "door_left_top_closed", true));
+        walls.SetTile(ExitCells[0], Tile(biome, "door_right_bottom_closed", true));
+        walls.SetTile(ExitCells[1], Tile(biome, "door_right_top_closed", true));
+    }
+
+    static void SetupExit(WagonExit exit, string biome, Tilemap walls)
+    {
+        exit.walls = walls;
+        exit.doorCells = (Vector3Int[])ExitCells.Clone();
+        exit.openTiles = new TileBase[] { Tile(biome, "door_right_bottom_open", false), Tile(biome, "door_right_top_open", false) };
+        exit.exitX = W - 0.9f;
+    }
+
+    /// <summary>
+    /// Уже собранные вагоны: старая дверь в одну клетку → новая из двух. Запускается сам один раз,
+    /// пока в сценах нет новых дверей; вручную: Train Hell → Обновить двери и хитбоксы вагонов.
+    /// </summary>
+    [MenuItem("Train Hell/Обновить двери и хитбоксы вагонов")]
+    public static void UpgradeDoors()
+    {
+        foreach (var plan in Plans) Reimport($"{TileSpriteDir}/{plan.biome}");
+        foreach (var g in new[] { "boiler", "cargo", "luxury", "engine", "common" }) Reimport($"{PropsDir}/{g}");
+        HitboxBaker.BakeAssets(); // спрайты ледяного клеща и машиниста перерисованы — хитбоксы заново
+        int changed = 0;
+        foreach (var plan in Plans)
+        {
+            string path = ScenePathOf(plan.scene);
+            if (!File.Exists(path)) continue;
+            var already = SceneManager.GetSceneByPath(path);
+            bool wasOpen = already.IsValid() && already.isLoaded;
+            if (wasOpen && already.isDirty) { Debug.LogWarning($"[Train Hell] {plan.scene} открыт с несохранёнными правками — сохраните и запустите Train Hell → Обновить двери и хитбоксы вагонов"); continue; }
+            var scene = wasOpen ? already : EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+            try
+            {
+                var grid = scene.GetRootGameObjects().FirstOrDefault(r => r.GetComponent<Grid>() != null);
+                var walls = grid != null ? grid.GetComponentsInChildren<Tilemap>().FirstOrDefault(t => t.name == "Walls") : null;
+                var exit = scene.GetRootGameObjects().Select(r => r.GetComponent<WagonExit>()).FirstOrDefault(e => e != null);
+                if (walls == null || exit == null) { Debug.LogWarning($"[Train Hell] {plan.scene}: нет стен или выхода, двери не обновлены"); continue; }
+                for (int y = 1; y <= 8; y++) // старая дверь стояла в одной клетке
+                {
+                    walls.SetTile(new Vector3Int(0, y, 0), Tile(plan.biome, "end_wall", true));
+                    walls.SetTile(new Vector3Int(W - 1, y, 0), Tile(plan.biome, "end_wall", true));
+                }
+                PaintDoors(plan.biome, walls);
+                SetupExit(exit, plan.biome, walls);
+                HitboxBaker.BakeScene(scene); // предметы перерисованы — коллизии по новым спрайтам
+                EditorUtility.SetDirty(walls);
+                EditorUtility.SetDirty(exit);
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                changed++;
+            }
+            finally
+            {
+                if (!wasOpen && SceneManager.sceneCount > 1) EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+        AssetDatabase.SaveAssets();
+        Debug.Log($"[Train Hell] Двери из двух клеток поставлены в вагонах: {changed}.");
+    }
+
+    static bool NeedsDoorUpgrade()
+    {
+        foreach (var plan in Plans)
+        {
+            string path = ScenePathOf(plan.scene);
+            if (!File.Exists(path)) continue;
+            if (!File.Exists($"{TileSpriteDir}/{plan.biome}/door_right_top_open.png")) return false; // арт ещё не нарезан
+            string guid = AssetDatabase.AssetPathToGUID($"{TileAssetDir}/{plan.biome}/door_right_top_open.asset");
+            if (string.IsNullOrEmpty(guid) || !File.ReadAllText(path).Contains(guid)) return true;
+        }
+        return false;
     }
 
     // ================= Предметы =================

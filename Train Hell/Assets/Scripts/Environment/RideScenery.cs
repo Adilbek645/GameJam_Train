@@ -19,6 +19,7 @@ public class RideScenery : MonoBehaviour
         public Color sky, hills, trees, ground, light;
         public string track;
         public float trackTint = 1f;
+        public string view; // цветной вид из окна из набора: Art/Env/view_{view}_far/near.png
     }
 
     static Biome For(string biome)
@@ -26,15 +27,15 @@ public class RideScenery : MonoBehaviour
         switch (biome)
         {
             case "winter":
-                return new Biome { sky = C("#1d2a4a"), hills = C("#c8e0ea"), trees = C("#2b4a5e"), ground = C("#e8f6ff"), light = C("#bff3ff"), track = "track_snow" };
+                return new Biome { sky = C("#1d2a4a"), hills = C("#c8e0ea"), trees = C("#2b4a5e"), ground = C("#e8f6ff"), light = C("#bff3ff"), track = "track_snow", view = "snow_forest" };
             case "boiler":
-                return new Biome { sky = C("#4a2a52"), hills = C("#2e1d38"), trees = C("#1c1226"), ground = C("#3a2a3e"), light = C("#e8b0e8"), track = "track_dirt", trackTint = 0.9f };
+                return new Biome { sky = C("#4a2a52"), hills = C("#2e1d38"), trees = C("#1c1226"), ground = C("#3a2a3e"), light = C("#e8b0e8"), track = "track_dirt", trackTint = 0.9f, view = "night" };
             case "cargo":
-                return new Biome { sky = C("#6e9ab8"), hills = C("#5c7a5a"), trees = C("#2e4a34"), ground = C("#6a7a48"), light = C("#e6f0d0"), track = "track_dirt" };
+                return new Biome { sky = C("#6e9ab8"), hills = C("#5c7a5a"), trees = C("#2e4a34"), ground = C("#6a7a48"), light = C("#e6f0d0"), track = "track_dirt", view = "steppe" };
             case "luxury":
-                return new Biome { sky = C("#1a1630"), hills = C("#2e2a4a"), trees = C("#141224"), ground = C("#24203a"), light = C("#c4bcf4"), track = "track_dirt", trackTint = 0.8f };
+                return new Biome { sky = C("#1a1630"), hills = C("#2e2a4a"), trees = C("#141224"), ground = C("#24203a"), light = C("#c4bcf4"), track = "track_dirt", trackTint = 0.8f, view = "night" };
             default:
-                return new Biome { sky = C("#3a3d52"), hills = C("#4a4d63"), trees = C("#24262e"), ground = C("#3b3d45"), light = C("#8ee0f0"), track = "track_dirt", trackTint = 0.85f };
+                return new Biome { sky = C("#3a3d52"), hills = C("#4a4d63"), trees = C("#24262e"), ground = C("#3b3d45"), light = C("#8ee0f0"), track = "track_dirt", trackTint = 0.85f, view = "night" };
         }
     }
 
@@ -148,8 +149,9 @@ public class RideScenery : MonoBehaviour
                 // Стекло в пикселях тайла: x0..x1, y0..y1 (снизу)
                 var rects = new List<RectInt>();
                 if (s.name.StartsWith("wall_up_window")) rects.Add(new RectInt(4, 3, 8, 8));       // зимний вагон
-                else if (s.name.Contains("open")) rects.Add(new RectInt(3, 5, 10, 6));              // открытое окно
-                else { rects.Add(new RectInt(3, 5, 5, 6)); rects.Add(new RectInt(9, 5, 4, 6)); }     // окно с переплётом
+                // Вагоны из набора: стекло прозрачное, прямоугольники сняты с тайлов (window / window_open)
+                else if (s.name.Contains("open")) rects.Add(new RectInt(2, 4, 12, 6));              // открытое окно
+                else { rects.Add(new RectInt(2, 4, 6, 6)); rects.Add(new RectInt(9, 4, 5, 6)); }     // окно с переплётом
 
                 if (!frost) // в заиндевевшее окно ничего не видно
                     foreach (var r in rects)
@@ -183,9 +185,23 @@ public class RideScenery : MonoBehaviour
 
         // Слои: дальние холмы медленно, лес быстрее, земля и столбы — быстрее всего
         float baseY = glassBottom + 1f / 16f;
-        AddLayer("Hills", RunArt.Sprite("view_hills"), baseY + 2f / 16f, biome.hills, speed * 0.05f, -48);
-        AddLayer("Trees", RunArt.Sprite("view_trees"), baseY + 1f / 16f, biome.trees, speed * 0.3f, -47);
+        // Цветной пейзаж из набора (320×48): дальний слой 25 px/с, ближний 50 px/с. В окно видна полоса
+        // вокруг строки y≈22 сверху (так задумано в наборе), поэтому слой центрируется по стеклу.
+        var far = biome.view != null ? RunArt.Sprite($"view_{biome.view}_far") : null;
+        var near = biome.view != null ? RunArt.Sprite($"view_{biome.view}_near") : null;
+        if (far != null && near != null)
+        {
+            float bottom = glassBottom + h * 0.5f - far.bounds.size.y * 0.5f + 1f / 16f;
+            AddLayer("ViewFar", far, bottom, Color.white, 25f / 16f, -48);
+            AddLayer("ViewNear", near, bottom, Color.white, 50f / 16f, -47);
+        }
+        else
+        {
+            AddLayer("Hills", RunArt.Sprite("view_hills"), baseY + 2f / 16f, biome.hills, speed * 0.05f, -48);
+            AddLayer("Trees", RunArt.Sprite("view_trees"), baseY + 1f / 16f, biome.trees, speed * 0.3f, -47);
+        }
         var ground = NewSprite("Ground", White(), new Vector2(mid, glassBottom + 1f / 16f), -46);
+        ground.enabled = far == null || near == null; // у пейзажа из набора земля своя
         ground.transform.localScale = new Vector3(wagonWidth + 2f, 3f / 16f, 1f);
         ground.color = biome.ground;
         ground.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;

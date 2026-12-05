@@ -94,3 +94,26 @@ for group in ["boiler", "cargo", "luxury", "engine", "common"]:
     for clip in atlas[sheet]["clips"]:
         frames(sheet, clip)[0].save(os.path.join(folder, f"{clip}.png"))
 print("вагоны готовы")
+
+# ---------- двери из двух клеток (верх/низ, закрыта/открыта) для вагонов из набора ----------
+for biome in ["boiler", "cargo", "luxury", "engine"]:
+    sheet = f"tiles/{biome}_doors.png"
+    if sheet not in atlas:
+        continue
+    folder = os.path.join(project, "Assets", "Art", "Tilesets", "Tiles", biome)
+    # Дверь в наборе — только створка с прозрачными краями: кладём её поверх торцевой стены,
+    # иначе по бокам двери в тайлмапе была бы дыра (у клетки один тайл).
+    wall = frames(f"tiles/{biome}.png", "end_wall")[0]
+    for clip in atlas[sheet]["clips"]:  # left_top_closed, right_bottom_open, ...
+        tile = wall.copy()
+        tile.alpha_composite(frames(sheet, clip)[0])
+        tile.save(os.path.join(folder, f"door_{clip}.png"))
+
+# ---------- вид из окон: цветной параллакс 320×48 (дальний и ближний слой) ----------
+ENV = os.path.join(project, "Assets", "Art", "Env")
+for name in ["snow_forest", "steppe", "night"]:
+    for layer in ["far", "near"]:
+        path = os.path.join(src, "parallax", f"{name}_{layer}.png")
+        if os.path.exists(path):
+            Image.open(path).convert("RGBA").save(os.path.join(ENV, f"view_{name}_{layer}.png"))
+print("двери и параллакс готовы")
