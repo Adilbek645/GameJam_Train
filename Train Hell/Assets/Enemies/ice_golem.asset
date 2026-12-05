@@ -30,7 +30,8 @@ MonoBehaviour:
   deathFps: 12
   maxHealth: 90
   flying: 0
-  bodyRadius: 0.42
+  bodyRadius: 0.4
+  bodyCenterHeight: 0.5
   contactDamage: 1
   knockbackScale: 0.2
   movement: 0
@@ -44,7 +45,7 @@ MonoBehaviour:
   bulletSprite: {fileID: 21300000, guid: 281b8bb44ccba4d4aa36f31ef3fe1bb1, type: 3}
   bulletRotates: 0
   bulletSpeed: 3
-  bulletRadius: 0.28
+  bulletRadius: 0.275
   bulletDamage: 1
   bulletsPerVolley: 14
   volleys: 2

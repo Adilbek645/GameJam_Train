@@ -307,5 +307,6 @@ public static class WagonSceneBuilder
         list.RemoveAll(s => s.path == path);
         list.Insert(0, new EditorBuildSettingsScene(path, true));
         EditorBuildSettings.scenes = list.ToArray();
+        MenuBuilder.KeepMenuFirst(); // главное меню — всегда первая сцена
     }
 }

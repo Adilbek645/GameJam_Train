@@ -16,6 +16,8 @@ public class SpellDefinition : ScriptableObject
     [Header("Стрельба")]
     [Tooltip("Секунд между выстрелами")]
     public float cooldown = 0.25f;
+    [Tooltip("Мана за выстрел (0 — автоматически: 16 маны в секунду непрерывной стрельбы)")]
+    public float manaCost = 0f;
     [Tooltip("Снарядов за выстрел")]
     public int projectileCount = 1;
     [Tooltip("Разброс веера в градусах (между крайними снарядами)")]

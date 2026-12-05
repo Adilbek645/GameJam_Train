@@ -48,8 +48,6 @@ public static class ElementReactions
             target.ClearStatus();
             target.TakeDamage(damage, direction, knockback);
             Announce("Пар!", at, Element.Ice);
-            Sfx.Play(SfxId.Steam, at);
-            Feedback.Impact(Feedback.Tier.Medium);
             Fx(f => f.steam, at, 2.2f);
             foreach (var e in EnemiesAround(at, SteamRadius))
             {
@@ -72,8 +70,6 @@ public static class ElementReactions
             target.TakeDamage(damage * ShatterMultiplier + ShatterBonus, direction, knockback);
             Announce("Раскол!", at, Element.Ice);
             Fx(f => f.shatter, at, 2f);
-            Sfx.Play(SfxId.Shatter, at);
-            Feedback.Impact(Feedback.Tier.Medium);
             return;
         }
         if (element == Element.Wind && IsStatus(status))
@@ -83,8 +79,6 @@ public static class ElementReactions
                 if (e != target) e.SetStatus(status, StatusDuration);
             Announce("Вихрь!", at, status);
             Fx(f => f.smoke, at, 2.5f);
-            Sfx.Play(SfxId.Gust, at);
-            Feedback.Impact(Feedback.Tier.Medium);
             return;
         }
         if (element == Element.Holy && IsStatus(status))
@@ -92,8 +86,6 @@ public static class ElementReactions
             target.ClearStatus();
             target.TakeDamage(damage + SmiteBonus, direction, knockback);
             Announce("Кара!", at, Element.Holy);
-            Sfx.Play(SfxId.Smite, at);
-            Feedback.Impact(Feedback.Tier.Medium);
             Fx(f => f.sparks, at, 2f);
             return;
         }
@@ -108,7 +100,7 @@ public static class ElementReactions
     public static void Explosion(Vector2 at, float radius, float damage)
     {
         Fx(f => f.explosion, at, radius * 1.2f);
-        Sfx.Play(SfxId.Explosion, at, 1f, false);
+        Sfx.Play("explosion", 0.85f);
         Feedback.Impact(Feedback.Tier.Large);
         foreach (var e in EnemiesAround(at, radius))
             e.TakeDamage(damage, e.Center - at, ExplosionKnockback);
@@ -132,7 +124,6 @@ public static class ElementReactions
             if (d < bestDist) { bestDist = d; best = e; }
         }
         if (best == null) return;
-        Sfx.Play(SfxId.Zap, best.Center);
 
         Vector2 a = from.Center, b = best.Center;
         var fx = CombatFx.Instance;
@@ -160,7 +151,15 @@ public static class ElementReactions
         return new List<Enemy>(buffer); // копия: урон может убить врага и изменить Enemy.All
     }
 
-    static void Announce(string text, Vector2 at, Element color) => FloatingText.Show(text, at, Elements.Tint(color));
+    static void Announce(string text, Vector2 at, Element color)
+    {
+        FloatingText.Show(text, at, Elements.Tint(color));
+        Feedback.Impact(Feedback.Tier.Medium); // любая реакция стихий
+        // Звук реакции: пар и раскол — свои, остальное — общий «аккорд» (взрыв звучит в Explosion)
+        if (text == "Пар!") Sfx.Play("steam", 0.6f, 1.2f);
+        else if (text == "Раскол!") Sfx.Play("shatter");
+        Sfx.Play("reaction", 0.7f);
+    }
 
     static void Fx(System.Func<CombatFx, Sprite[]> pick, Vector2 at, float scale)
     {

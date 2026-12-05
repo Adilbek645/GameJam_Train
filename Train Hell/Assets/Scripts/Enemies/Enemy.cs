@@ -30,6 +30,8 @@ public class Enemy : MonoBehaviour, IDamageable
     public Vector2 Center => (Vector2)transform.position + Vector2.up * (Definition != null ? Definition.bodyCenterHeight : 0.45f);
     public bool IsAlive => state != State.Dead;
     public float Health => health;
+    /// <summary>Максимум здоровья с учётом глубины забега и модификатора вагона.</summary>
+    public float MaxHealth { get; private set; }
 
     /// <summary>Стихия, висящая на враге (None — нет).</summary>
     public Element Status { get; private set; }
@@ -92,7 +94,8 @@ public class Enemy : MonoBehaviour, IDamageable
         sr = renderer;
         rb = body2D;
         body = col;
-        health = def.maxHealth;
+        MaxHealth = def.maxHealth * RunState.EnemyHealthMult;
+        health = MaxHealth;
         state = State.Spawning;
         stateTimer = SpawnTime;
         cooldown = def.attackCooldown * UnityEngine.Random.Range(0.4f, 1f); // чтобы не стреляли все разом
@@ -311,6 +314,8 @@ public class Enemy : MonoBehaviour, IDamageable
 
     void Move(Vector2 velocity, float fdt)
     {
+        velocity *= RunState.EnemySpeedMult; // модификатор «Скорый поезд»
+        if (!Definition.flying) velocity *= FloorPool.EnemySpeedAt(rb.position); // лёд и масло на полу
         if (Definition.flying)
         {
             Vector2 next = rb.position + velocity * fdt;
@@ -347,10 +352,8 @@ public class Enemy : MonoBehaviour, IDamageable
         stateTimer = melee ? Definition.meleeWindup : atk.windupTime;
         animTime = 0f;
         dashDirection = (player.HitCenter - Center).normalized;
-        Sfx.Play(SfxId.EnemyWindup, Center, IsBoss ? 1f : 0.6f); // звуковой телеграф атаки
+        Sfx.Play("enemy_windup", 0.8f);
     }
-
-    bool IsBoss => Definition != null && Definition.phaseTwoAt > 0f;
 
     void ReleaseAttack()
     {
@@ -364,7 +367,7 @@ public class Enemy : MonoBehaviour, IDamageable
         {
             state = State.Dashing;
             stateTimer = atk.dashDuration;
-            Sfx.Play(SfxId.Dash, Center);
+            Sfx.Play("enemy_dash", 0.8f);
         }
         else
         {
@@ -391,7 +394,6 @@ public class Enemy : MonoBehaviour, IDamageable
     {
         var d = Definition;
         Vector2 dir = dashDirection;
-        Sfx.Play(SfxId.Swing, Center);
         CombatFx.Play(CombatFx.Instance != null ? CombatFx.Instance.sparks : null,
                       Center + dir * d.meleeRange * 0.6f, 1.2f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
 
@@ -465,7 +467,7 @@ public class Enemy : MonoBehaviour, IDamageable
         float a = (angleDeg + UnityEngine.Random.Range(-atk.inaccuracy, atk.inaccuracy)) * Mathf.Deg2Rad;
         var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
         EnemyBullet.Spawn(atk, Center + dir * 0.25f, dir, material);
-        Sfx.Play(SfxId.EnemyShoot, Center, 0.7f);
+        Sfx.Play("enemy_shoot", 0.8f, 1f, 0.1f);
     }
 
     float AngleToPlayer()
@@ -551,20 +553,20 @@ public class Enemy : MonoBehaviour, IDamageable
         if (state == State.Dead || state == State.Spawning) return;
         health -= amount;
         hurtTimer = HurtFlashTime;
-        bool tick = knockback <= 0f && hitDirection.sqrMagnitude == 0f; // горение, пар по области
-        if (tick) Sfx.Play(SfxId.Burn, Center, 0.5f);
-        else if (health > 0f) { Sfx.Play(SfxId.EnemyHit, Center); Feedback.Impact(Feedback.Tier.Small); }
         if (hitDirection.sqrMagnitude > 0f)
             knockVelocity += hitDirection.normalized * knockback * Definition.knockbackScale * 2f;
         if (health <= 0f) { Die(); return; }
+        if (amount > 0.5f) Sfx.Play("enemy_hit", 0.8f, 1f, 0.12f);
+        bool tick = knockback <= 0f && hitDirection.sqrMagnitude == 0f; // горение, пар по области — без отдачи
+        if (!tick) Feedback.Impact(Feedback.Tier.Small);
 
-        if (!InPhaseTwo && Definition.phaseTwoAt > 0f && health <= Definition.maxHealth * Definition.phaseTwoAt)
+        if (!InPhaseTwo && Definition.phaseTwoAt > 0f && health <= MaxHealth * Definition.phaseTwoAt)
         {
             InPhaseTwo = true;
             Stun(0.6f);
+            Sfx.Play("boss_phase", 1f, 1f, 0f);
             CombatFx.Play(CombatFx.Instance != null ? CombatFx.Instance.steam : null, Center, 2.5f);
             FloatingText.Show("Вторая фаза!", Center + Vector2.up * 0.4f, new Color(1f, 0.5f, 0.4f));
-            Sfx.Play(SfxId.BossRoar, Center, 1f, false);
             Feedback.Impact(Feedback.Tier.Large);
         }
     }
@@ -579,8 +581,7 @@ public class Enemy : MonoBehaviour, IDamageable
         if (rb.bodyType == RigidbodyType2D.Dynamic) rb.linearVelocity = Vector2.zero;
         sr.color = Color.white;
         All.Remove(this);
-        if (IsBoss) { Sfx.Play(SfxId.BossDie, Center, 1f, false); Feedback.Impact(Feedback.Tier.Huge); }
-        else { Sfx.Play(SfxId.EnemyDie, Center); Feedback.Impact(Feedback.Tier.Medium); }
+        Feedback.Impact(Definition.phaseTwoAt > 0f ? Feedback.Tier.Huge : Feedback.Tier.Medium); // босс — сильнее всех
         Killed?.Invoke(this);
     }
 

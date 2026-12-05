@@ -24,11 +24,17 @@ public class CameraFollow : MonoBehaviour
 
     /// <summary>
     /// Добавить тряски (0..1). Удары складываются, а не сбрасывают друг друга.
-    /// Обычно вызывается через Feedback.Impact.
+    /// Удары в бою зовут её через Feedback.Impact (там же стоп-кадр).
     /// </summary>
     public static void AddTrauma(float amount) => trauma = Mathf.Clamp01(trauma + amount);
 
+    /// <summary>Старый вызов: сила в юнитах (длительность теперь задаёт затухание).</summary>
+    public static void Shake(float strength, float duration) => AddTrauma(strength * 2.5f);
+
     Vector3 smoothPos;
+
+    /// <summary>Добавочный сдвиг кадра (покачивание вагона на стыках рельсов).</summary>
+    public static Vector2 RideOffset;
 
     void Awake()
     {
@@ -43,7 +49,7 @@ public class CameraFollow : MonoBehaviour
 
         Vector3 p = smoothPos;
         Vector3 goal = new Vector3(target.position.x, target.position.y, p.z);
-        p = Vector3.Lerp(p, goal, 1f - Mathf.Exp(-smoothing * Time.unscaledDeltaTime));
+        p = Vector3.Lerp(p, goal, 1f - Mathf.Exp(-smoothing * Time.deltaTime));
 
         float halfH = cam.orthographicSize;
         float halfW = halfH * cam.aspect;
@@ -55,18 +61,18 @@ public class CameraFollow : MonoBehaviour
         {
             // Реальное время: во время стоп-кадра тряска продолжает затухать, а не замирает со сдвигом.
             // Шум Перлина вместо случайного сдвига каждый кадр — плавно, без «дребезга».
-            // Сила линейна от травмы (а не квадратична): из-за снапа к пикселям слабые удары иначе не видны.
+            // Сила линейна от травмы: из-за снапа к пикселям квадратичная прятала бы слабые удары.
             float dt = Time.unscaledDeltaTime;
             trauma = Mathf.Max(0f, trauma - traumaDecay * dt);
             noiseTime += dt * 25f;
-            float s = trauma * maxShakeOffset * Feedback.ShakeScale;
+            float s = trauma * maxShakeOffset * GameSettings.ScreenShake; // 0 в настройках — без тряски
             shake = new Vector3((Mathf.PerlinNoise(noiseTime, 0.3f) - 0.5f) * 2f * s,
                                 (Mathf.PerlinNoise(0.7f, noiseTime) - 0.5f) * 2f * s, 0f);
         }
 
         // Плавная позиция хранится без тряски, на экран идёт с тряской и снапом к пикселям
         smoothPos = p;
-        Vector3 shown = p + shake;
+        Vector3 shown = p + shake + (Vector3)RideOffset;
         shown.x = Mathf.Round(shown.x * pixelsPerUnit) / pixelsPerUnit;
         shown.y = Mathf.Round(shown.y * pixelsPerUnit) / pixelsPerUnit;
         transform.position = shown;

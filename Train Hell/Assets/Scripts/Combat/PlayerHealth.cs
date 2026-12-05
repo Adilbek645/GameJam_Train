@@ -64,12 +64,20 @@ public class PlayerHealth : MonoBehaviour
         if (IsInvulnerable || damage <= 0) return false;
         Hearts = Mathf.Max(0, Hearts - damage);
         HeartsChanged?.Invoke(Hearts, maxHearts);
-        if (Hearts > 0) { Sfx.Play(SfxId.PlayerHurt, HitCenter); Feedback.Impact(Feedback.Tier.Large); }
+        if (Hearts > 0) Feedback.Impact(Feedback.Tier.Large);
         if (rb != null) rb.linearVelocity += fromDirection.normalized * push;
 
         if (Hearts <= 0) Die();
         else invulnTimer = invulnerableTime;
         return true;
+    }
+
+    /// <summary>Задать сердца и максимум (данные забега между вагонами).</summary>
+    public void SetHearts(int current, int max)
+    {
+        maxHearts = Mathf.Max(1, max);
+        Hearts = Mathf.Clamp(current, 1, maxHearts);
+        HeartsChanged?.Invoke(Hearts, maxHearts);
     }
 
     public void Heal(int amount)
@@ -81,7 +89,6 @@ public class PlayerHealth : MonoBehaviour
 
     void Die()
     {
-        Sfx.Play(SfxId.PlayerDie, HitCenter, 1f, false);
         Feedback.Impact(Feedback.Tier.Huge);
         var pc = GetComponent<PlayerController>(); if (pc) pc.enabled = false;
         var sc = GetComponent<SpellCaster>(); if (sc) sc.enabled = false;

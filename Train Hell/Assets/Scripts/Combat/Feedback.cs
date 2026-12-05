@@ -5,7 +5,9 @@ using UnityEngine.SceneManagement;
 /// Единая шкала отдачи ударов: тряска камеры + стоп-кадр (короткое замедление времени).
 /// Все события боя зовут Feedback.Impact с одним из уровней, поэтому игра остаётся соразмерной:
 /// самая сильная отдача — только у смерти мага и босса.
-/// Сила тряски — клавиша N (100% → 50% → 0%), хранится в PlayerPrefs.
+/// Сила тряски — ползунок в «Настройках» (GameSettings.ScreenShake).
+/// Окна выбора (RunState) ставят Time.timeScale = 0: стоп-кадр тогда не начинается
+/// и не «размораживает» игру, если окно открылось посреди него.
 /// </summary>
 public static class Feedback
 {
@@ -22,24 +24,13 @@ public static class Feedback
     static readonly float[] Trauma =     { 0.10f, 0.20f, 0.40f, 0.65f, 1.00f };
     static readonly float[] StopSeconds = { 0.00f, 0.02f, 0.05f, 0.09f, 0.20f };
     const float StopTimeScale = 0.05f;
-    const string ShakeKey = "TH.shakeScale";
-
-    static float shakeScale = -1f;
     static float stopUntil;
     static bool stopping;
     static Runner runner;
 
-    /// <summary>Множитель тряски из настроек (0 — выключена).</summary>
-    public static float ShakeScale
-    {
-        get { if (shakeScale < 0f) shakeScale = PlayerPrefs.GetFloat(ShakeKey, 1f); return shakeScale; }
-        set { shakeScale = Mathf.Clamp01(value); PlayerPrefs.SetFloat(ShakeKey, shakeScale); }
-    }
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics()
     {
-        shakeScale = -1f;
         stopping = false;
         runner = null;
     }
@@ -60,6 +51,7 @@ public static class Feedback
         EnsureRunner();
         float end = Time.unscaledTime + seconds;
         if (stopping) { stopUntil = Mathf.Max(stopUntil, end); return; }
+        if (!Mathf.Approximately(Time.timeScale, 1f)) return; // пауза или окно выбора
         stopping = true;
         stopUntil = end;
         Time.timeScale = StopTimeScale;
@@ -77,7 +69,8 @@ public static class Feedback
     {
         if (!stopping) return;
         stopping = false;
-        Time.timeScale = 1f;
+        // Возвращаем 1, только если время всё ещё наше: окно выбора могло поставить 0 поверх стоп-кадра
+        if (Mathf.Approximately(Time.timeScale, StopTimeScale)) Time.timeScale = 1f;
     }
 
     class Runner : MonoBehaviour

@@ -1,0 +1,138 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+/// <summary>
+/// Главное меню (сцена MainMenu). Кнопки вызывают Play / OpenSettings / OpenControls / Quit
+/// (связи видны в инспекторе кнопки, в On Click). Всё оформление — обычные объекты UI в сцене:
+/// двигай, перекрашивай, меняй тексты и спрайты; окна настроек и управления — префабы в Assets/Prefabs/UI
+/// (их же открывает пауза в игре).
+/// </summary>
+public class MainMenu : MonoBehaviour
+{
+    public const string SceneName = "MainMenu";
+
+    [Tooltip("Окно с кнопками главного меню")]
+    public MenuWindow mainWindow;
+    public SettingsWindow settings;
+    public MenuWindow controls;
+    [Tooltip("Кнопка «Выход» — прячется в браузерной сборке (WebGL)")]
+    public Button quitButton;
+    [Tooltip("Чёрная картинка на весь экран для затемнения при старте забега (необязательно)")]
+    public Image fader;
+    [Tooltip("Сцена первого вагона; пусто — первый вагон маршрута (TrainRoute)")]
+    public string firstScene = "";
+
+    public static MainMenu Current { get; private set; }
+
+    bool starting;
+
+    void Awake()
+    {
+        Current = this;
+        GameMenus.ResetAll();
+        EnsureEventSystem();
+    }
+
+    void OnDestroy()
+    {
+        if (Current == this) Current = null;
+    }
+
+    IEnumerator Start()
+    {
+        if (quitButton != null && Application.platform == RuntimePlatform.WebGLPlayer) quitButton.gameObject.SetActive(false);
+        if (settings != null) settings.Hide();
+        if (controls != null) controls.Hide();
+        if (mainWindow != null) mainWindow.Open();
+
+        // Появление из темноты
+        if (fader != null)
+        {
+            fader.raycastTarget = false;
+            for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.5f)
+            {
+                fader.color = new Color(fader.color.r, fader.color.g, fader.color.b, 1f - t);
+                yield return null;
+            }
+            fader.color = new Color(fader.color.r, fader.color.g, fader.color.b, 0f);
+        }
+    }
+
+    // ================= Кнопки =================
+    public void Play()
+    {
+        if (starting) return;
+        starting = true;
+        Sfx.Play("whistle", 0.9f, 1f, 0f);
+        StartCoroutine(PlayRoutine());
+    }
+
+    IEnumerator PlayRoutine()
+    {
+        if (fader != null)
+            for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.45f)
+            {
+                fader.color = new Color(fader.color.r, fader.color.g, fader.color.b, t);
+                yield return null;
+            }
+        StartRun(string.IsNullOrEmpty(firstScene) ? TrainRoute.Scenes[0] : firstScene);
+    }
+
+    public void OpenSettings() => OpenSub(settings);
+    public void OpenControls() => OpenSub(controls);
+
+    void OpenSub(MenuWindow w)
+    {
+        if (w == null || starting) return;
+        if (mainWindow != null) mainWindow.Hide();
+        w.Open(() => { if (mainWindow != null) mainWindow.Open(); });
+    }
+
+    public void Quit()
+    {
+        Sfx.Play("ui_confirm");
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
+    }
+
+    // ================= Общее для меню =================
+    /// <summary>Новый забег с указанной сцены (сброс уровня, заклинаний, сердец).</summary>
+    public static void StartRun(string scene)
+    {
+        PlayerHealth.CarryOver(-1);
+        RunState.Reset();
+        GameMenus.ResetAll();
+        RunDirector.FadeInNextScene = true;
+        SceneManager.LoadScene(scene);
+    }
+
+    /// <summary>Выйти в главное меню (из паузы). Если сцены меню нет в Build Settings — новый забег.</summary>
+    public static void LoadMainMenu()
+    {
+        PlayerHealth.CarryOver(-1);
+        RunState.Reset();
+        GameMenus.ResetAll();
+        if (Application.CanStreamedLevelBeLoaded(SceneName)) SceneManager.LoadScene(SceneName);
+        else
+        {
+            Debug.LogWarning("[Train Hell] Сцены MainMenu нет в Build Settings — Train Hell → Меню → Создать главное меню.");
+            SceneManager.LoadScene(TrainRoute.Scenes[0]);
+        }
+    }
+
+    /// <summary>EventSystem для кнопок (в сценах вагонов его нет — создаём).</summary>
+    public static void EnsureEventSystem()
+    {
+        if (EventSystem.current != null || FindAnyObjectByType<EventSystem>() != null) return;
+        var go = new GameObject("EventSystem", typeof(EventSystem));
+        var module = go.AddComponent<InputSystemUIInputModule>();
+        module.AssignDefaultActions();
+    }
+}

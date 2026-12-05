@@ -67,16 +67,20 @@ public class Projectile : MonoBehaviour
                 hitsLeft--;
                 if (hitsLeft > 0) continue;
             }
+            // Клапаны и прочее окружение реагируют на стихию
+            var receiver = col.GetComponentInParent<IElementReceiver>();
+            if (receiver != null) receiver.ReceiveElement(spell.element, direction, true);
             // Огненный шар, разбившийся о стену или предмет, поджигает пол (горит только для врагов)
             if (spell.element == Element.Fire && !(target is Enemy) && Random.value < FirePatchChance)
                 FirePatch.Spawn(hitPoint - direction * 0.3f, false);
-            if (target == null) Sfx.Play(SfxId.WallHit, hitPoint, 0.5f);
             Explode(hitPoint);
             return;
         }
 
         // Ледяная магия гасит горящий пол по пути
         if (spell.element == Element.Ice) FirePatch.Extinguish(pos, spell.hitRadius * spell.scale);
+        // Лужи под снарядом: молния бьёт током, лёд замораживает, огонь испаряет воду и поджигает масло
+        FloorPool.ApplyElement(pos, spell.hitRadius * spell.scale, spell.element, true);
 
         transform.position = pos + direction * distance;
         if (age >= spell.lifetime) { Explode(transform.position); return; }
@@ -105,6 +109,7 @@ public class Projectile : MonoBehaviour
 
     void Explode(Vector3 at)
     {
+        FloorPool.ApplyElement(at, 0.4f, spell.element, true);
         OneShotAnimation.Spawn(spell.impactFrames, spell.impactFps, at, Quaternion.identity,
                                spell.scale, sr.sharedMaterial, sr.sortingOrder);
         Destroy(gameObject);

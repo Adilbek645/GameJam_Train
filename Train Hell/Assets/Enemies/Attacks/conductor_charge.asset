@@ -24,6 +24,7 @@ MonoBehaviour:
   maxHealth: 20
   flying: 0
   bodyRadius: 0.32
+  bodyCenterHeight: 0.45
   contactDamage: 0
   knockbackScale: 1
   movement: 0

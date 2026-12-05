@@ -365,6 +365,7 @@ public static class TrainBuilder
         var route = TrainRoute.Scenes.Select(ScenePathOf).Where(File.Exists).ToList();
         var others = EditorBuildSettings.scenes.Where(s => !route.Contains(s.path));
         EditorBuildSettings.scenes = route.Select(p => new EditorBuildSettingsScene(p, true)).Concat(others).ToArray();
+        MenuBuilder.KeepMenuFirst(); // главное меню — всегда первая сцена
     }
 
     static string ScenePathOf(string scene) => $"{ScenesDir}/{scene}.unity";

@@ -25,6 +25,11 @@ public class Destructible : MonoBehaviour, IDamageable
     Collider2D col;
 
     public bool IsBroken => health <= 0f;
+    /// <summary>Стихия последнего удара (бочка с маслом взрывается от огня и молнии).</summary>
+    public Element LastElement { get; private set; }
+    /// <summary>Предмет сломан (вызывается один раз).</summary>
+    public event System.Action<Destructible> Broken;
+    bool brokenFired;
     public bool IsHeld { get; private set; }
     /// <summary>Центр предмета (pivot у предметов — снизу).</summary>
     public Vector2 Center => (Vector2)transform.position + Vector2.up * 0.4f;
@@ -39,18 +44,24 @@ public class Destructible : MonoBehaviour, IDamageable
 
     public void TakeDamage(float amount, Vector2 hitDirection, float knockback)
     {
+        LastElement = Element.None;
+        ApplyDamage(amount);
+    }
+
+    void ApplyDamage(float amount)
+    {
         if (health <= 0f) return;
         health -= amount;
         flashTimer = flashTime;
         enabled = true;
         if (health <= 0f) Break();
-        else Sfx.Play(SfxId.PropHit, Center);
     }
 
     public void TakeElementalDamage(float amount, Element element, Vector2 hitDirection)
     {
         if (element == Element.Fire && flammable) amount *= FireMultiplier;
-        TakeDamage(amount, hitDirection, 0f);
+        LastElement = element;
+        ApplyDamage(amount);
     }
 
     // ---------- телекинез ----------
@@ -79,8 +90,7 @@ public class Destructible : MonoBehaviour, IDamageable
     public void Break()
     {
         health = 0f;
-        Sfx.Play(SfxId.PropBreak, Center);
-        Feedback.Impact(Feedback.Tier.Small);
+        if (!brokenFired) { brokenFired = true; Sfx.Play("prop_break", 0.8f, 1f, 0.12f); Feedback.Impact(Feedback.Tier.Small); Broken?.Invoke(this); }
         if (brokenSprite != null)
         {
             sr.sprite = brokenSprite;

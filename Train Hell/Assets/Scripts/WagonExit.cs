@@ -31,7 +31,6 @@ public class WagonExit : MonoBehaviour
         if (walls != null)
             for (int i = 0; i < doorCells.Length; i++)
                 walls.SetTile(doorCells[i], openTiles != null && i < openTiles.Length ? openTiles[i] : null);
-        Sfx.Play(SfxId.DoorOpen, null, 1f, false);
         Opened?.Invoke();
     }
 
@@ -40,6 +39,7 @@ public class WagonExit : MonoBehaviour
         if (!IsOpen) return;
         var p = PlayerHealth.Instance;
         if (p == null || p.IsDead) return;
+        if (GameMenus.Blocking) return;
         if (p.transform.position.x >= exitX) TrainRoute.GoToNextWagon();
     }
 
