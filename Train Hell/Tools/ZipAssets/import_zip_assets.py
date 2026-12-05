@@ -117,3 +117,63 @@ for name in ["snow_forest", "steppe", "night"]:
         if os.path.exists(path):
             Image.open(path).convert("RGBA").save(os.path.join(ENV, f"view_{name}_{layer}.png"))
 print("двери и параллакс готовы")
+
+# ---------- остальные враги из набора (porter в проекте — loader) ----------
+for name, actor in [("rat", "rat"), ("loader", "porter"), ("guard", "guard"), ("ghost", "ghost"),
+                    ("fire_imp", "fire_imp"), ("stoker", "stoker"), ("snow_spirit", "snow_spirit"),
+                    ("ice_golem", "ice_golem")]:
+    sheet = f"actors/{actor}.png"
+    d = os.path.join(ENEMIES, name)
+    move = frames(sheet, "move")
+    save(move, d, f"{name}_walk")
+    save(frames(sheet, "attack"), d, f"{name}_attack")
+    save([silhouette(move[0])] + frames(sheet, "death")[1:], d, f"{name}_death")
+
+# ---------- маг: те же 6 файлов, что ждут сцены (покой 0-1, ходьба 2-3, каст 4-5) ----------
+PLAYER = os.path.join(project, "Assets", "Chaarcters", "Player", "Sprites")
+idle, walk, cast = (frames("actors/wizard.png", c) for c in ("idle", "walk", "cast"))
+for i, im in enumerate([idle[0], idle[1], walk[0], walk[2], cast[0], cast[1]]):
+    im.save(os.path.join(PLAYER, f"mage_{i}.png"))
+print("враги и маг готовы")
+
+# ---------- зимний вагон из набора: Tiles/winter_pack (старые тайлы друга в Tiles/winter не трогаем) ----------
+WP = os.path.join(project, "Assets", "Art", "Tilesets", "Tiles", "winter_pack")
+os.makedirs(WP, exist_ok=True)
+for clip in ["floor_a", "floor_b", "floor_c", "floor_hazard", "wall", "lower_wall", "corner_left",
+             "corner_right", "end_wall", "rail", "panel", "threshold"]:
+    frames("tiles/winter.png", clip)[0].save(os.path.join(WP, f"{clip}.png"))
+# Окно в зимнем вагоне — из двух клеток: левая и правая половина (имена с «window» нужны RideScenery)
+frames("tiles/winter.png", "window")[0].save(os.path.join(WP, "wp_window_l.png"))
+frames("tiles/winter.png", "window_open")[0].save(os.path.join(WP, "wp_window_r.png"))
+for clip in ["floor_d", "runner_end_left", "runner_pattern", "runner_end_right", "wall_lamp", "wall_panel"]:
+    frames("tiles/winter_details.png", clip)[0].save(os.path.join(WP, f"{clip}.png"))
+floor_a = frames("tiles/winter.png", "floor_a")[0]
+for clip, name in [("ice", "floor_ice"), ("ice_edge_right", "floor_ice_edge"), ("ice_break", "floor_ice_break")]:
+    tile = floor_a.copy()  # лёд — наклейка с прозрачными краями, кладём на доски
+    tile.alpha_composite(frames("tiles/winter_ice.png", clip)[0])
+    tile.save(os.path.join(WP, f"{name}.png"))
+wall = frames("tiles/winter.png", "end_wall")[0]
+for clip in atlas["tiles/winter_doors.png"]["clips"]:
+    tile = wall.copy()
+    tile.alpha_composite(frames("tiles/winter_doors.png", clip)[0])
+    tile.save(os.path.join(WP, f"door_{clip}.png"))
+print("зимний вагон готов")
+
+# ---------- предметы зимнего вагона: те же файлы (ссылки в сцене и генераторе сохраняются) ----------
+WPROPS = os.path.join(project, "Assets", "Art", "Props", "winter")
+for name, (sheet, clip) in {
+    "seat": ("props/common.png", "seat"),
+    "crate": ("props/cargo.png", "crate_intact"),
+    "crate_broken": ("props/cargo.png", "crate_broken"),
+    "barrel": ("props/cargo.png", "barrel"),
+    "suitcase": ("props/cargo.png", "suitcase"),
+    "table": ("props/luxury.png", "table"),
+    "bag": ("props/common.png", "luggage_rack"),
+    "ice_shards": ("props/winter.png", "icicle_broken"),
+    "icicle": ("props/winter.png", "icicle_intact"),
+    "light_switch": ("props/common.png", "light_switch"),
+    "speed_lever": ("props/common.png", "speed_lever"),
+    "wall_lamp": ("props/common.png", "lamp"),
+}.items():
+    frames(sheet, clip)[0].save(os.path.join(WPROPS, f"{name}.png"))
+print("предметы зимнего вагона готовы")

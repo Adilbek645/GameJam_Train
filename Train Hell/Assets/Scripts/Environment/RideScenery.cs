@@ -149,7 +149,9 @@ public class RideScenery : MonoBehaviour
                 // Стекло в пикселях тайла: x0..x1, y0..y1 (снизу)
                 var rects = new List<RectInt>();
                 if (s.name.StartsWith("wall_up_window")) rects.Add(new RectInt(4, 3, 8, 8));       // зимний вагон
-                // Вагоны из набора: стекло прозрачное, прямоугольники сняты с тайлов (window / window_open)
+                // Вагоны из набора: стекло прозрачное, прямоугольники сняты с тайлов
+                else if (s.name == "wp_window_l") rects.Add(new RectInt(4, 3, 11, 7));              // зимний: левая половина окна
+                else if (s.name == "wp_window_r") rects.Add(new RectInt(1, 3, 11, 7));              // зимний: правая половина
                 else if (s.name.Contains("open")) rects.Add(new RectInt(2, 4, 12, 6));              // открытое окно
                 else { rects.Add(new RectInt(2, 4, 6, 6)); rects.Add(new RectInt(9, 4, 5, 6)); }     // окно с переплётом
 
