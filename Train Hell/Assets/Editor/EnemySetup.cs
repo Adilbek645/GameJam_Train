@@ -100,14 +100,14 @@ public static class EnemySetup
         switch (name)
         {
             case "snow_spirit": // летает и стреляет веером ледяных пуль
-                d.displayName = "Снежный дух";
+                d.displayName = "Frost Wraith";
                 d.maxHealth = 25; d.flying = true; d.moveSpeed = 2.2f;
                 d.movement = EnemyMovement.KeepDistance; d.preferredDistance = 4.5f;
                 d.attack = EnemyAttack.Fan; d.attackRange = 9; d.attackCooldown = 2.2f; d.windupTime = 0.5f;
                 d.bulletsPerVolley = 5; d.spreadAngle = 50; d.volleys = 1; d.bulletSpeed = 4.5f; d.bulletRadius = 0.15f;
                 break;
             case "ice_golem": // медленный, выпускает кольцо пуль
-                d.displayName = "Ледяной голем";
+                d.displayName = "Frost Golem";
                 d.maxHealth = 90; d.moveSpeed = 0.9f; d.bodyRadius = 0.42f; d.contactDamage = 1; d.knockbackScale = 0.2f;
                 d.movement = EnemyMovement.Chase;
                 d.attack = EnemyAttack.Ring; d.attackRange = 8; d.attackCooldown = 3.2f; d.windupTime = 0.8f;
@@ -115,14 +115,14 @@ public static class EnemySetup
                 d.bulletSpeed = 3f; d.bulletRadius = 0.28f; d.moveWhileAttacking = 0f;
                 break;
             case "fire_imp": // быстрый, бросается на игрока
-                d.displayName = "Огненный бес";
+                d.displayName = "Fire Imp";
                 d.maxHealth = 18; d.moveSpeed = 3.2f; d.contactDamage = 1;
                 d.movement = EnemyMovement.Chase;
                 d.attack = EnemyAttack.Dash; d.attackRange = 4.5f; d.attackCooldown = 1.8f; d.windupTime = 0.45f;
                 d.dashSpeed = 11f; d.dashDuration = 0.3f;
                 break;
             case "stoker": // стреляет очередями угля
-                d.displayName = "Кочегар";
+                d.displayName = "Stoker";
                 d.maxHealth = 40; d.moveSpeed = 1.6f; d.contactDamage = 1; d.knockbackScale = 0.6f;
                 d.movement = EnemyMovement.KeepDistance; d.preferredDistance = 5f;
                 d.attack = EnemyAttack.Fan; d.attackRange = 9; d.attackCooldown = 2.4f; d.windupTime = 0.4f;
@@ -130,21 +130,21 @@ public static class EnemySetup
                 d.bulletSpeed = 6.5f; d.bulletRadius = 0.13f; d.bulletRotates = true;
                 break;
             case "rat": // нападает роем вблизи
-                d.displayName = "Крыса";
+                d.displayName = "Rat";
                 d.maxHealth = 8; d.moveSpeed = 3.6f; d.bodyRadius = 0.25f; d.contactDamage = 1; d.knockbackScale = 1.5f;
                 d.movement = EnemyMovement.Swarm;
                 d.attack = EnemyAttack.Dash; d.attackRange = 1.8f; d.attackCooldown = 1.2f; d.windupTime = 0.25f;
                 d.dashSpeed = 8f; d.dashDuration = 0.18f; d.walkFps = 12f;
                 break;
             case "loader": // бросает ящики
-                d.displayName = "Грузчик";
+                d.displayName = "Porter";
                 d.maxHealth = 50; d.moveSpeed = 1.4f; d.bodyRadius = 0.38f; d.contactDamage = 1; d.knockbackScale = 0.4f;
                 d.movement = EnemyMovement.KeepDistance; d.preferredDistance = 4f;
                 d.attack = EnemyAttack.Fan; d.attackRange = 8; d.attackCooldown = 2.8f; d.windupTime = 0.7f;
                 d.bulletsPerVolley = 3; d.spreadAngle = 30; d.volleys = 1; d.bulletSpeed = 3.5f; d.bulletRadius = 0.28f;
                 break;
             case "guard": // прицельные очереди
-                d.displayName = "Охранник";
+                d.displayName = "Guard";
                 d.maxHealth = 35; d.moveSpeed = 1.8f;
                 d.movement = EnemyMovement.KeepDistance; d.preferredDistance = 5.5f;
                 d.attack = EnemyAttack.Fan; d.attackRange = 10; d.attackCooldown = 1.8f; d.windupTime = 0.55f;
@@ -152,7 +152,7 @@ public static class EnemySetup
                 d.bulletSpeed = 7.5f; d.bulletRadius = 0.13f;
                 break;
             case "ghost": // проходит сквозь мебель, стреляет спиралью
-                d.displayName = "Призрак";
+                d.displayName = "Ghost";
                 d.maxHealth = 30; d.flying = true; d.moveSpeed = 1.5f;
                 d.movement = EnemyMovement.Wander; d.preferredDistance = 3.5f;
                 d.attack = EnemyAttack.Spiral; d.attackRange = 8; d.attackCooldown = 4f; d.windupTime = 0.6f;
@@ -160,13 +160,13 @@ public static class EnemySetup
                 d.bulletSpeed = 3.5f; d.bulletRadius = 0.15f; d.moveWhileAttacking = 0.3f;
                 break;
             case "ice_mite": // мелкий и быстрый, кусает вплотную (только ближний бой)
-                d.displayName = "Ледяной клещ";
+                d.displayName = "Ice Mite";
                 d.maxHealth = 12; d.moveSpeed = 3f; d.bodyRadius = 0.24f; d.knockbackScale = 1.3f; d.walkFps = 10f;
                 d.movement = EnemyMovement.Swarm;
                 d.attack = EnemyAttack.None;
                 break;
             case "conductor": // босс локомотива: пар, сигнальный фонарь, таран; со второй фазой
-                d.displayName = "Машинист";
+                d.displayName = "Conductor";
                 d.maxHealth = 600; d.moveSpeed = 1.3f; d.bodyRadius = 0.45f; d.contactDamage = 1; d.knockbackScale = 0.1f;
                 d.walkFps = 7f;
                 d.movement = EnemyMovement.KeepDistance; d.preferredDistance = 3.5f;
@@ -250,21 +250,21 @@ public static class EnemySetup
         EnsureFolder(AttacksDir);
         return new[]
         {
-            Attack("conductor_steam", "Пар из котла", Frames("conductor", "steam", 3), a =>
+            Attack("conductor_steam", "Boiler Steam", Frames("conductor", "steam", 3), a =>
             {
                 a.attack = EnemyAttack.Ring; a.damageElement = Element.Fire;
                 a.attackRange = 9; a.attackCooldown = 2.2f; a.windupTime = 0.7f;
                 a.bulletsPerVolley = 16; a.volleys = 3; a.volleyInterval = 0.3f; a.rotationStep = 11.25f;
                 a.bulletSpeed = 3.2f; a.bulletRadius = 0.22f; a.bulletSprite = Bullet("bullet_big");
             }),
-            Attack("conductor_signal", "Сигнальный фонарь", Frames("conductor", "signal", 3), a =>
+            Attack("conductor_signal", "Signal Lantern", Frames("conductor", "signal", 3), a =>
             {
                 a.attack = EnemyAttack.Fan; a.damageElement = Element.Lightning;
                 a.attackRange = 11; a.attackCooldown = 1.8f; a.windupTime = 0.5f;
                 a.bulletsPerVolley = 3; a.spreadAngle = 24; a.volleys = 4; a.volleyInterval = 0.15f;
                 a.bulletSpeed = 7f; a.bulletRadius = 0.13f; a.bulletRotates = true; a.bulletSprite = Bullet("bullet_long");
             }),
-            Attack("conductor_charge", "Таран", Frames("conductor", "charge", 3), a =>
+            Attack("conductor_charge", "Charge", Frames("conductor", "charge", 3), a =>
             {
                 a.attack = EnemyAttack.Dash; a.damageElement = Element.None;
                 a.attackRange = 7; a.attackCooldown = 2.2f; a.windupTime = 0.6f;

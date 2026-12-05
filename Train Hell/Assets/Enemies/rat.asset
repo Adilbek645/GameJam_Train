@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19c7ccf1e4a3e444b0b23d54bc734dc, type: 3}
   m_Name: rat
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
-  displayName: "\u041A\u0440\u044B\u0441\u0430"
+  displayName: "Rat"
   walkFrames:
   - {fileID: 21300000, guid: da40fb8d617ad4848a0bbc15e16bdbfc, type: 3}
   - {fileID: 21300000, guid: ec5a2783aecaab146bcddeb6f8d02e7d, type: 3}
@@ -30,8 +30,8 @@ MonoBehaviour:
   deathFps: 12
   maxHealth: 8
   flying: 0
-  bodyRadius: 0.3375
-  bodyCenterHeight: 0.40625
+  bodyRadius: 0.3125
+  bodyCenterHeight: 0.375
   contactDamage: 1
   knockbackScale: 1.5
   movement: 2

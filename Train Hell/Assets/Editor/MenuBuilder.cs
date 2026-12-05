@@ -69,7 +69,7 @@ static class MenuBuilder
     [MenuItem("Train Hell/Меню/Создать главное меню", priority = 100)]
     static void CreateMenu()
     {
-        if (File.Exists(ScenePath) && !EditorUtility.DisplayDialog("Главное меню",
+        if (File.Exists(ScenePath) && !EditorUtility.DisplayDialog("Main Menu",
                 "Сцена MainMenu уже есть. Пересоздать её с нуля? Твои изменения в сцене пропадут (окна-префабы не тронутся).",
                 "Пересоздать", "Отмена"))
             return;
@@ -182,15 +182,15 @@ static class MenuBuilder
         Img(root, S("ui_window"), Color.white, true).raycastTarget = true;
         var w = root.gameObject.AddComponent<SettingsWindow>();
 
-        Title(root, "НАСТРОЙКИ");
+        Title(root, "SETTINGS");
         var rows = Node("Rows", root, Top, new Vector2(0, -22), new Vector2(184, 78));
         Column(rows, 2f);
 
-        w.master = SliderRow(rows, "Общая громкость", out w.masterValue);
-        w.music = SliderRow(rows, "Музыка", out w.musicValue);
-        w.sfx = SliderRow(rows, "Звуки", out w.sfxValue);
-        w.shake = SliderRow(rows, "Тряска экрана", out w.shakeValue);
-        var fs = Row(rows, "Полный экран");
+        w.master = SliderRow(rows, "Master Volume", out w.masterValue);
+        w.music = SliderRow(rows, "Music", out w.musicValue);
+        w.sfx = SliderRow(rows, "Sound", out w.sfxValue);
+        w.shake = SliderRow(rows, "Screen Shake", out w.shakeValue);
+        var fs = Row(rows, "Fullscreen");
         w.fullscreen = MakeToggle(fs, new Vector2(82, 0));
 
         var buttons = Node("Buttons", root, Bottom, new Vector2(0, 6), new Vector2(184, 14));
@@ -199,8 +199,8 @@ static class MenuBuilder
         h.childAlignment = TextAnchor.MiddleCenter;
         h.childControlWidth = h.childControlHeight = false;
         h.childForceExpandWidth = h.childForceExpandHeight = false;
-        w.resetButton = MakeButton(buttons, "Reset", "По умолчанию", new Vector2(80, 14));
-        w.backButton = MakeButton(buttons, "Back", "Назад", new Vector2(80, 14));
+        w.resetButton = MakeButton(buttons, "Reset", "Defaults", new Vector2(80, 14));
+        w.backButton = MakeButton(buttons, "Back", "Back", new Vector2(80, 14));
         w.firstSelected = w.master;
         return root.gameObject;
     }
@@ -224,16 +224,16 @@ static class MenuBuilder
     // Действие, клавиатура и мышь, геймпад. Меняй тексты прямо в префабе.
     static readonly string[,] ControlRows =
     {
-        { "Движение", "W A S D / стрелки", "Левый стик" },
-        { "Прицел", "Мышь", "Правый стик" },
-        { "Заклинание", "ЛКМ", "X" },
-        { "Сменить заклинание", "1–9 / колёсико", "D-pad ← →" },
-        { "Поднять и бросить", "ПКМ (держать)", "LB" },
-        { "Барьер (рядом пусто)", "ПКМ", "LB" },
-        { "Паровой клапан", "E", "Y" },
-        { "Пауза", "Esc", "Start" },
-        { "Заново (после смерти)", "R", "Start" },
-        { "Музыка / весь звук", "M / N", "—" },
+        { "Move", "WASD / Arrows", "Left Stick" },
+        { "Aim", "Mouse", "Right Stick" },
+        { "Cast Spell", "Left Click", "X" },
+        { "Switch Spell", "1-9 / Wheel", "D-Pad L/R" },
+        { "Grab / Throw", "Hold Right Click", "LB" },
+        { "Barrier", "Right Click", "LB" },
+        { "Steam Valve", "E", "Y" },
+        { "Pause", "Esc", "Start" },
+        { "Retry After Defeat", "R", "Start" },
+        { "Music / Sound", "M / N", "-" },
     };
 
     static GameObject BuildControlsWindow()
@@ -242,10 +242,10 @@ static class MenuBuilder
         var root = Node("ControlsWindow", null, Center, Vector2.zero, new Vector2(W, 158));
         Img(root, S("ui_window"), Color.white, true).raycastTarget = true;
         var w = root.gameObject.AddComponent<MenuWindow>();
-        Title(root, "УПРАВЛЕНИЕ");
+        Title(root, "CONTROLS");
 
         var header = Node("Header", root, Top, new Vector2(0, -20), new Vector2(W - 12, 10));
-        Cells(header, "Действие", "Клавиатура и мышь", "Геймпад", UIKit.TextDim, UIKit.TextDim, UIKit.TextDim, ColA, ColB, ColC, 7);
+        Cells(header, "Action", "Keyboard / Mouse", "Gamepad", UIKit.TextDim, UIKit.TextDim, UIKit.TextDim, ColA, ColB, ColC, 7);
         Img(Node("Line", root, Top, new Vector2(0, -30), new Vector2(W - 16, 1)), null, UIKit.BorderDim, false);
 
         var rows = Node("Rows", root, Top, new Vector2(0, -32), new Vector2(W - 12, 100));
@@ -257,7 +257,7 @@ static class MenuBuilder
             Cells(row, ControlRows[i, 0], ControlRows[i, 1], ControlRows[i, 2], UIKit.Text, UIKit.Gold, UIKit.Mana, ColA, ColB, ColC, 7);
         }
 
-        w.backButton = MakeButton(root, "Back", "Назад", new Vector2(70, 14));
+        w.backButton = MakeButton(root, "Back", "Back", new Vector2(70, 14));
         Place(w.backButton.transform, Bottom, new Vector2(0, 6));
         w.firstSelected = w.backButton;
         return root.gameObject;
@@ -281,7 +281,7 @@ static class MenuBuilder
         var content = Stretch("Content", root.transform);
         pm.content = content.gameObject;
         Img(Stretch("Dim", content), null, new Color(0.03f, 0.02f, 0.06f, 0.72f), false).raycastTarget = true;
-        Txt(Node("Title", content, Top, new Vector2(0, -14), new Vector2(200, 20)), "ПАУЗА", 16, UIKit.Gold, TextAnchor.MiddleCenter);
+        Txt(Node("Title", content, Top, new Vector2(0, -14), new Vector2(200, 20)), "PAUSED", 16, UIKit.Gold, TextAnchor.MiddleCenter);
 
         var main = Node("MainWindow", content, Center, new Vector2(0, -6), new Vector2(104, 92));
         Img(main, S("ui_window"), Color.white, true).raycastTarget = true;
@@ -289,11 +289,11 @@ static class MenuBuilder
         mw.openSound = "";
         var list = Node("Buttons", main, Center, Vector2.zero, new Vector2(92, 77));
         Column(list, 3f);
-        var resume = MakeButton(list, "Resume", "Продолжить", new Vector2(92, 13));
-        var settingsBtn = MakeButton(list, "Settings", "Настройки", new Vector2(92, 13));
-        var controlsBtn = MakeButton(list, "Controls", "Управление", new Vector2(92, 13));
-        var restart = MakeButton(list, "Restart", "Начать заново", new Vector2(92, 13));
-        var toMenu = MakeButton(list, "MainMenu", "Главное меню", new Vector2(92, 13));
+        var resume = MakeButton(list, "Resume", "Resume", new Vector2(92, 13));
+        var settingsBtn = MakeButton(list, "Settings", "Settings", new Vector2(92, 13));
+        var controlsBtn = MakeButton(list, "Controls", "Controls", new Vector2(92, 13));
+        var restart = MakeButton(list, "Restart", "Restart", new Vector2(92, 13));
+        var toMenu = MakeButton(list, "MainMenu", "Main Menu", new Vector2(92, 13));
         mw.firstSelected = resume;
         pm.mainWindow = mw;
 
@@ -303,8 +303,6 @@ static class MenuBuilder
         pm.controls.gameObject.SetActive(false);
 
         // Подсказки — над панелью HUD, по бокам от сердца (внизу экрана их закрывал бы HUD)
-        Txt(Node("Hint", content, BottomLeft, new Vector2(8, 27), new Vector2(130, 10)), "Esc / B — назад", 6, UIKit.TextDim, TextAnchor.MiddleLeft);
-        Txt(Node("HintResume", content, BottomRight, new Vector2(-8, 27), new Vector2(130, 10)), "Start — продолжить", 6, UIKit.TextDim, TextAnchor.MiddleRight);
 
         OnClick(resume, pm.Resume);
         OnClick(settingsBtn, pm.OpenSettings);
@@ -361,8 +359,6 @@ static class MenuBuilder
         settings.gameObject.SetActive(false);
         controls.gameObject.SetActive(false);
 
-        Txt(Node("HintLeft", root.transform, BottomLeft, new Vector2(4, 3), new Vector2(200, 8)), "Enter / A Select     Esc / B Back", 6, UIKit.TextDim, TextAnchor.MiddleLeft);
-        Txt(Node("HintRight", root.transform, BottomRight, new Vector2(-4, 3), new Vector2(140, 8)), "", 6, UIKit.TextDim, TextAnchor.MiddleRight);
 
         // Затемнение: в редакторе прозрачное, в игре MainMenu проявляет из него экран
         var fader = Img(Stretch("Fader", root.transform), null, new Color(0f, 0f, 0f, 0f), false);

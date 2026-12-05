@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 224ea46469336eb49a5f5686270919ee, type: 3}
   m_Name: IceShard
   m_EditorClassIdentifier: Assembly-CSharp::SpellDefinition
-  displayName: "Ice Shard"
-  description: "Pierces 1 enemy. Slows and douses fire."
+  displayName: Ice Shard
+  description: Pierces 1 enemy. Slows and douses fire.
   icon: {fileID: 21300000, guid: e76ccb5de2eb6e642a94884fd37dd231, type: 3}
   element: 2
   cooldown: 0.3
+  manaCost: 0
   projectileCount: 1
   spreadAngle: 0
   inaccuracy: 2

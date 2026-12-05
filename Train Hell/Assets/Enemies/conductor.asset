@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19c7ccf1e4a3e444b0b23d54bc734dc, type: 3}
   m_Name: conductor
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
-  displayName: "\u041C\u0430\u0448\u0438\u043D\u0438\u0441\u0442"
+  displayName: "Conductor"
   walkFrames:
   - {fileID: 21300000, guid: 74e674aa4cf8e784b94f2911aff267e0, type: 3}
   - {fileID: 21300000, guid: c076e05618533964ca5d57dbb558a764, type: 3}
@@ -30,8 +30,8 @@ MonoBehaviour:
   deathFps: 12
   maxHealth: 600
   flying: 0
-  bodyRadius: 0.3625
-  bodyCenterHeight: 0.46875
+  bodyRadius: 0.3375
+  bodyCenterHeight: 0.5
   contactDamage: 1
   knockbackScale: 0.1
   movement: 1

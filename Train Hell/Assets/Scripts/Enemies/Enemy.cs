@@ -566,7 +566,7 @@ public class Enemy : MonoBehaviour, IDamageable
             Stun(0.6f);
             Sfx.Play("boss_phase", 1f, 1f, 0f);
             CombatFx.Play(CombatFx.Instance != null ? CombatFx.Instance.steam : null, Center, 2.5f);
-            FloatingText.Show("Вторая фаза!", Center + Vector2.up * 0.4f, new Color(1f, 0.5f, 0.4f));
+            FloatingText.Show("Phase two!", Center + Vector2.up * 0.4f, new Color(1f, 0.5f, 0.4f));
             Feedback.Impact(Feedback.Tier.Large);
         }
     }

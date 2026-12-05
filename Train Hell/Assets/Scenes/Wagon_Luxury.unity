@@ -186,7 +186,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.25}
+  m_Offset: {x: 0, y: 0.3125}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -196,7 +196,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.875, y: 0.5}
+  m_Size: {x: 1, y: 0.5}
   m_EdgeRadius: 0
 --- !u!212 &122800944
 SpriteRenderer:
@@ -325,7 +325,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.25}
+  m_Offset: {x: 0, y: 0.3125}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -482,7 +482,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.26250002}
+  m_Offset: {x: 0.03125, y: 0.375}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -492,7 +492,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.875, y: 0.52500004}
+  m_Size: {x: 0.8125, y: 0.5}
   m_EdgeRadius: 0
 --- !u!212 &334644706
 SpriteRenderer:
@@ -621,7 +621,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.25}
+  m_Offset: {x: 0, y: 0.3125}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -631,7 +631,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.875, y: 0.5}
+  m_Size: {x: 1, y: 0.5}
   m_EdgeRadius: 0
 --- !u!212 &334710173
 SpriteRenderer:
@@ -1116,8 +1116,8 @@ Tilemap:
   - first: {x: 31, y: 4, z: 0}
     second:
       serializedVersion: 2
-      m_TileIndex: 9
-      m_TileSpriteIndex: 9
+      m_TileIndex: 11
+      m_TileSpriteIndex: 11
       m_TileMatrixIndex: 0
       m_TileColorIndex: 0
       m_TileObjectToInstantiateIndex: 65535
@@ -1126,8 +1126,8 @@ Tilemap:
   - first: {x: 0, y: 5, z: 0}
     second:
       serializedVersion: 2
-      m_TileIndex: 8
-      m_TileSpriteIndex: 8
+      m_TileIndex: 10
+      m_TileSpriteIndex: 10
       m_TileMatrixIndex: 0
       m_TileColorIndex: 0
       m_TileObjectToInstantiateIndex: 65535
@@ -1136,8 +1136,8 @@ Tilemap:
   - first: {x: 31, y: 5, z: 0}
     second:
       serializedVersion: 2
-      m_TileIndex: 8
-      m_TileSpriteIndex: 8
+      m_TileIndex: 12
+      m_TileSpriteIndex: 12
       m_TileMatrixIndex: 0
       m_TileColorIndex: 0
       m_TileObjectToInstantiateIndex: 65535
@@ -1870,11 +1870,20 @@ Tilemap:
     m_RefCount: 1
     m_Data: {fileID: 11400000, guid: ad6452fb89e12b54ab31fbe4ab211d0f, type: 2}
   - serializedVersion: 2
-    m_RefCount: 16
+    m_RefCount: 14
     m_Data: {fileID: 11400000, guid: 0886006a155de4745bfa78f7c9c33654, type: 2}
   - serializedVersion: 2
-    m_RefCount: 2
-    m_Data: {fileID: 11400000, guid: 68a9ac001c043c949b3e14390c12b1fd, type: 2}
+    m_RefCount: 1
+    m_Data: {fileID: 11400000, guid: cd27de05c2a76ac41b906e216733d39e, type: 2}
+  - serializedVersion: 2
+    m_RefCount: 1
+    m_Data: {fileID: 11400000, guid: 76f239c94a72a444d8014ef229bc7862, type: 2}
+  - serializedVersion: 2
+    m_RefCount: 1
+    m_Data: {fileID: 11400000, guid: f8bcd83f01f1d814fbacd670d0ef544f, type: 2}
+  - serializedVersion: 2
+    m_RefCount: 1
+    m_Data: {fileID: 11400000, guid: 4a4d9d2f4a149cd47b489ea963105f20, type: 2}
   m_TileSpriteArray:
   - serializedVersion: 2
     m_RefCount: 32
@@ -1901,11 +1910,20 @@ Tilemap:
     m_RefCount: 1
     m_Data: {fileID: 21300000, guid: 6b88b6d245871fa42856a1f16abbf636, type: 3}
   - serializedVersion: 2
-    m_RefCount: 16
+    m_RefCount: 14
     m_Data: {fileID: 21300000, guid: 23cb9a0fbd442804589a28351d64d628, type: 3}
   - serializedVersion: 2
-    m_RefCount: 2
-    m_Data: {fileID: 21300000, guid: 74349f7282e58d94393d9828038294b9, type: 3}
+    m_RefCount: 1
+    m_Data: {fileID: 21300000, guid: 2542e55ef896c7e46a7fc5c44a0433fa, type: 3}
+  - serializedVersion: 2
+    m_RefCount: 1
+    m_Data: {fileID: 21300000, guid: 421ac980cb6d0a542b3559d6b7ee7e30, type: 3}
+  - serializedVersion: 2
+    m_RefCount: 1
+    m_Data: {fileID: 21300000, guid: da26ee32720003b4ca85891763d7c3d4, type: 3}
+  - serializedVersion: 2
+    m_RefCount: 1
+    m_Data: {fileID: 21300000, guid: 0bc0ef64a497c0540b4d0b3b29eff6a1, type: 3}
   m_TileMatrixArray:
   - serializedVersion: 2
     m_RefCount: 112
@@ -2222,7 +2240,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.26250002}
+  m_Offset: {x: 0.03125, y: 0.375}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -2232,7 +2250,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.875, y: 0.52500004}
+  m_Size: {x: 0.8125, y: 0.5}
   m_EdgeRadius: 0
 --- !u!212 &382055641
 SpriteRenderer:
@@ -2448,7 +2466,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.25}
+  m_Offset: {x: 0, y: 0.3125}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -2790,7 +2808,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.25}
+  m_Offset: {x: 0, y: 0.3125}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -2947,7 +2965,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.25}
+  m_Offset: {x: 0, y: 0.3125}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -3134,7 +3152,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.25}
+  m_Offset: {x: 0, y: 0.3125}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -3144,7 +3162,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.875, y: 0.5}
+  m_Size: {x: 1, y: 0.5}
   m_EdgeRadius: 0
 --- !u!212 &688934244
 SpriteRenderer:
@@ -3475,7 +3493,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.26250002}
+  m_Offset: {x: 0, y: 0.3125}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -3485,7 +3503,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.875, y: 0.52500004}
+  m_Size: {x: 0.875, y: 0.5}
   m_EdgeRadius: 0
 --- !u!212 &1083257958
 SpriteRenderer:
@@ -3614,7 +3632,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.25}
+  m_Offset: {x: 0, y: 0.3125}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -3718,8 +3736,10 @@ MonoBehaviour:
   walls: {fileID: 358761464}
   doorCells:
   - {x: 31, y: 4, z: 0}
+  - {x: 31, y: 5, z: 0}
   openTiles:
-  - {fileID: 11400000, guid: 857f8ff0a69ebdb4893c8d05fd09ecb6, type: 2}
+  - {fileID: 11400000, guid: b3b55934dc4b6ae42b10214772734e70, type: 2}
+  - {fileID: 11400000, guid: 51c610bd768784544b1a9f74b420f74a, type: 2}
   exitX: 31.1
 --- !u!4 &1420220897
 Transform:
@@ -3803,7 +3823,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.25}
+  m_Offset: {x: 0, y: 0.3125}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -6767,7 +6787,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.25}
+  m_Offset: {x: 0, y: 0.3125}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -6777,7 +6797,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.875, y: 0.5}
+  m_Size: {x: 1, y: 0.5}
   m_EdgeRadius: 0
 --- !u!212 &1989508612
 SpriteRenderer:
@@ -6875,6 +6895,8 @@ MonoBehaviour:
   minBounds: {x: 0, y: 0}
   maxBounds: {x: 32, y: 11}
   pixelsPerUnit: 16
+  maxShakeOffset: 0.35
+  traumaDecay: 1.8
 --- !u!81 &2059399590
 AudioListener:
   m_ObjectHideFlags: 0
@@ -7007,7 +7029,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9c57ef7b16de940408fc68a27b2abc61, type: 2}
   - {fileID: 11400000, guid: 25e0e3d7d7a15e346b08786a2b3dc5ec, type: 2}
   castOrigin: {x: 0, y: 0.5}
-  muzzleDistance: 0.45
+  handOffset: {x: 0.38, y: 0.62}
+  muzzleGap: 0.05
   projectileSortingOrder: 10
   fireAllAtOnce: 0
 --- !u!114 &2101700866
@@ -7064,8 +7087,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   maxHearts: 5
   invulnerableTime: 1
-  hitCenterOffset: {x: 0, y: 0.5}
-  hitRadius: 0.1875
+  hitCenterOffset: {x: 0, y: 0.46875}
+  hitRadius: 0.20625001
   healBetweenWagons: 1
 --- !u!114 &2101700869
 MonoBehaviour:
@@ -7127,8 +7150,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.25}
-  m_Radius: 0.25
+  m_Offset: {x: 0, y: 0.3375}
+  m_Radius: 0.275
 --- !u!50 &2101700871
 Rigidbody2D:
   serializedVersion: 5

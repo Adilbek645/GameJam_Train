@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 224ea46469336eb49a5f5686270919ee, type: 3}
   m_Name: WindGust
   m_EditorClassIdentifier: Assembly-CSharp::SpellDefinition
-  displayName: "Wind Gust"
-  description: "Pushes foes and spreads effects."
+  displayName: Wind Gust
+  description: Pushes foes and spreads effects.
   icon: {fileID: 21300000, guid: e13b8fd549b60044d998921f3cb4e842, type: 3}
   element: 3
   cooldown: 0.6
+  manaCost: 0
   projectileCount: 1
   spreadAngle: 0
   inaccuracy: 0
@@ -24,7 +25,7 @@ MonoBehaviour:
   damage: 3
   speed: 8
   lifetime: 0.6
-  hitRadius: 0.28125
+  hitRadius: 0.3125
   pierce: 5
   knockback: 9
   scale: 1.5

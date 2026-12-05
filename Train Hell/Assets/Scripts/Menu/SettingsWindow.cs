@@ -72,6 +72,6 @@ public class SettingsWindow : MenuWindow
 
     static void Label(Text t, float v)
     {
-        if (t != null) t.text = v <= 0.001f ? "выкл" : Mathf.RoundToInt(v * 100f) + "%";
+        if (t != null) t.text = v <= 0.001f ? "Off" : Mathf.RoundToInt(v * 100f) + "%";
     }
 }

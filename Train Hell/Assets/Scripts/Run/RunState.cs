@@ -165,8 +165,8 @@ public static class RunState
     {
         switch (toLevel)
         {
-            case 2: return "Урон +30%, перезарядка −15%";
-            case 3: return "+1 снаряд, +1 пробитие, крупнее";
+            case 2: return "Damage +30%, cooldown -15%";
+            case 3: return "+1 shot, +1 pierce, bigger shots";
             default: return "";
         }
     }

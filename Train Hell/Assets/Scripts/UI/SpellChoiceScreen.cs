@@ -47,7 +47,7 @@ public class SpellChoiceScreen : MonoBehaviour
     int picked = -1;
     Image dim;
     RectTransform titleRt, infoRt;
-    Text infoText, hints;
+    Text infoText;
     int infoShown = -1;
     Action onDone;
 
@@ -149,7 +149,6 @@ public class SpellChoiceScreen : MonoBehaviour
             UIKit.Label(content, c.tag, 8, c.tagColor, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -55), new Vector2(w - 5, 16));
             var description = UIKit.Label(content, Highlight(CardText(c)), 8, UIKit.TextDim, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0, -69), new Vector2(w - 9, 24));
             description.supportRichText = true;
-            UIKit.Label(content, $"{i + 1}", 8, UIKit.TextDim, TextAnchor.LowerRight, new Vector2(1f, 0f), new Vector2(-3, 0), new Vector2(13, 9));
             card.flash = UIKit.StretchImage(content, "PickFlash", Color.clear);
             cards.Add(card);
         }
@@ -158,7 +157,6 @@ public class SpellChoiceScreen : MonoBehaviour
         infoRt = info.root;
         infoText = UIKit.Label(info.Content, "", 8, UIKit.Text, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(287, 10));
         infoText.supportRichText = true;
-        hints = UIKit.Label(canvas, "", 8, UIKit.Text, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0, 2), new Vector2(300, 10));
         selected = 0;
         Sfx.Play("ui_open", 0.8f, 1f, 0f);
     }
@@ -206,8 +204,6 @@ public class SpellChoiceScreen : MonoBehaviour
         t += dt;
         dim.color = new Color(0.03f, 0.02f, 0.06f, Mathf.Lerp(0f, 0.72f, UIKit.EaseOutCubic(t * 4f)));
         titleRt.anchoredPosition = UIKit.Snap(new Vector2(0f, Mathf.LerpUnclamped(24f, -4f, UIKit.EaseOutBack(t * 3f))));
-        hints.text = UIKit.UseGamepadHints
-            ? "D-PAD Choose  |  A Pick" : "< > Choose  |  Enter Pick";
 
         if (picked < 0) HandleInput();
         Animate();

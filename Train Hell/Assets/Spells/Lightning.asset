@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 224ea46469336eb49a5f5686270919ee, type: 3}
   m_Name: Lightning
   m_EditorClassIdentifier: Assembly-CSharp::SpellDefinition
-  displayName: "Lightning"
-  description: "Fast bolt that chains to a nearby foe."
+  displayName: Lightning
+  description: Fast bolt that chains to a nearby foe.
   icon: {fileID: 21300000, guid: b64b0d6ca692a424a909e1591a471d8c, type: 3}
   element: 4
   cooldown: 0.35
+  manaCost: 0
   projectileCount: 1
   spreadAngle: 0
   inaccuracy: 2
@@ -24,7 +25,7 @@ MonoBehaviour:
   damage: 5
   speed: 18
   lifetime: 0.6
-  hitRadius: 0.21875
+  hitRadius: 0.375
   pierce: 0
   knockback: 0.5
   scale: 1

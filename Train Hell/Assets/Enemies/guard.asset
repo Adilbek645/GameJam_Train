@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19c7ccf1e4a3e444b0b23d54bc734dc, type: 3}
   m_Name: guard
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
-  displayName: "\u041E\u0445\u0440\u0430\u043D\u043D\u0438\u043A"
+  displayName: "Guard"
   walkFrames:
   - {fileID: 21300000, guid: 0524a3fa7e8436542a2a5e391789f5d7, type: 3}
   - {fileID: 21300000, guid: 6c14243b80ecd70449eab585b90fb5e9, type: 3}
@@ -30,7 +30,7 @@ MonoBehaviour:
   deathFps: 12
   maxHealth: 35
   flying: 0
-  bodyRadius: 0.375
+  bodyRadius: 0.3375
   bodyCenterHeight: 0.5
   contactDamage: 0
   knockbackScale: 1

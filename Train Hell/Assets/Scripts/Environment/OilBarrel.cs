@@ -39,7 +39,7 @@ public class OilBarrel : MonoBehaviour
         CombatFx.Play(CombatFx.Instance != null ? CombatFx.Instance.explosion : null, at + Vector2.up * 0.3f, 2.5f);
         CameraFollow.Shake(0.25f, 0.25f);
         Sfx.Play("explosion", 1f, 0.85f);
-        FloatingText.Show("БУМ!", at + Vector2.up * 0.9f, Elements.Tint(Element.Fire));
+        FloatingText.Show("Boom!", at + Vector2.up * 0.9f, Elements.Tint(Element.Fire));
 
         foreach (var e in Enemy.All.ToArray())
         {

@@ -14,7 +14,7 @@ public static class TrainRoute
 
     public static readonly string[] Titles =
     {
-        "Зимний вагон", "Котельная", "Грузовой вагон", "Люкс", "Локомотив",
+        "Winter Car", "Boiler Room", "Cargo Car", "Luxury Car", "The Engine",
     };
 
     /// <summary>Индекс текущего вагона в маршруте (-1 — сцена не из маршрута).</summary>

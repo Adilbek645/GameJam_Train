@@ -20,7 +20,7 @@ public class GameHUD : MonoBehaviour
     public const float PanelHeight = 26f;
 
     Transform canvas;
-    Text waveText, centerText, hintText;
+    Text waveText, centerText, resultText;
     float centerTimer;
     bool gameOver;
 
@@ -80,7 +80,7 @@ public class GameHUD : MonoBehaviour
         BuildTop();
         BuildBottom();
         centerText = UIKit.Label(canvas, "", 18, UIKit.Text, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, 26), new Vector2(300, 26));
-        hintText = UIKit.Label(canvas, "", 9, UIKit.Text, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, 8), new Vector2(300, 14));
+        resultText = UIKit.Label(canvas, "", 9, UIKit.Text, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, 8), new Vector2(300, 14));
     }
 
     // ---------- верх ----------
@@ -108,7 +108,7 @@ public class GameHUD : MonoBehaviour
         SetIcon(biomeIcon, RunArt.Sprite(type != null ? type.icon : null));
         if (type != null) biomePanel.border.color = Color.Lerp(UIKit.Border, type.tint, 0.5f);
 
-        wagonText.text = $"ВАГОН {RunState.WagonNumber:00}";
+        wagonText.text = $"CAR {RunState.WagonNumber:00}";
         var mod = RunState.Modifier;
         modText.text = mod.title;
         modText.color = mod.id == "calm" ? UIKit.TextDim : (mod.positive ? UIKit.Good : UIKit.Bad);
@@ -146,14 +146,14 @@ public class GameHUD : MonoBehaviour
 
         // Мана: слева
         manaIcon = UIKit.Icon(c, "ManaIcon", RunArt.Sprite("hud_mana"), new Vector2(0f, 0.5f), new Vector2(6, 0));
-        UIKit.Label(c, "МАНА", 7, UIKit.Mana, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(20, -2), new Vector2(40, 10));
+        UIKit.Label(c, "MANA", 7, UIKit.Mana, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(20, -2), new Vector2(40, 10));
         manaText = UIKit.Label(c, "", 7, UIKit.Text, TextAnchor.UpperRight, new Vector2(0f, 1f), new Vector2(51, -2), new Vector2(60, 10));
         manaBar = UIKit.MakeBar(c, new Vector2(0f, 0f), new Vector2(19, 3), 88, 5, 10, UIKit.Mana, UIKit.ManaDark);
 
         // Опыт: справа
         var gem = UIKit.Icon(c, "XpGem", RunArt.Sprite("xp_gem"), new Vector2(1f, 0.5f), new Vector2(-7, 0));
         if (gem.sprite == null) gem.enabled = false;
-        var xpLabel = UIKit.Label(c, "ОПЫТ", 7, UIKit.Xp, TextAnchor.UpperLeft, new Vector2(1f, 1f), new Vector2(-109, -2), new Vector2(40, 10));
+        var xpLabel = UIKit.Label(c, "XP", 7, UIKit.Xp, TextAnchor.UpperLeft, new Vector2(1f, 1f), new Vector2(-109, -2), new Vector2(40, 10));
         xpLabel.rectTransform.pivot = new Vector2(0f, 1f);
         levelText = UIKit.Label(c, "", 8, UIKit.Text, TextAnchor.UpperRight, new Vector2(1f, 1f), new Vector2(-18, -1), new Vector2(60, 11));
         // На одной строке с «ОПЫТ» и «МАНА» — ниже его закрывала полоса опыта
@@ -194,9 +194,9 @@ public class GameHUD : MonoBehaviour
         if (gem.sprite == null) gem.enabled = false;
 
         // Подписи — над ячейками, по бокам от медальона
-        UIKit.Label(f, "МАНА", 7, UIKit.Mana, TextAnchor.LowerLeft, Vector2.zero, new Vector2(40f, 23f), new Vector2(40f, 10f));
+        UIKit.Label(f, "MANA", 7, UIKit.Mana, TextAnchor.LowerLeft, Vector2.zero, new Vector2(40f, 23f), new Vector2(40f, 10f));
         manaText = UIKit.Label(f, "", 7, UIKit.Text, TextAnchor.LowerRight, Vector2.zero, new Vector2(77f, 23f), new Vector2(60f, 10f));
-        UIKit.Label(f, "ОПЫТ", 7, UIKit.Xp, TextAnchor.LowerLeft, Vector2.zero, new Vector2(184f, 23f), new Vector2(40f, 10f));
+        UIKit.Label(f, "XP", 7, UIKit.Xp, TextAnchor.LowerLeft, Vector2.zero, new Vector2(184f, 23f), new Vector2(40f, 10f));
         xpText = UIKit.Label(f, "", 8, UIKit.TextDim, TextAnchor.LowerCenter, Vector2.zero, new Vector2(212f, 23f), new Vector2(40f, 10f));
         levelText = UIKit.Label(f, "", 8, UIKit.Text, TextAnchor.LowerRight, Vector2.zero, new Vector2(221f, 23f), new Vector2(60f, 11f));
 
@@ -294,7 +294,7 @@ public class GameHUD : MonoBehaviour
         }
         bossBar.SetActive(true);
         ((RectTransform)bossBar.transform).anchoredPosition = new Vector2(0f, bossOffset);
-        bossName.text = boss.InPhaseTwo ? boss.Definition.displayName + " — в ярости!" : boss.Definition.displayName;
+        bossName.text = boss.InPhaseTwo ? boss.Definition.displayName + " - Enraged!" : boss.Definition.displayName;
         bossFill.sizeDelta = new Vector2(Mathf.Round(BossBarWidth * Mathf.Clamp01(boss.Health / boss.MaxHealth)), 4f);
     }
 
@@ -371,7 +371,7 @@ public class GameHUD : MonoBehaviour
 
     void OnXpChanged()
     {
-        levelText.text = $"УР. {RunState.Level}";
+        levelText.text = $"LV. {RunState.Level}";
         xpText.text = $"{RunState.Xp}/{RunState.XpToNext}";
     }
 
@@ -381,31 +381,30 @@ public class GameHUD : MonoBehaviour
 
     void OnWaveStarted(int index, int total)
     {
-        waveText.text = $"Волна {index + 1}/{total}";
-        ShowCenter($"Волна {index + 1}", 1.2f);
+        waveText.text = $"Wave {index + 1}/{total}";
+        ShowCenter($"Wave {index + 1}", 1.2f);
     }
 
     void OnCleared()
     {
         if (gameOver) return;
-        waveText.text = "Зачищено";
+        waveText.text = "Clear";
         bool hasNext = TrainRoute.CurrentIndex >= 0 && !TrainRoute.IsLastWagon;
         if (hasNext)
         {
-            ShowCenter("Вагон зачищен!", 2f);
-            hintText.text = "Дверь открыта — идите направо →";
+            ShowCenter("Car cleared!", 2f);
             return;
         }
         gameOver = true;
-        centerText.text = TrainRoute.IsLastWagon ? "Поезд остановлен!" : "Вагон зачищен!";
-        hintText.text = $"Победа! Уровень мага: {RunState.Level}.  R — новый забег";
+        centerText.text = TrainRoute.IsLastWagon ? "Train stopped!" : "Car cleared!";
+        resultText.text = $"Mage level {RunState.Level}";
     }
 
     void OnDied()
     {
         gameOver = true;
-        centerText.text = "Вы погибли";
-        hintText.text = $"Вагон {RunState.WagonNumber}, уровень {RunState.Level}.  R — новый забег";
+        centerText.text = "Run over";
+        resultText.text = $"Car {RunState.WagonNumber}  |  Level {RunState.Level}";
     }
 
     void ShowCenter(string text, float time)

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19c7ccf1e4a3e444b0b23d54bc734dc, type: 3}
   m_Name: ghost
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
-  displayName: "\u041F\u0440\u0438\u0437\u0440\u0430\u043A"
+  displayName: "Ghost"
   walkFrames:
   - {fileID: 21300000, guid: bd94b90c432ed9b45a2d1e7b485cd3a7, type: 3}
   - {fileID: 21300000, guid: cbc8a93369d86c743ac50195e5dc54bb, type: 3}
@@ -30,7 +30,7 @@ MonoBehaviour:
   deathFps: 12
   maxHealth: 30
   flying: 1
-  bodyRadius: 0.3375
+  bodyRadius: 0.3
   bodyCenterHeight: 0.5
   contactDamage: 0
   knockbackScale: 1

@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 224ea46469336eb49a5f5686270919ee, type: 3}
   m_Name: HolyBullet
   m_EditorClassIdentifier: Assembly-CSharp::SpellDefinition
-  displayName: "Holy Bolt"
-  description: "1.5x vs Shadows. Smites afflicted foes."
+  displayName: Holy Bolt
+  description: 1.5x vs Shadows. Smites afflicted foes.
   icon: {fileID: 21300000, guid: 4d12d716370802642a869e25584a1efa, type: 3}
   element: 5
   cooldown: 0.25
+  manaCost: 0
   projectileCount: 1
   spreadAngle: 12
   inaccuracy: 2

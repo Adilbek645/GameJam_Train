@@ -209,7 +209,7 @@ public class FloorPool : MonoBehaviour
             e.SetStatus(Element.Ice, 2.5f);
             frozen++;
         }
-        if (frozen > 0) FloatingText.Show(frozen > 1 ? $"Вмёрзли ×{frozen}!" : "Вмёрз!", Position + Vector2.up * 0.6f, Elements.Tint(Element.Ice));
+        if (frozen > 0) FloatingText.Show(frozen > 1 ? $"Frozen x{frozen}!" : "Frozen!", Position + Vector2.up * 0.6f, Elements.Tint(Element.Ice));
     }
 
     void Melt()
@@ -239,7 +239,7 @@ public class FloorPool : MonoBehaviour
         refired = false;
         CombatFx.Play(CombatFx.Instance != null ? CombatFx.Instance.explosion : null, Position, 1.4f * scale);
         CameraFollow.Shake(0.12f, 0.15f);
-        FloatingText.Show("Масло горит!", Position + Vector2.up * 0.6f, Elements.Tint(Element.Fire));
+        FloatingText.Show("Oil is burning!", Position + Vector2.up * 0.6f, Elements.Tint(Element.Fire));
         FillWithFire();
     }
 
