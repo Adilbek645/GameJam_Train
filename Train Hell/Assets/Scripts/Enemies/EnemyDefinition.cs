@@ -25,7 +25,7 @@ public enum EnemyAttack
 public class EnemyDefinition : ScriptableObject
 {
     [Header("Описание")]
-    public string displayName = "Враг";
+    public string displayName = "Enemy";
 
     [Header("Анимация")]
     public Sprite[] walkFrames;

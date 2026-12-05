@@ -23,7 +23,7 @@ public class SteamValve : MonoBehaviour, IElementReceiver
     float timer, autoTimer, tick, puffTimer, stateAge;
     bool super;
 
-    SpriteRenderer sr, hint;
+    SpriteRenderer sr;
     Vector3 basePos;
 
     class Puff { public SpriteRenderer sr; public Vector2 vel; public float age, life; }
@@ -39,14 +39,6 @@ public class SteamValve : MonoBehaviour, IElementReceiver
         basePos = transform.position;
         autoTimer = Random.Range(8f, 14f);
 
-        var hintGo = new GameObject("KeyHint");
-        hintGo.transform.SetParent(transform, false);
-        hintGo.transform.localPosition = new Vector3(0f, 1.25f, 0f);
-        hint = hintGo.AddComponent<SpriteRenderer>();
-        hint.sprite = RunArt.Sprite("key_e");
-        hint.sortingOrder = 40;
-        if (RunArt.I.spriteMaterial != null) hint.sharedMaterial = RunArt.I.spriteMaterial;
-        hint.enabled = false;
     }
 
     // ---------- стихия ----------
@@ -58,7 +50,7 @@ public class SteamValve : MonoBehaviour, IElementReceiver
             Set(S.Frozen, 7f);
             Sfx.Play("freeze", 0.8f);
             sr.color = new Color(0.65f, 0.85f, 1f);
-            FloatingText.Show("Клапан замёрз", (Vector2)basePos + Vector2.up, Elements.Tint(Element.Ice));
+            FloatingText.Show("Valve frozen", (Vector2)basePos + Vector2.up, Elements.Tint(Element.Ice));
             return;
         }
         if (element == Element.Fire)
@@ -78,7 +70,7 @@ public class SteamValve : MonoBehaviour, IElementReceiver
         Sfx.Play("steam", overheat ? 1f : 0.85f, overheat ? 0.85f : 1f);
         tick = 0f;
         CameraFollow.Shake(overheat ? 0.12f : 0.06f, 0.15f);
-        if (overheat) FloatingText.Show("Перегрев!", (Vector2)basePos + Vector2.up, Elements.Tint(Element.Fire));
+        if (overheat) FloatingText.Show("Overheating!", (Vector2)basePos + Vector2.up, Elements.Tint(Element.Fire));
     }
 
     void EndVent(bool leaveWater)
@@ -108,8 +100,6 @@ public class SteamValve : MonoBehaviour, IElementReceiver
         var player = PlayerHealth.Instance;
         bool near = player != null && !player.IsDead && Vector2.Distance(player.transform.position, basePos) < 1.7f;
         bool canUse = state == S.Idle || state == S.Warn;
-        hint.enabled = near && canUse && !GameMenus.Blocking;
-        if (hint.enabled) hint.transform.localPosition = new Vector3(0f, 1.25f + (Mathf.Sin(Time.time * 5f) > 0f ? 1f / 16f : 0f), 0f);
         if (near && canUse && !GameMenus.InputBlocked && UsePressed()) StartVent(false);
 
         Vector3 shake = Vector3.zero;

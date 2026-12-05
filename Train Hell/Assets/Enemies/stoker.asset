@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19c7ccf1e4a3e444b0b23d54bc734dc, type: 3}
   m_Name: stoker
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
-  displayName: "\u041A\u043E\u0447\u0435\u0433\u0430\u0440"
+  displayName: "Stoker"
   walkFrames:
   - {fileID: 21300000, guid: 40456e0052a559341a8dd0b7b7ee00b7, type: 3}
   - {fileID: 21300000, guid: 3621b35310f12e649b129bff65c3aec6, type: 3}
@@ -30,7 +30,7 @@ MonoBehaviour:
   deathFps: 12
   maxHealth: 40
   flying: 0
-  bodyRadius: 0.38750002
+  bodyRadius: 0.35
   bodyCenterHeight: 0.5
   contactDamage: 1
   knockbackScale: 0.6

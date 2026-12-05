@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19c7ccf1e4a3e444b0b23d54bc734dc, type: 3}
   m_Name: fire_imp
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
-  displayName: "\u041E\u0433\u043D\u0435\u043D\u043D\u044B\u0439 \u0431\u0435\u0441"
+  displayName: "Fire Imp"
   walkFrames:
   - {fileID: 21300000, guid: f9c6a816ff1ea984ab549106a5bc3420, type: 3}
   - {fileID: 21300000, guid: 4f8d692ea96917c439bf8044dd4da92f, type: 3}
@@ -30,7 +30,7 @@ MonoBehaviour:
   deathFps: 12
   maxHealth: 18
   flying: 0
-  bodyRadius: 0.375
+  bodyRadius: 0.3375
   bodyCenterHeight: 0.5
   contactDamage: 1
   knockbackScale: 1

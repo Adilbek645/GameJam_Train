@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19c7ccf1e4a3e444b0b23d54bc734dc, type: 3}
   m_Name: ice_golem
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
-  displayName: "\u041B\u0435\u0434\u044F\u043D\u043E\u0439 \u0433\u043E\u043B\u0435\u043C"
+  displayName: "Frost Golem"
   walkFrames:
   - {fileID: 21300000, guid: 4b8a461e774e6a547a059b06c5ca0740, type: 3}
   - {fileID: 21300000, guid: ee54ac4b429a9764a951eea098500a78, type: 3}
@@ -30,7 +30,7 @@ MonoBehaviour:
   deathFps: 12
   maxHealth: 90
   flying: 0
-  bodyRadius: 0.4
+  bodyRadius: 0.375
   bodyCenterHeight: 0.5
   contactDamage: 1
   knockbackScale: 0.2

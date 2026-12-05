@@ -233,8 +233,8 @@ public class AudioDirector : MonoBehaviour
     {
         var kb = Keyboard.current;
         if (kb == null) return;
-        if (kb.mKey.wasPressedThisFrame) Toast(GameSettings.ToggleMusic() ? "Музыка: вкл" : "Музыка: выкл");
-        if (kb.nKey.wasPressedThisFrame) Toast(GameSettings.ToggleSound() ? "Звук: вкл" : "Звук: выкл");
+        if (kb.mKey.wasPressedThisFrame) Toast(GameSettings.ToggleMusic() ? "Music: On" : "Music: Off");
+        if (kb.nKey.wasPressedThisFrame) Toast(GameSettings.ToggleSound() ? "Sound: On" : "Sound: Off");
     }
 
     static void Toast(string text)

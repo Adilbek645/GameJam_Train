@@ -21,13 +21,13 @@ public static class Elements
     {
         switch (e)
         {
-            case Element.Fire: return "Огонь";
-            case Element.Ice: return "Лёд";
-            case Element.Wind: return "Ветер";
-            case Element.Lightning: return "Молния";
-            case Element.Holy: return "Свет";
-            case Element.Shadow: return "Тень";
-            default: return "Обычный";
+            case Element.Fire: return "Fire";
+            case Element.Ice: return "Ice";
+            case Element.Wind: return "Wind";
+            case Element.Lightning: return "Lightning";
+            case Element.Holy: return "Holy";
+            case Element.Shadow: return "Shadow";
+            default: return "Physical";
         }
     }
 

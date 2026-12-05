@@ -47,7 +47,7 @@ public static class ElementReactions
         {
             target.ClearStatus();
             target.TakeDamage(damage, direction, knockback);
-            Announce("Пар!", at, Element.Ice);
+            Announce("Steam!", at, Element.Ice);
             Fx(f => f.steam, at, 2.2f);
             foreach (var e in EnemiesAround(at, SteamRadius))
             {
@@ -61,14 +61,14 @@ public static class ElementReactions
             target.ClearStatus();
             target.TakeDamage(damage, direction, knockback);
             Explosion(at, ExplosionRadius, ExplosionDamage);
-            Announce("Взрыв!", at, Element.Fire);
+            Announce("Blast!", at, Element.Fire);
             return;
         }
         if (IsPair(status, element, Element.Ice, Element.Lightning))
         {
             target.ClearStatus();
             target.TakeDamage(damage * ShatterMultiplier + ShatterBonus, direction, knockback);
-            Announce("Раскол!", at, Element.Ice);
+            Announce("Shatter!", at, Element.Ice);
             Fx(f => f.shatter, at, 2f);
             return;
         }
@@ -77,7 +77,7 @@ public static class ElementReactions
             target.TakeDamage(damage, direction, knockback);
             foreach (var e in EnemiesAround(at, GustRadius))
                 if (e != target) e.SetStatus(status, StatusDuration);
-            Announce("Вихрь!", at, status);
+            Announce("Vortex!", at, status);
             Fx(f => f.smoke, at, 2.5f);
             return;
         }
@@ -85,7 +85,7 @@ public static class ElementReactions
         {
             target.ClearStatus();
             target.TakeDamage(damage + SmiteBonus, direction, knockback);
-            Announce("Кара!", at, Element.Holy);
+            Announce("Smite!", at, Element.Holy);
             Fx(f => f.sparks, at, 2f);
             return;
         }
@@ -156,8 +156,8 @@ public static class ElementReactions
         FloatingText.Show(text, at, Elements.Tint(color));
         Feedback.Impact(Feedback.Tier.Medium); // любая реакция стихий
         // Звук реакции: пар и раскол — свои, остальное — общий «аккорд» (взрыв звучит в Explosion)
-        if (text == "Пар!") Sfx.Play("steam", 0.6f, 1.2f);
-        else if (text == "Раскол!") Sfx.Play("shatter");
+        if (text == "Steam!") Sfx.Play("steam", 0.6f, 1.2f);
+        else if (text == "Shatter!") Sfx.Play("shatter");
         Sfx.Play("reaction", 0.7f);
     }
 

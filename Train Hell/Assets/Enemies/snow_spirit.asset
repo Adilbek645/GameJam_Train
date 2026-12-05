@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19c7ccf1e4a3e444b0b23d54bc734dc, type: 3}
   m_Name: snow_spirit
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
-  displayName: "\u0421\u043D\u0435\u0436\u043D\u044B\u0439 \u0434\u0443\u0445"
+  displayName: "Frost Wraith"
   walkFrames:
   - {fileID: 21300000, guid: a9962c28f5c3b7d4589519c7ac66fb71, type: 3}
   - {fileID: 21300000, guid: 32dcdfd0d83b95546b275edf2bf5125b, type: 3}
@@ -30,7 +30,7 @@ MonoBehaviour:
   deathFps: 12
   maxHealth: 25
   flying: 1
-  bodyRadius: 0.3625
+  bodyRadius: 0.3375
   bodyCenterHeight: 0.5
   contactDamage: 0
   knockbackScale: 1
