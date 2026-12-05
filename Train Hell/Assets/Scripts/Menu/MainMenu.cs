@@ -35,7 +35,6 @@ public class MainMenu : MonoBehaviour
         Current = this;
         GameMenus.ResetAll();
         EnsureEventSystem();
-        MenuBackdrop.Install(transform); // анимированный фон и логотип из арт-набора
     }
 
     void OnDestroy()

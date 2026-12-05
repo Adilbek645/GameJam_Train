@@ -178,12 +178,7 @@ for name, (sheet, clip) in {
     frames(sheet, clip)[0].save(os.path.join(WPROPS, f"{name}.png"))
 print("предметы зимнего вагона готовы")
 
-# ---------- главное меню: анимированный фон (4 атласа × 48 кадров 320×180), логотип, кнопки ----------
-MB = os.path.join(project, "Assets", "Resources", "MenuBackdrop")
-os.makedirs(MB, exist_ok=True)
-for i in range(4):
-    Image.open(os.path.join(src, "main_menu", "atlases", f"train_weather_{i}.png")).save(os.path.join(MB, f"train_weather_{i}.png"))
-Image.open(os.path.join(src, "main_menu", "ui", "title.png")).save(os.path.join(MB, "title.png"))
+# ---------- главное меню: кнопки (фон и логотип — свои, MainMenuBackdrop) ----------
 MENU = os.path.join(project, "Assets", "Art", "UI", "Menu")  # те же файлы — кнопки меню и паузы подхватят сами
 idle_btn = Image.open(os.path.join(src, "main_menu", "ui", "button_idle.png")).convert("RGBA")
 idle_btn.save(os.path.join(MENU, "ui_button.png"))
