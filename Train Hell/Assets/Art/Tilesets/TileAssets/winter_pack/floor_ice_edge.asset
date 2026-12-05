@@ -12,11 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 13312, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: floor_ice_edge
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.Tilemaps.Tile
-<<<<<<< Updated upstream
   m_Sprite: {fileID: 21300000, guid: 7793950e21bd0054f93b3b80ec524a50, type: 3}
-=======
-  m_Sprite: {fileID: 21300000, guid: c3e6475474ae58a4b9f97c586419474e, type: 3}
->>>>>>> Stashed changes
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Transform:
     e00: 1

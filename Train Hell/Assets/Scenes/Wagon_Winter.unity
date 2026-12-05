@@ -3328,7 +3328,6 @@ Tilemap:
   m_TileAssetArray:
   - serializedVersion: 2
     m_RefCount: 121
-<<<<<<< Updated upstream
     m_Data: {fileID: 11400000, guid: 549b4b4ef044e514fb441c6fa177d61d, type: 2}
   - serializedVersion: 2
     m_RefCount: 26
@@ -3394,73 +3393,6 @@ Tilemap:
   - serializedVersion: 2
     m_RefCount: 2
     m_Data: {fileID: 21300000, guid: 6cd0bf3ee4d4bb94b91f076409c138fa, type: 3}
-=======
-    m_Data: {fileID: 11400000, guid: f473f34b5647c2c43a5832779ea8ada0, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 26
-    m_Data: {fileID: 11400000, guid: 9c33d445aa9d3a8498bfd3caf8840618, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 33
-    m_Data: {fileID: 11400000, guid: f5df877617694554697b6716592c7c31, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 45
-    m_Data: {fileID: 11400000, guid: 09466e62f734a9b468d022ffcbab81ba, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 11400000, guid: f1ac74f9c80016649ac6122a33b277d9, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 24
-    m_Data: {fileID: 11400000, guid: 2442a9dd26bdf61458b0059d38eab208, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 11400000, guid: 5bb5f42419d2fcf49a2e40ab1a4c1203, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 11400000, guid: 07359aa09780fde49a297ebd289b6a53, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 11400000, guid: 0e878bf89f55ac04ba0446dfc066a146, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 11400000, guid: 1706e38f15b8871458d4a99f727c2186, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 2
-    m_Data: {fileID: 11400000, guid: dac155f728af45f48bbba5b82b42080b, type: 2}
-  m_TileSpriteArray:
-  - serializedVersion: 2
-    m_RefCount: 121
-    m_Data: {fileID: 21300000, guid: c76b2c7e4d307a94bac903e83cc28f4f, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 26
-    m_Data: {fileID: 21300000, guid: 43077983ae81d2c4fb5c132347f57c82, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 33
-    m_Data: {fileID: 21300000, guid: 249bc392f8b9ea34b9cd5550e6080517, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 45
-    m_Data: {fileID: 21300000, guid: 76cc4626c297af74190387226bd48cbb, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 21300000, guid: 89fdcea3fa4bf7b4ab5d1c0db70b91dc, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 24
-    m_Data: {fileID: 21300000, guid: d093b0722ab3f20428b901db2b56205d, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 21300000, guid: d5a61de965684ea42a7130bf72139b08, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 21300000, guid: a95f96759e334884fb7da029d5deadd9, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 21300000, guid: c3e6475474ae58a4b9f97c586419474e, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 21300000, guid: a3079c2aa24cae445b8712cf79b678d0, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 2
-    m_Data: {fileID: 21300000, guid: 935b15fc87f44d94db646968ff00b071, type: 3}
->>>>>>> Stashed changes
   m_TileMatrixArray:
   - serializedVersion: 2
     m_RefCount: 256
@@ -5454,7 +5386,6 @@ Tilemap:
   m_TileAssetArray:
   - serializedVersion: 2
     m_RefCount: 32
-<<<<<<< Updated upstream
     m_Data: {fileID: 11400000, guid: 32d126cccae67cf41b25b4726120c6c3, type: 2}
   - serializedVersion: 2
     m_RefCount: 5
@@ -5544,97 +5475,6 @@ Tilemap:
   - serializedVersion: 2
     m_RefCount: 1
     m_Data: {fileID: 21300000, guid: 64f69ffb49a69d6499723f143e0b3a7f, type: 3}
-=======
-    m_Data: {fileID: 11400000, guid: df76ed0380ec6de4193a793188b4a0e5, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 5
-    m_Data: {fileID: 11400000, guid: bd5d61069142bdd409c4557c2a42f4a9, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 28
-    m_Data: {fileID: 11400000, guid: 9c8847816b6a5ad428d88351320530d8, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 5
-    m_Data: {fileID: 11400000, guid: add860213eb38d04a9f142dcfcb608d0, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 12
-    m_Data: {fileID: 11400000, guid: 4c2f56e45f2e7d04da7b0a74bce3b2a5, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 5
-    m_Data: {fileID: 11400000, guid: eb98dede8c10f7c46826c81dd96e5af3, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 3
-    m_Data: {fileID: 11400000, guid: 9e08677dd83910041a4263870fa08bfa, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 2
-    m_Data: {fileID: 11400000, guid: 33b6b66805476f848adfbaf32927eafe, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 11400000, guid: 3ac4a4cb48a6f264db175acbdeff35b7, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 11400000, guid: 33332e4d76e4e3247839dac164a462b9, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 14
-    m_Data: {fileID: 11400000, guid: 4f790534c9471b84aaefa2437097bca2, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 11400000, guid: f7d6ae1c90c30b846920314cd1dbdbfd, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 11400000, guid: 098129e65c491fa4f8edd1ce321d2ce0, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 11400000, guid: c6fd6f161b104fa4ab9180d0b53b9b4b, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 11400000, guid: 9575f681fd57d654f960f87ddc7c5908, type: 2}
-  m_TileSpriteArray:
-  - serializedVersion: 2
-    m_RefCount: 32
-    m_Data: {fileID: 21300000, guid: ff964de62ff7bbc4c89c9b01fc352fa3, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 5
-    m_Data: {fileID: 21300000, guid: daf553a97112b2349b2e1353ab66a8ec, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 28
-    m_Data: {fileID: 21300000, guid: af20997da9a6aeb478b353d52f4639a3, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 5
-    m_Data: {fileID: 21300000, guid: b1397df6ce4328f45a75ab6e08120d0e, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 12
-    m_Data: {fileID: 21300000, guid: 36e83d121574e38479ff71cb469ea180, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 5
-    m_Data: {fileID: 21300000, guid: b94a99dd74699d540b8529abf8ed8b64, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 3
-    m_Data: {fileID: 21300000, guid: f914ed531cca7a2429398d88adbc671a, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 2
-    m_Data: {fileID: 21300000, guid: e9e5fd142360f4b4f96407c4807c659f, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 21300000, guid: 824d51decd2f20140ba81704efbca71e, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 21300000, guid: 5f5880e2f84a2b847940382d6f7407bb, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 14
-    m_Data: {fileID: 21300000, guid: 4b9504f98a66ed94fa41ca1b1d9a46a0, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 21300000, guid: e3fdcdbdee6911a489b55b9be2b204c7, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 21300000, guid: a8a837b824111fa4da272cb0ebedb8e9, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 21300000, guid: bdef2212477bd1943aecf65b8252c3f6, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 21300000, guid: b7993922e14959d428d80ecbbbb275ca, type: 3}
->>>>>>> Stashed changes
   m_TileMatrixArray:
   - serializedVersion: 2
     m_RefCount: 112
@@ -5910,34 +5750,6 @@ MonoBehaviour:
   hitCenterOffset: {x: 0, y: 0.46875}
   hitRadius: 0.20625001
   healBetweenWagons: 1
-<<<<<<< Updated upstream
---- !u!114 &1536705956
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1536705948}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e7ea781a2a5d39649b86c37f0109ed0d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerShield
-  grabRadius: 2.2
-  holdDistance: 0.95
-  shieldRadius: 0.55
-  holdSpeedMultiplier: 0.75
-  meleeDamageToProp: 12
-  bulletDamageToProp: 5
-  throwSpeed: 13
-  throwDamage: 20
-  throwKnockback: 7
-  throwTime: 0.6
-  barrierDuration: 0.6
-  barrierCooldown: 3
-  barrierRadius: 1
-=======
->>>>>>> Stashed changes
 --- !u!114 &1536705957
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6880,58 +6692,6 @@ MonoBehaviour:
   flashTime: 0.08
   flammable: 1
   canBeLifted: 1
---- !u!1 &2031136212
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2031136214}
-  - component: {fileID: 2031136213}
-  m_Layer: 0
-  m_Name: WagonExit
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &2031136213
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2031136212}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a8e9fab2ae1cf7047b518fa1e780141c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WagonExit
-  walls: {fileID: 1298988071}
-  doorCells:
-  - {x: 31, y: 4, z: 0}
-  - {x: 31, y: 5, z: 0}
-  openTiles:
-  - {fileID: 11400000, guid: f1d2970f8c44eee4c9a8c6e897503011, type: 2}
-  - {fileID: 11400000, guid: 1b62f02d0a557cd4eb5abd9bed3b07c2, type: 2}
-  exitX: 31.1
---- !u!4 &2031136214
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2031136212}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -6942,8 +6702,4 @@ SceneRoots:
   - {fileID: 1567148265}
   - {fileID: 1711285148}
   - {fileID: 1207819209}
-<<<<<<< Updated upstream
   - {fileID: 628053293}
-=======
-  - {fileID: 2031136214}
->>>>>>> Stashed changes

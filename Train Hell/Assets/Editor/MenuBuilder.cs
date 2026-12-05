@@ -255,27 +255,13 @@ static class MenuBuilder
     // Действие, клавиатура и мышь, геймпад. Меняй тексты прямо в префабе.
     static readonly string[,] ControlRows =
     {
-<<<<<<< Updated upstream
         { "Move", "WASD / Arrows", "Left Stick" },
         { "Aim", "Mouse", "Right Stick" },
-        { "Cast Spell", "Left Click", "X" },
-        { "Switch Spell", "1-9 / Wheel", "D-Pad L/R" },
-        { "Grab / Throw", "Hold Right Click", "LB" },
-        { "Barrier", "Right Click", "LB" },
+        { "Shoot", "Left Click", "X" },
         { "Steam Valve", "E", "Y" },
         { "Pause", "Esc", "Start" },
         { "Retry After Defeat", "R", "Start" },
         { "Music / Sound", "M / N", "-" },
-=======
-        { "Движение", "W A S D / стрелки", "Левый стик" },
-        { "Прицел", "Мышь", "Правый стик" },
-        { "Заклинание", "ЛКМ", "X" },
-        { "Сменить заклинание", "1–9 / колёсико", "D-pad ← →" },
-        { "Паровой клапан", "E", "Y" },
-        { "Пауза", "Esc", "Start" },
-        { "Заново (после смерти)", "R", "Start" },
-        { "Музыка / весь звук", "M / N", "—" },
->>>>>>> Stashed changes
     };
 
     static GameObject BuildControlsWindow()
@@ -344,10 +330,6 @@ static class MenuBuilder
         pm.settings.gameObject.SetActive(false);
         pm.controls.gameObject.SetActive(false);
 
-<<<<<<< Updated upstream
-        // Подсказки — над панелью HUD, по бокам от сердца (внизу экрана их закрывал бы HUD)
-=======
->>>>>>> Stashed changes
 
         OnClick(resume, pm.Resume);
         OnClick(settingsBtn, pm.OpenSettings);

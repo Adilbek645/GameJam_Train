@@ -88,6 +88,26 @@ public class WaveSpawner : MonoBehaviour
     {
         countMult = RunState.EnemyCountMult;
         var cfg = ProcGenConfig.I;
+
+        // Забег: не волны, а вагоны. Обычный вагон — один бой по очкам (чем дальше в классе, тем больше),
+        // последний вагон класса — босс-задача тысячелетия.
+        if (RunState.Started && TrainRoute.CurrentIndex >= 0)
+        {
+            if (RunState.IsBossCar)
+            {
+                countMult = 1f;
+                var bossWave = new Wave();
+                bossWave.enemies.Add(new WaveEntry { enemy = ShapeBestiary.Boss(RunState.CurrentBoss), count = 1 });
+                return new List<Wave> { bossWave };
+            }
+            if (cfg != null)
+            {
+                float carMult = 1.5f + 0.25f * (RunState.CarInClass - 1);
+                var plan = EnemyBudget.Generate(cfg, WagonEnvironment.BiomeOf(gameObject.scene.name), ProcGenConfig.WagonNumber, 1, countMult * carMult);
+                plan.RemoveAll(w => w.enemies.Count == 0);
+                if (plan.Count > 0) { countMult = 1f; return plan; }
+            }
+        }
         if (cfg != null && cfg.generateEnemies && TrainRoute.CurrentIndex >= 0)
         {
             var boss = waves.Where(w => w.enemies.Any(e => e.enemy != null && e.enemy.phaseTwoAt > 0f)).ToList();

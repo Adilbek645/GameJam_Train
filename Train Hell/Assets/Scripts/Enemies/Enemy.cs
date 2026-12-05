@@ -58,6 +58,9 @@ public class Enemy : MonoBehaviour, IDamageable
     // ================= Создание =================
     public static Enemy Spawn(EnemyDefinition def, Vector2 position, Material spriteMaterial)
     {
+        def = ShapeBestiary.Skin(def); // «цифровой» поезд: враги — геометрические фигуры
+        bool boss = def.name.StartsWith("boss_");
+        string affix = boss ? null : EliteAffixes.Roll(ref def); // элита: символ над головой и особое свойство
         var go = new GameObject(def.name);
         go.transform.position = position;
 
@@ -83,6 +86,8 @@ public class Enemy : MonoBehaviour, IDamageable
 
         var e = go.AddComponent<Enemy>();
         e.Init(def, spriteMaterial, sr, rb, col);
+        if (boss) go.AddComponent<BossBrain>();
+        if (affix != null) go.AddComponent<EliteMarker>().Init(affix);
         return e;
     }
 
@@ -106,6 +111,24 @@ public class Enemy : MonoBehaviour, IDamageable
     }
 
     void OnDestroy() => All.Remove(this);
+
+    // ================= Для особых приёмов (боссы, элита) =================
+    /// <summary>Мгновенно переместиться (ступни в точку). Только живым и не в рывке.</summary>
+    public void Teleport(Vector2 feet)
+    {
+        if (!IsAlive) return;
+        if (state == State.Dashing) state = State.Moving;
+        knockVelocity = Vector2.zero;
+        rb.position = feet;
+        transform.position = feet;
+        if (rb.bodyType == RigidbodyType2D.Dynamic) rb.linearVelocity = Vector2.zero;
+    }
+
+    /// <summary>Не начинать обычную атаку ближайшие seconds (пока идёт особый приём).</summary>
+    public void HoldAttacks(float seconds) => cooldown = Mathf.Max(cooldown, seconds);
+
+    /// <summary>Враг сейчас свободен для особого приёма (не появляется, не замахивается, не атакует).</summary>
+    public bool IsFree => state == State.Moving;
 
     // ================= Логика =================
     void Update()

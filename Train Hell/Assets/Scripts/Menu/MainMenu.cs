@@ -39,6 +39,7 @@ public class MainMenu : MonoBehaviour
         GameMenus.ResetAll();
         EnsureEventSystem();
         MainMenuBackdrop.Attach(transform.Find("Background"));
+        MetaMenu.Install(this); // кнопки «Codex» и «Shop», счёт π
     }
 
     void OnDestroy()
@@ -88,6 +89,24 @@ public class MainMenu : MonoBehaviour
 
     public void OpenSettings() => OpenSub(settings);
     public void OpenControls() => OpenSub(controls);
+
+    /// <summary>Кодекс найденных улучшений и решённых задач.</summary>
+    public void OpenCodex() => OpenCode(CodexWindow.Show);
+    /// <summary>Магазин постоянных улучшений за π.</summary>
+    public void OpenShop() => OpenCode(ShopWindow.Show);
+
+    void OpenCode(System.Action<System.Action> show)
+    {
+        if (starting) return;
+        Sfx.Play("ui_confirm");
+        if (mainWindow != null) mainWindow.Hide();
+        SetHeaderVisible(false);
+        show(() =>
+        {
+            SetHeaderVisible(true);
+            if (mainWindow != null) mainWindow.Open();
+        });
+    }
 
     void OpenSub(MenuWindow w)
     {

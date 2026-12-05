@@ -34,7 +34,6 @@ public class SpellCaster : MonoBehaviour
 
     PlayerController player;
     PlayerStatus status;
-    PlayerMana mana;
     Camera cam;
     InputAction attackAction;
     bool ownsAction;
@@ -46,7 +45,6 @@ public class SpellCaster : MonoBehaviour
     {
         player = GetComponent<PlayerController>();
         status = GetComponent<PlayerStatus>();
-        mana = GetComponent<PlayerMana>();
         cam = Camera.main;
         attackAction = InputSystem.actions != null ? InputSystem.actions.FindAction("Player/Attack") : null;
         if (attackAction == null)
@@ -65,7 +63,6 @@ public class SpellCaster : MonoBehaviour
     void Update()
     {
         if (GameMenus.InputBlocked) return; // пауза: меню выбора
-        if (mana == null) mana = GetComponent<PlayerMana>();
         HandleSelection();
 
         Vector2 body = (Vector2)transform.position + castOrigin;
@@ -85,12 +82,8 @@ public class SpellCaster : MonoBehaviour
             bool canFire = fireAllAtOnce || i == ActiveIndex;
             if (wantsFire && canFire && cd <= 0f)
             {
-                if (mana == null || mana.TrySpend(ManaCost(spell)))
-                {
-                    Cast(spell, origin, aim);
-                    cd = spell.cooldown;
-                }
-                else cd = 0.15f; // маны нет — полоска мигает, ждём регенерацию
+                Cast(spell, origin, aim);
+                cd = spell.cooldown;
             }
             cooldowns[spell] = Mathf.Max(cd, -0.1f);
         }

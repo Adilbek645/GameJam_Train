@@ -74,6 +74,7 @@ public class WagonEnvironment : MonoBehaviour
                 Puddles(FloorPool.Liquid.Water, (6f, 4.2f, 1f));
                 break;
         }
+        MathTheme.Apply(scene); // «цифровой» вагон в цвете класса и плывущие символы
     }
 
     // ---------- лужи с начала вагона ----------

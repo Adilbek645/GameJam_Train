@@ -96,8 +96,8 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
-        // Замедление льдом и прокачка мага «Swift Feet»
-        float speedMul = MagePerks.MoveSpeedMult;
+        // Замедление льдом и улучшение «dx» из сундука
+        float speedMul = Loadout.MoveSpeedMult;
         if (status != null) speedMul *= status.SpeedMultiplier;
         Vector2 target = moveInput * (moveSpeed * speedMul);
         // Лёд и масло на полу: маг скользит (меньше сцепления — медленнее разгон и торможение)

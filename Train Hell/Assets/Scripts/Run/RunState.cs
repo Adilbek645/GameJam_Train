@@ -1,26 +1,16 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Заклинание мага в забеге: исходный ассет + уровень прокачки (1–3).</summary>
-[Serializable]
-public class OwnedSpell
-{
-    public SpellDefinition source;
-    public int level = 1;
-}
-
 /// <summary>
-/// Состояние забега между сценами: номер вагона, модификатор, уровень и опыт мага, мана, заклинания.
-/// Статическое — переживает загрузку сцен; сбрасывается при новом забеге.
+/// Состояние забега между сценами. Забег — ClassesPerRun классов (Арифметика, Геометрия…), в каждом
+/// CarsPerClass вагонов: обычные — бой с фигурами, последний — босс, нерешённая задача тысячелетия.
+/// Между классами — выбор следующего класса и модификатора (WagonSelectScreen).
+/// Улучшения пули — в Loadout. Статическое — переживает загрузку сцен; сбрасывается при новом забеге.
 /// </summary>
 public static class RunState
 {
-    public const int MaxSpellLevel = 3;
-    /// <summary>Сколько обычных вагонов до локомотива с боссом.</summary>
-    public const int WagonsBeforeBoss = 4;
-    public const float BaseMaxMana = 100f;
-    public const float BaseManaRegen = 12f;
+    public const int CarsPerClass = 5;
+    public const int ClassesPerRun = 3;
 
     public static bool Started { get; private set; }
     /// <summary>Номер текущего вагона, с 1.</summary>
@@ -28,75 +18,123 @@ public static class RunState
     public static int WagonsCleared => WagonNumber - 1;
     public static WagonType CurrentType { get; private set; }
     public static WagonModifier Modifier { get; private set; } = WagonCatalog.Calm;
-    public static bool NextIsBoss => WagonNumber >= WagonsBeforeBoss;
 
-    public static int Level { get; private set; } = 1;
-    public static int Xp { get; private set; }
-    public static int XpToNext => 12 + 8 * (Level - 1);
-    /// <summary>Сколько повышений уровня ждут выбора награды.</summary>
-    public static int PendingLevelUps { get; set; }
-    /// <summary>В этом вагоне ждёт выбор прокачки мага (каждый второй новый вагон).</summary>
-    public static bool PendingMageUpgrade { get; set; }
+    /// <summary>Номер класса в забеге (с 0) и вагона внутри класса (с 1).</summary>
+    public static int ClassIndex { get; private set; }
+    public static int CarInClass { get; private set; } = 1;
+    public static bool IsBossCar => CarInClass >= CarsPerClass;
+    public static bool IsFinalCar => IsBossCar && ClassIndex >= ClassesPerRun - 1;
+    /// <summary>Задача тысячелетия — босс этого класса.</summary>
+    public static string CurrentBoss { get; private set; }
 
-    public static float Mana = BaseMaxMana;
-    public static float MaxMana = BaseMaxMana;
+    static readonly List<string> usedClasses = new List<string>();
+    static readonly List<string> usedBosses = new List<string>();
+    public static bool ClassUsed(WagonType t) => t != null && usedClasses.Contains(t.id);
+
     /// <summary>Сердца, перенесённые из прошлого вагона (-1 — полные).</summary>
     public static int Hearts = -1;
     public static int BonusHearts;
 
-    public static readonly List<OwnedSpell> Spells = new List<OwnedSpell>();
-
-    public static event Action XpChanged;
-    public static event Action<int> LeveledUp;
-    public static event Action SpellsChanged;
-
-    // ---------- множители для врагов и мага ----------
+    // ---------- множители для врагов и квадрата ----------
     static float Depth => 1f + 0.15f * WagonsCleared;
     public static float EnemyHealthMult => Depth * Modifier.enemyHealth;
     public static float EnemySpeedMult => Modifier.enemySpeed;
     public static float BulletSpeedMult => Modifier.bulletSpeed;
-    public static float EnemyCountMult => Modifier.enemyCount;
+    public static float EnemyCountMult => Modifier.enemyCount * (Modifier.extraWave ? 1.3f : 1f);
     public static bool ExtraWave => Modifier.extraWave;
     public static bool Darkness => Modifier.darkness;
-    public static float XpMult => Modifier.xp * (CurrentType != null ? CurrentType.xpBonus : 1f);
-    public static float PlayerDamageMult => Modifier.playerDamage * MagePerks.DamageMult;
-    public static float ManaRegen => BaseManaRegen * Modifier.manaRegen * MagePerks.ManaRegenMult;
-    public static float InvulnerabilityMult => Modifier.invulnerability * MagePerks.InvulnerabilityMult;
+    /// <summary>Удача сундуков: в сложных вагонах и с опасными модификаторами редкие сундуки выпадают чаще.</summary>
+    public static float ChestLuck => Modifier.xp * (CurrentType != null ? CurrentType.xpBonus : 1f) * MetaProgress.Luck;
+
+    // ---------- итог забега и π ----------
+    public static int ProblemsSolved { get; private set; }
+    public static bool Ended { get; private set; }
+    public static int LastReward { get; private set; }
+    static bool reviveUsed;
+
+    /// <summary>Босс класса побеждён: задача решена (и открыта в кодексе).</summary>
+    public static void SolveProblem()
+    {
+        ProblemsSolved++;
+        MetaProgress.Discover("boss_" + CurrentBoss);
+    }
+
+    /// <summary>Забег окончен (смерть или победа): начислить π один раз. Возвращает начисленное.</summary>
+    public static int EndRun(bool victory)
+    {
+        if (Ended || !Started) return LastReward;
+        Ended = true;
+        LastReward = MetaProgress.AwardRun(victory ? WagonNumber : WagonNumber - 1, ProblemsSolved, victory);
+        return LastReward;
+    }
+
+    /// <summary>«Second Proof» из магазина: раз за забег пережить смертельный удар.</summary>
+    public static bool TryRevive()
+    {
+        if (reviveUsed || !MetaProgress.HasRevive || !Started) return false;
+        reviveUsed = true;
+        return true;
+    }
+    public static float PlayerDamageMult => Modifier.playerDamage;
+    public static float FireRateMult => Modifier.fireRate;
+    public static float InvulnerabilityMult => Modifier.invulnerability;
 
     // ---------- забег ----------
-    /// <summary>Сбросить всё (новый забег). Начальное заклинание выберет игрок.</summary>
+    /// <summary>Сбросить всё (новый забег).</summary>
     public static void Reset()
     {
         Started = false;
         WagonNumber = 1;
         CurrentType = WagonCatalog.Types[0];
         Modifier = WagonCatalog.Calm;
-        Level = 1; Xp = 0; PendingLevelUps = 0;
-        PendingMageUpgrade = false;
-        MagePerks.Reset();
-        MaxMana = BaseMaxMana; Mana = MaxMana;
         Hearts = -1; BonusHearts = 0;
-        Spells.Clear();
+        ClassIndex = 0; CarInClass = 1;
+        usedClasses.Clear(); usedBosses.Clear();
+        CurrentBoss = null;
+        ProblemsSolved = 0; Ended = false; LastReward = 0; reviveUsed = false;
+        Loadout.Reset();
     }
 
-    /// <summary>Начать забег с выбранным заклинанием.</summary>
-    public static void Begin(SpellDefinition starting, string sceneName)
+    /// <summary>Забег начался — с базовой пулей, без улучшений.</summary>
+    public static void BeginRun(string sceneName)
     {
-        if (Spells.Count == 0 && WagonNumber == 1) CurrentType = WagonCatalog.TypeForScene(sceneName) ?? WagonCatalog.Types[0];
-        Spells.Clear();
-        Spells.Add(new OwnedSpell { source = starting, level = 1 });
+        if (WagonNumber == 1) CurrentType = WagonCatalog.TypeForScene(sceneName) ?? WagonCatalog.Types[0];
         Started = true;
-        SpellsChanged?.Invoke();
+        BonusHearts += MetaProgress.ExtraHearts; // «Extra Heart» из магазина
+        StartClass();
+        Loadout.Invalidate();
     }
 
-    /// <summary>Выбран следующий вагон и модификатор.</summary>
+    /// <summary>Следующий вагон того же класса.</summary>
+    public static void NextCar(int heartsNow)
+    {
+        WagonNumber++;
+        CarInClass++;
+        Hearts = heartsNow;
+    }
+
+    /// <summary>Босс класса побеждён — выбран следующий класс и модификатор.</summary>
     public static void EnterNextWagon(WagonType type, WagonModifier mod, int heartsNow)
     {
         WagonNumber++;
-        if (WagonNumber % MagePerks.Every == 0) PendingMageUpgrade = true;
+        ClassIndex++;
+        CarInClass = 1;
         CurrentType = type;
         Modifier = mod ?? WagonCatalog.Calm;
         Hearts = heartsNow;
+        StartClass();
+        Loadout.Invalidate(); // модификатор меняет урон и скорострельность
+    }
+
+    /// <summary>Класс начался: запомнить его и выбрать задачу-босса, которой ещё не было.</summary>
+    static void StartClass()
+    {
+        if (CurrentType != null && !usedClasses.Contains(CurrentType.id)) usedClasses.Add(CurrentType.id);
+        var left = new List<string>();
+        foreach (var p in ShapeBestiary.Problems) if (!usedBosses.Contains(p.id)) left.Add(p.id);
+        if (left.Count == 0) { usedBosses.Clear(); foreach (var p in ShapeBestiary.Problems) left.Add(p.id); }
+        CurrentBoss = left[Random.Range(0, left.Count)];
+        usedBosses.Add(CurrentBoss);
     }
 
     /// <summary>Сцена запущена напрямую из редактора (не с первого вагона) — подстроиться под неё.</summary>
@@ -104,80 +142,6 @@ public static class RunState
     {
         var t = WagonCatalog.TypeForScene(sceneName);
         if (t != null && !Started) CurrentType = t;
-    }
-
-    // ---------- опыт ----------
-    public static void AddXp(int amount)
-    {
-        if (amount <= 0) return;
-        Xp += amount;
-        while (Xp >= XpToNext)
-        {
-            Xp -= XpToNext;
-            Level++;
-            PendingLevelUps++;
-            LeveledUp?.Invoke(Level);
-        }
-        XpChanged?.Invoke();
-    }
-
-    // ---------- заклинания ----------
-    public static OwnedSpell Find(SpellDefinition source)
-    {
-        foreach (var s in Spells) if (s.source == source) return s;
-        return null;
-    }
-
-    public static void AddOrUpgrade(SpellDefinition source)
-    {
-        var owned = Find(source);
-        if (owned == null) Spells.Add(new OwnedSpell { source = source, level = 1 });
-        else owned.level = Mathf.Min(MaxSpellLevel, owned.level + 1);
-        SpellsChanged?.Invoke();
-    }
-
-    /// <summary>Пересобрать заклинания мага (изменились общие множители — урон, перезарядка).</summary>
-    public static void RebuildSpells() => SpellsChanged?.Invoke();
-
-    /// <summary>Копии заклинаний с учётом уровня и модификатора вагона (ассеты не меняются).</summary>
-    public static List<SpellDefinition> BuildRuntimeSpells()
-    {
-        var list = new List<SpellDefinition>();
-        foreach (var s in Spells)
-            if (s.source != null) list.Add(BuildSpell(s.source, s.level));
-        return list;
-    }
-
-    public static SpellDefinition BuildSpell(SpellDefinition src, int level)
-    {
-        var s = UnityEngine.Object.Instantiate(src);
-        s.name = src.name;
-        if (level >= 2)
-        {
-            s.damage *= 1.3f;
-            s.cooldown *= 0.85f;
-        }
-        if (level >= 3)
-        {
-            s.projectileCount += 1;
-            s.spreadAngle = Mathf.Max(s.spreadAngle, 12f);
-            s.pierce += 1;
-            s.scale *= 1.15f;
-        }
-        s.damage *= PlayerDamageMult;
-        s.cooldown *= MagePerks.CooldownMult;
-        return s;
-    }
-
-    /// <summary>Что даёт следующий уровень заклинания (для карточки).</summary>
-    public static string UpgradeText(int toLevel)
-    {
-        switch (toLevel)
-        {
-            case 2: return "Damage +30%, cooldown -15%";
-            case 3: return "+1 shot, +1 pierce, bigger shots";
-            default: return "";
-        }
     }
 }
 

@@ -36,7 +36,7 @@ public static class EnemyBudget
     static Wave GenerateWave(ProcGenConfig cfg, string biome, int wagonNumber, int budget, System.Random rnd, out int spent)
     {
         // Кто вообще может прийти в этот вагон
-        var pool = cfg.enemies.Where(e => e != null && e.enemy != null && e.weight > 0f && e.enemy.phaseTwoAt <= 0f
+        var pool = cfg.enemies.Concat(ShapeBestiary.ExtraEnemies).Where(e => e != null && e.enemy != null && e.weight > 0f && e.enemy.phaseTwoAt <= 0f
                                           && wagonNumber >= e.fromWagon
                                           && (!e.onlyHome || ProcGenConfig.HomeOf(e.home, biome)))
                               .ToList();

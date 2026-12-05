@@ -26,7 +26,7 @@ public class WagonExit : MonoBehaviour
 
     public void Open()
     {
-        if (IsOpen || TrainRoute.IsLastWagon) return;
+        if (IsOpen || (RunState.Started ? RunState.IsFinalCar : TrainRoute.IsLastWagon)) return;
         IsOpen = true;
         if (walls != null)
             for (int i = 0; i < doorCells.Length; i++)

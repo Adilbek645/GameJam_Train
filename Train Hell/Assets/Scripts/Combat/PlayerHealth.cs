@@ -67,6 +67,17 @@ public class PlayerHealth : MonoBehaviour
         if (Hearts > 0) Feedback.Impact(Feedback.Tier.Large);
         if (rb != null) rb.linearVelocity += fromDirection.normalized * push;
 
+        if (Hearts <= 0 && RunState.TryRevive())
+        {
+            // «Second Proof» из магазина: смертельный удар — но доказательство спасает
+            Hearts = Mathf.Min(2, maxHearts);
+            HeartsChanged?.Invoke(Hearts, maxHearts);
+            invulnTimer = 2.5f;
+            Feedback.Impact(Feedback.Tier.Huge);
+            Sfx.Play("chest_open", 1f, 0.8f, 0f);
+            FloatingText.Show("∃! Second proof", HitCenter + Vector2.up * 0.5f, new Color(1f, 0.85f, 0.4f));
+            return true;
+        }
         if (Hearts <= 0) Die();
         else invulnTimer = invulnerableTime;
         return true;

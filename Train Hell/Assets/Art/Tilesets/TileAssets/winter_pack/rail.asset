@@ -12,11 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 13312, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: rail
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.Tilemaps.Tile
-<<<<<<< Updated upstream
   m_Sprite: {fileID: 21300000, guid: 6e72bcaf4727a894f93de4b4b8b7df83, type: 3}
-=======
-  m_Sprite: {fileID: 21300000, guid: af20997da9a6aeb478b353d52f4639a3, type: 3}
->>>>>>> Stashed changes
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Transform:
     e00: 1

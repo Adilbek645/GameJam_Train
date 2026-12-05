@@ -65,9 +65,9 @@ public class WagonSelectScreen : MonoBehaviour
 
     void Init()
     {
-        types = RunState.NextIsBoss
-            ? new[] { WagonCatalog.Engine }
-            : WagonCatalog.Pick(WagonCatalog.Types, 3, item => item != RunState.CurrentType);
+        // Следующий класс — из тех, что ещё не проходили в этом забеге
+        types = WagonCatalog.Pick(WagonCatalog.Types, 3, item => !RunState.ClassUsed(item));
+        if (types.Length == 0) types = WagonCatalog.Pick(WagonCatalog.Types, 3, item => item != RunState.CurrentType);
         if (types.Length == 0) types = new[] { WagonCatalog.Types[0] };
         mods = WagonCatalog.Pick(WagonCatalog.Modifiers, 3);
         Build();
@@ -76,30 +76,6 @@ public class WagonSelectScreen : MonoBehaviour
         wagon.arrived = -ArriveTime;
     }
 
-<<<<<<< Updated upstream
-=======
-    // ================= Построение =================
-    RectTransform leftPanel, rightPanel, world, trainRoot, viewport;
-    RawImage mountains, trees, rails;
-    Image dim, fade, darkOverlay, flashOverlay;
-    Text header, infoTitle, infoEnemies, infoMechanic, infoMod, infoXp;
-    readonly List<Image> stars = new List<Image>();
-    readonly List<RectTransform> speedLines = new List<RectTransform>();
-    Image locoBody;
-    readonly List<Image> locoWheels = new List<Image>();
-    RectTransform loco;
-
-    class CardView { public RectTransform rt; public UIKit.Panel panel; public float delay; public Vector2 home; }
-    readonly List<CardView> typeCards = new List<CardView>();
-    readonly List<CardView> modCards = new List<CardView>();
-    CardView button;
-    Text buttonText;
-    Image departFace;
-    Sprite departIdle, departHover, departPressed, departDisabled;
-
-    Vector2 leftHome = new Vector2(-65f, 0f), rightHome = new Vector2(93f, 0f);
-
->>>>>>> Stashed changes
     void Build()
     {
         // At 320x180: 4 outer + 174 left + 4 gap + 134 right + 4 outer.
@@ -116,7 +92,7 @@ public class WagonSelectScreen : MonoBehaviour
         selectedFrame = MakeFrame("frame_card_selected");
         leftPanel = Frame(stage, "LeftPanel", 4, 4, 174, 172).rectTransform;
         rightPanel = Frame(stage, "RightPanel", 182, 4, 134, 172).rectTransform;
-        Label(leftPanel, "Header", "CHOOSE A CAR", 5, 4, 164, UIKit.Gold);
+        Label(leftPanel, "Header", $"Q.E.D.  NEXT CLASS {RunState.ClassIndex + 2}/{RunState.ClassesPerRun}", 5, 4, 164, UIKit.Gold);
 
         var window = Frame(leftPanel, "PreviewFrame", 3, 17, 168, 73);
         preview = Rect(window.transform, "Preview", 1, 1, ViewW, ViewH);
@@ -142,7 +118,6 @@ public class WagonSelectScreen : MonoBehaviour
         {
             var type = types[i];
             bool boss = type == WagonCatalog.Engine;
-<<<<<<< Updated upstream
             var card = Card(rightPanel, $"Car{i}", 3 + i * 29, boss ? 84 : 26);
             Transform parent = card.frame.transform;
             Color stripe = type.tint;
@@ -151,27 +126,7 @@ public class WagonSelectScreen : MonoBehaviour
             Label(parent, "CarTitle", boss ? "THE ENGINE" : type.title, 34, boss ? 12 : 3, 59, boss ? UIKit.Gold : UIKit.Text);
             Stars(parent, 99, boss ? 13 : 4, type.stars);
             if (boss) Label(parent, "BossTag", "BOSS", 34, 27, 58, UIKit.Bad);
-            Label(parent, "CarEnemies", type.id == "luxury" ? "Ghosts, guards" : Enemies(type), boss ? 14 : 34, boss ? 44 : 13, boss ? 106 : 90, UIKit.TextDim);
-=======
-            var card = MakeCard(rc, new Vector2(0, -10 - i * 27), new Vector2(120, boss ? 54 : 26), 0.14f + i * 0.06f);
-            var content = card.panel.Content;
-            UIKit.Image(content, "BiomeStripe", new Vector2(0f, 1f), Vector2.zero, new Vector2(2, boss ? 50 : 22), type.tint);
-            UIKit.Icon(content, "Biome", RunArt.Sprite(type.icon), new Vector2(0f, 1f), new Vector2(4, boss ? -5 : -2), boss ? 2f : 1f);
-            if (boss)
-            {
-                UIKit.Label(content, "THE ENGINE", 8, UIKit.Gold, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(36, -6), new Vector2(80, 13));
-                UIKit.Label(content, "BOSS", 16, UIKit.Bad, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(36, -17), new Vector2(72, 17));
-                AddStars(content, type, -24);
-                XpBadge(content, type, -2);
-            }
-            else
-            {
-                // Только название, сложность и опыт — враги и особенность вагона написаны в описании слева
-                UIKit.Label(content, type.title, 8, UIKit.Text, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(22, -1), new Vector2(67, 10));
-                AddStars(content, type, -1);
-                XpBadge(content, type, 1);
-            }
->>>>>>> Stashed changes
+            Label(parent, "CarEnemies", Enemies(type), boss ? 14 : 34, boss ? 44 : 13, boss ? 106 : 90, UIKit.TextDim);
             typeCards.Add(card);
         }
 
@@ -179,7 +134,6 @@ public class WagonSelectScreen : MonoBehaviour
         for (int i = 0; i < mods.Length; i++)
         {
             var mod = mods[i];
-<<<<<<< Updated upstream
             var card = Card(rightPanel, $"Modifier{i}", 103 + i * 17, 14);
             SpriteImage(card.frame.transform, "ModifierIcon", "mini_" + mod.id, 14, 3);
             Label(card.frame.transform, "ModifierTitle", mod.title, 27, 1, 96, UIKit.Text);
@@ -188,29 +142,6 @@ public class WagonSelectScreen : MonoBehaviour
         button = Card(rightPanel, "Depart", 154, 15);
         buttonText = Label(button.frame.transform, "DepartText", "Depart", 10, 2, 108, UIKit.Text, TextAnchor.MiddleCenter);
         fade = UIKit.StretchImage(canvas.transform, "Fade", Color.clear);
-=======
-            var card = MakeCard(rc, new Vector2(0, my - 9 - i * 17), new Vector2(120, 17), 0.28f + i * 0.06f);
-            var fg = mod.id == "calm" ? UIKit.TextDim : mod.positive ? UIKit.Good : UIKit.Bad;
-            UIKit.Icon(card.panel.Content, "Modifier", RunArt.Sprite(mod.icon), new Vector2(0f, 0.5f), new Vector2(2, 0));
-            UIKit.Label(card.panel.Content, mod.title, 8, fg == UIKit.TextDim ? UIKit.Text : fg, TextAnchor.MiddleLeft, new Vector2(0f, 0.5f), new Vector2(19, 0), new Vector2(96, 10));
-            modCards.Add(card);
-        }
-        button = MakeCard(rc, new Vector2(0, -153), new Vector2(120, 15), 0.45f);
-        departIdle = RunArt.Sprite("ui_button");
-        departHover = RunArt.Sprite("ui_button_hover");
-        departPressed = RunArt.Sprite("ui_button_pressed");
-        departDisabled = RunArt.Sprite("ui_button_disabled");
-        if (departIdle != null)
-        {
-            departFace = UIKit.StretchImage(button.rt, "DepartArt", Color.white);
-            departFace.sprite = departIdle;
-            departFace.type = Image.Type.Sliced;
-            departFace.pixelsPerUnitMultiplier = 1f;
-        }
-        buttonText = UIKit.Label(departFace != null ? departFace.transform : button.panel.Content, "Depart", 8, UIKit.Text, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(118, 12));
-
-        fade = UIKit.StretchImage(canvas, "Fade", new Color(0f, 0f, 0f, 0f));
->>>>>>> Stashed changes
         UpdateInfo();
         UpdateCards();
     }
@@ -255,10 +186,35 @@ public class WagonSelectScreen : MonoBehaviour
     {
         if (!textures.TryGetValue(name, out var t))
         {
-            t = Resources.Load<Texture2D>("WagonSelectArt/" + name);
+            t = Digital(name, Resources.Load<Texture2D>("WagonSelectArt/" + name));
             textures.Add(name, t);
         }
         return t;
+    }
+
+    /// <summary>
+    /// «Цифровой» поезд и в окне выбора: вагоны — неоновые в цвете своего класса, локомотив — свой,
+    /// небо, горы и лес — каркасные, как виды из окон вагона. Рамки и значки интерфейса не меняются.
+    /// </summary>
+    static Texture2D Digital(string name, Texture2D tex)
+    {
+        if (tex == null) return null;
+        if (name.StartsWith("wagon_"))
+        {
+            foreach (var type in WagonCatalog.Types)
+                if (type.sprite == name) return DigitalSkin.RecolorTexture(tex, type.tint, DigitalSkin.Mode.Wall);
+            return DigitalSkin.RecolorTexture(tex, new Color(1f, 0.45f, 0.38f), DigitalSkin.Mode.Wall);
+        }
+        switch (name)
+        {
+            case "locomotive": return DigitalSkin.RecolorTexture(tex, new Color(1f, 0.45f, 0.38f), DigitalSkin.Mode.Wall);
+            case "sky":
+            case "mountains":
+            case "woodline": return DigitalSkin.RecolorTexture(tex, new Color(0.4f, 0.8f, 1f), DigitalSkin.Mode.View);
+            case "track": return DigitalSkin.RecolorTexture(tex, new Color(0.4f, 0.8f, 1f), DigitalSkin.Mode.Wall);
+            default:
+                return name.StartsWith("wheel_") ? DigitalSkin.RecolorTexture(tex, new Color(0.75f, 0.85f, 1f), DigitalSkin.Mode.Wall) : tex;
+        }
     }
 
     Sprite MakeFrame(string name)
@@ -323,11 +279,6 @@ public class WagonSelectScreen : MonoBehaviour
             ShowType(selType);
         }
         if (departAt < 0f) HandleInput();
-<<<<<<< Updated upstream
-=======
-
-        AnimatePanels();
->>>>>>> Stashed changes
         AnimateTrain(dt);
         UpdateCards();
         if (departAt >= 0f)
@@ -403,10 +354,6 @@ public class WagonSelectScreen : MonoBehaviour
 
     static string Enemies(WagonType type) => type.id switch
     {
-        "winter" => "Spirits, mites, golem",
-        "cargo" => "Rats, crew, guard",
-        "luxury" => "Ghosts, guards, crew",
-        "engine" => "Boss: The Conductor",
         _ => type.enemies
     };
 
@@ -414,10 +361,10 @@ public class WagonSelectScreen : MonoBehaviour
     {
         "armored" => "- Foe HP +50%",
         "haste" => "- Foes and shots +25% speed",
-        "crowded" => "- +1 wave, 30% more foes",
+        "crowded" => "- 30% more foes",
         "darkness" => "- Low visibility",
         "medic" => "+2 hearts, foe HP +20%",
-        "storm" => "+ Mana x2, shots 15% faster",
+        "storm" => "+ Fire rate x1.3, shots faster",
         "glass" => "- Half i-frames, damage x1.6",
         _ => "No extra hazards"
     };
@@ -431,7 +378,7 @@ public class WagonSelectScreen : MonoBehaviour
         infoMechanic.text = type.mechanic;
         infoMod.text = Effect(mod);
         infoMod.color = mod.id == "calm" ? UIKit.TextDim : mod.positive ? UIKit.Good : UIKit.Bad;
-        infoXp.text = "XP x" + (type.xpBonus * mod.xp).ToString("0.##", CultureInfo.InvariantCulture);
+        infoXp.text = "LUCK x" + (type.xpBonus * mod.xp).ToString("0.##", CultureInfo.InvariantCulture);
         for (int i = 0; i < detailStars.Count; i++)
             detailStars[i].sprite = RunArt.Sprite(i < type.stars ? "star" : "star_empty");
     }

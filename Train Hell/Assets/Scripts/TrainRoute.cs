@@ -9,12 +9,12 @@ public static class TrainRoute
 {
     public static readonly string[] Scenes =
     {
-        "Wagon_Winter", "Wagon_Boiler", "Wagon_Cargo", "Wagon_Luxury", "Wagon_Engine",
+        "Wagon_Cargo", "Wagon_Winter", "Wagon_Boiler", "Wagon_Luxury", "Wagon_Engine",
     };
 
     public static readonly string[] Titles =
     {
-        "Winter Car", "Boiler Room", "Cargo Car", "Luxury Car", "The Engine",
+        "Arithmetic", "Geometry", "Algebra", "Calculus", "The Engine",
     };
 
     /// <summary>Индекс текущего вагона в маршруте (-1 — сцена не из маршрута).</summary>
@@ -28,7 +28,16 @@ public static class TrainRoute
     /// </summary>
     public static void GoToNextWagon()
     {
-        if (RunState.Started) { WagonSelectScreen.Open(); return; }
+        if (RunState.Started)
+        {
+            // Внутри класса — сразу следующий вагон того же класса; после босса — выбор следующего класса
+            if (RunState.IsBossCar) { WagonSelectScreen.Open(); return; }
+            RunState.NextCar(PlayerHealth.Instance != null ? PlayerHealth.Instance.Hearts : -1);
+            RunDirector.FadeInNextScene = true;
+            GameMenus.ResetAll();
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            return;
+        }
         int next = CurrentIndex + 1;
         if (next <= 0 || next >= Scenes.Length) return;
         if (PlayerHealth.Instance != null) PlayerHealth.CarryOver(PlayerHealth.Instance.Hearts);

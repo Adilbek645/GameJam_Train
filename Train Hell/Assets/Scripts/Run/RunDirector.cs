@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -5,9 +6,8 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Связывает забег со сценой вагона. Ставится сам в каждый вагон из TrainRoute при загрузке:
-///   выдаёт магу заклинания и ману из RunState, переносит сердца, применяет модификатор вагона
-///   (тьма, лазарет, хрупкий маг), роняет кристаллы опыта из врагов, открывает выбор заклинания
-///   перед забегом и при каждом новом уровне.
+///   делает игрока квадратом с пушкой, переносит сердца, применяет модификатор вагона
+///   (тьма, лазарет, хрупкий квадрат), ставит сундук-награду, когда вагон зачищен.
 /// </summary>
 public class RunDirector : MonoBehaviour
 {
@@ -15,8 +15,6 @@ public class RunDirector : MonoBehaviour
     public static bool FadeInNextScene;
 
     PlayerHealth hp;
-    SpellCaster caster;
-    List<SpellDefinition> pool;
 
     // ---------- автоустановка ----------
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -24,7 +22,6 @@ public class RunDirector : MonoBehaviour
     {
         RunState.Reset();
         GameMenus.ResetAll();
-        XpGem.ResetScene();
         FadeInNextScene = false;
     }
 
@@ -43,7 +40,6 @@ public class RunDirector : MonoBehaviour
         if (System.Array.IndexOf(TrainRoute.Scenes, scene.name) < 0) return;
         if (Object.FindAnyObjectByType<RunDirector>() != null) return;
         GameMenus.ResetAll();
-        XpGem.ResetScene();
         RunState.SyncWithScene(scene.name);
         var go = new GameObject("RunDirector");
         SceneManager.MoveGameObjectToScene(go, scene);
@@ -54,25 +50,16 @@ public class RunDirector : MonoBehaviour
     void Setup()
     {
         hp = PlayerHealth.Instance != null ? PlayerHealth.Instance : FindAnyObjectByType<PlayerHealth>();
-        caster = hp != null ? hp.GetComponent<SpellCaster>() : FindAnyObjectByType<SpellCaster>();
-
-        // Все заклинания игры: из RunArt (собирает редактор), иначе — те, что висят на маге в сцене
-        pool = new List<SpellDefinition>(RunArt.I.spells);
-        if (pool.Count == 0 && caster != null) pool.AddRange(caster.spells);
-        pool.RemoveAll(s => s == null);
-
-        if (caster != null)
-        {
-            if (caster.GetComponent<PlayerMana>() == null) caster.gameObject.AddComponent<PlayerMana>();
-            caster.SetSpells(RunState.Started ? RunState.BuildRuntimeSpells() : new List<SpellDefinition>());
-        }
+        if (hp != null) SetupSquare(hp.gameObject);
 
         if (hp != null)
         {
             var mod = RunState.Modifier;
             int max = hp.maxHearts + RunState.BonusHearts;
-            int hearts = RunState.Hearts > 0 ? RunState.Hearts + hp.healBetweenWagons : max;
-            hearts += mod.healOnEnter;
+            // Лечение и «Медвагон» — только при входе в новый класс, не в каждый вагон
+            bool newClass = RunState.CarInClass == 1;
+            int hearts = RunState.Hearts > 0 ? RunState.Hearts + (newClass ? hp.healBetweenWagons : 0) : max;
+            if (newClass) hearts += mod.healOnEnter;
             hp.SetHearts(Mathf.Min(hearts, max), max);
             RunState.Hearts = -1;
             hp.invulnerableTime *= RunState.InvulnerabilityMult;
@@ -86,55 +73,84 @@ public class RunDirector : MonoBehaviour
         if (FadeInNextScene) { FadeInNextScene = false; fadeT = 0f; CreateFade(); }
     }
 
-    void OnEnable()
+    /// <summary>
+    /// Игрок — квадрат с пушкой: кадры квадрата вместо мага, Gun вместо магии (SpellCaster выключается).
+    /// </summary>
+    static void SetupSquare(GameObject player)
     {
-        Enemy.Killed += OnEnemyKilled;
-        WaveSpawner.AllWavesCleared += XpGem.PullAll;
-        RunState.SpellsChanged += OnSpellsChanged;
+        var caster = player.GetComponent<SpellCaster>();
+        if (caster != null) { caster.enabled = false; Destroy(caster); }
+        if (player.GetComponent<Gun>() == null) player.AddComponent<Gun>();
+
+        var pc = player.GetComponent<PlayerController>();
+        if (pc != null)
+        {
+            pc.idleFrames = ShapeArt.PlayerIdle();
+            pc.walkFrames = ShapeArt.PlayerWalk();
+            pc.castFrames = ShapeArt.PlayerShoot();
+            pc.idleFps = 2.5f;
+            pc.walkFps = 10f;
+            pc.castFps = 18f;
+        }
+        var sr = player.GetComponentInChildren<SpriteRenderer>();
+        if (sr != null) sr.sprite = ShapeArt.Square(0, false, 0);
+        var health = player.GetComponent<PlayerHealth>();
+        if (health != null) health.hitCenterOffset = new Vector2(0f, 0.375f);
     }
 
-    void OnDisable()
-    {
-        Enemy.Killed -= OnEnemyKilled;
-        WaveSpawner.AllWavesCleared -= XpGem.PullAll;
-        RunState.SpellsChanged -= OnSpellsChanged;
-    }
+    void OnEnable() => WaveSpawner.AllWavesCleared += OnCleared;
+    void OnDisable() => WaveSpawner.AllWavesCleared -= OnCleared;
 
     void Start()
     {
-        if (!RunState.Started) SpellChoiceScreen.ShowStart(pool);
+        if (RunState.Started) return;
+        RunState.BeginRun(SceneManager.GetActiveScene().name);
+        if (hp != null)
+        {
+            int max = hp.maxHearts + RunState.BonusHearts;
+            hp.SetHearts(max, max);
+        }
+        // «Initial Value» из магазина: в начале забега — обычные улучшения
+        for (int i = 0; i < MetaProgress.StartUpgrades; i++) Loadout.Add(MathUpgrades.Roll(Rarity.Common));
     }
 
-    void OnSpellsChanged()
+    /// <summary>Вагон зачищен — награда: сундук посреди вагона.</summary>
+    void OnCleared()
     {
-        if (caster != null) caster.SetSpells(RunState.BuildRuntimeSpells());
-    }
-
-    void OnEnemyKilled(Enemy e)
-    {
-        if (e == null || e.Definition == null) return;
-        int xp = Mathf.Max(1, Mathf.RoundToInt(e.Definition.maxHealth / 7f * RunState.XpMult));
-        XpGem.Drop(e.Center, xp);
+        if (hp == null || hp.IsDead) return;
+        var spawner = FindAnyObjectByType<WaveSpawner>();
+        Vector2 at = spawner != null ? spawner.spawnArea.center : (Vector2)hp.transform.position + Vector2.right * 2f;
+        Chest.SpawnReward(at);
+        if (RunState.Started && RunState.IsBossCar)
+        {
+            RunState.SolveProblem();
+            // «Proof Reward» из магазина: за решённую задачу — второй сундук, не ниже редкого
+            if (MetaProgress.BossChest)
+            {
+                var r = Rarities.Roll(RunState.ChestLuck * 1.5f);
+                Chest.Spawn(at + Vector2.right * 2f, r < Rarity.Rare ? Rarity.Rare : r);
+            }
+            if (RunState.IsFinalCar) RunState.EndRun(true);
+        }
     }
 
     void Update()
     {
-        // Каждый второй новый вагон — прокачка самого мага (раньше наград за уровень)
-        if (RunState.PendingMageUpgrade && RunState.Started && !GameMenus.Blocking && !WagonSelectScreen.IsOpen
-            && hp != null && !hp.IsDead && fadeT >= 0.3f)
-        {
-            RunState.PendingMageUpgrade = false;
-            SpellChoiceScreen.ShowMageUpgrade();
-        }
-        // Новый уровень — выбор награды (по одному за раз)
-        else if (RunState.PendingLevelUps > 0 && RunState.Started && !GameMenus.Blocking && !WagonSelectScreen.IsOpen
-            && hp != null && !hp.IsDead && fadeT >= 0.3f)
-        {
-            RunState.PendingLevelUps--;
-            SpellChoiceScreen.ShowLevelUp(pool);
-        }
         UpdateDarkness();
         UpdateFade();
+#if UNITY_EDITOR
+        // Отладка: F11 — случайный сундук рядом, F12 — мифический, PageDown — убить всех
+        var kb = UnityEngine.InputSystem.Keyboard.current;
+        if (kb != null && hp != null && !GameMenus.Blocking)
+        {
+            Vector2 near = (Vector2)hp.transform.position + Vector2.right * 1.5f;
+            if (kb.f11Key.wasPressedThisFrame) Chest.SpawnReward(near);
+            if (kb.f12Key.wasPressedThisFrame) Chest.Spawn(near, Rarity.Mythic);
+            // PageDown — зачистить вагон (быстро дойти до босса)
+            if (kb.pageDownKey.wasPressedThisFrame)
+                foreach (var e in Enemy.All.ToArray()) if (e != null && e.IsAlive) e.TakeDamage(1e6f, Vector2.zero, 0f);
+        }
+#endif
     }
 
     // ---------- тоннель: темнота с окошком света вокруг мага ----------

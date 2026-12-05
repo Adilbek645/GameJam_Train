@@ -1300,7 +1300,6 @@ Tilemap:
     m_Data: {fileID: 11400000, guid: 80d7e6cf012bb17449a9d87a24e256c0, type: 2}
   - serializedVersion: 2
     m_RefCount: 1
-<<<<<<< Updated upstream
     m_Data: {fileID: 11400000, guid: a47529a1f1f706c4ea7fae62786d2dac, type: 2}
   - serializedVersion: 2
     m_RefCount: 1
@@ -1311,18 +1310,6 @@ Tilemap:
   - serializedVersion: 2
     m_RefCount: 1
     m_Data: {fileID: 11400000, guid: 46f0f4ee092374f4598f53c4a0c9b7f9, type: 2}
-=======
-    m_Data: {fileID: 11400000, guid: 833844aab1a55214c8c01595f5ef3bc7, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 11400000, guid: a329356997a9eb2448f9465e62de9434, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 11400000, guid: b9c5bf1a9a50cd94ab09d48f9e177c12, type: 2}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 11400000, guid: 2922e4ac89c87904cadbee8114e6fe05, type: 2}
->>>>>>> Stashed changes
   m_TileSpriteArray:
   - serializedVersion: 2
     m_RefCount: 32
@@ -1353,7 +1340,6 @@ Tilemap:
     m_Data: {fileID: 21300000, guid: 13fd2b72dc62a7349b33f5632d4437b2, type: 3}
   - serializedVersion: 2
     m_RefCount: 1
-<<<<<<< Updated upstream
     m_Data: {fileID: 21300000, guid: 44b91c7337f76694a8fb8fcd6d9fd5fc, type: 3}
   - serializedVersion: 2
     m_RefCount: 1
@@ -1364,18 +1350,6 @@ Tilemap:
   - serializedVersion: 2
     m_RefCount: 1
     m_Data: {fileID: 21300000, guid: 498d73dc2fc73e84b824837ce597c6e4, type: 3}
-=======
-    m_Data: {fileID: 21300000, guid: 79d1a7e0382e5c141b4d7a3cca758e69, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 21300000, guid: f138ae3317bfe0f458e617cd8ef1d74f, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 21300000, guid: c70beec05dd97ac40bdffa2a6a39f6db, type: 3}
-  - serializedVersion: 2
-    m_RefCount: 1
-    m_Data: {fileID: 21300000, guid: 9ecd428a5a399e74f84a435e153e0161, type: 3}
->>>>>>> Stashed changes
   m_TileMatrixArray:
   - serializedVersion: 2
     m_RefCount: 112
@@ -5724,13 +5698,8 @@ MonoBehaviour:
   - {x: 31, y: 4, z: 0}
   - {x: 31, y: 5, z: 0}
   openTiles:
-<<<<<<< Updated upstream
   - {fileID: 11400000, guid: b08f7dd6fe899f44bb5c08b7e99c035d, type: 2}
   - {fileID: 11400000, guid: 601f4f2abde08d649975ba1af5d4596e, type: 2}
-=======
-  - {fileID: 11400000, guid: 7bde6efbedaba78489cf222c109a3d36, type: 2}
-  - {fileID: 11400000, guid: 6cf1aecc233c9e346917dcfb3951942a, type: 2}
->>>>>>> Stashed changes
   exitX: 31.1
 --- !u!4 &1176391555
 Transform:

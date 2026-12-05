@@ -57,14 +57,15 @@ public class AudioDirector : MonoBehaviour
         { "enemy_shoot", 0.45f }, { "enemy_windup", 0.45f }, { "enemy_hit", 0.7f }, { "pickup_xp", 0.55f },
         { "wave_start", 0.6f }, { "wagon_clear", 0.6f }, { "victory", 0.7f }, { "game_over", 0.7f },
         { "level_up", 0.75f }, { "card_pick", 0.7f }, { "ui_move", 0.5f }, { "ui_confirm", 0.6f },
-        { "clack", 0.35f }, { "mana_empty", 0.5f }, { "steam", 0.7f }, { "zap", 0.65f },
+        { "clack", 0.35f }, { "steam", 0.7f }, { "zap", 0.65f },
+        { "shoot", 0.4f }, { "bounce", 0.5f }, { "chest_open", 0.8f }, { "mythic", 1f },
     };
 
     // Минимальный интервал между одинаковыми звуками, с
     static readonly Dictionary<string, float> MinInterval = new Dictionary<string, float>
     {
         { "enemy_shoot", 0.07f }, { "enemy_hit", 0.05f }, { "enemy_windup", 0.15f }, { "pickup_xp", 0.035f },
-        { "enemy_death", 0.04f }, { "prop_break", 0.05f }, { "sizzle", 0.15f }, { "zap", 0.2f }, { "reaction", 0.08f },
+        { "shoot", 0.045f }, { "bounce", 0.06f }, { "enemy_death", 0.04f }, { "prop_break", 0.05f }, { "sizzle", 0.15f }, { "zap", 0.2f }, { "reaction", 0.08f },
     };
 
     // ================= Создание =================
@@ -98,9 +99,6 @@ public class AudioDirector : MonoBehaviour
         WaveSpawner.WaveStarted += OnWaveStarted;
         WaveSpawner.AllWavesCleared += OnCleared;
         WagonExit.Opened += OnDoorOpened;
-        RunState.LeveledUp += OnLeveledUp;
-        XpGem.Collected += OnGem;
-        PlayerMana.Empty += OnManaEmpty;
     }
 
     void OnDestroy()
@@ -111,9 +109,6 @@ public class AudioDirector : MonoBehaviour
         WaveSpawner.WaveStarted -= OnWaveStarted;
         WaveSpawner.AllWavesCleared -= OnCleared;
         WagonExit.Opened -= OnDoorOpened;
-        RunState.LeveledUp -= OnLeveledUp;
-        XpGem.Collected -= OnGem;
-        PlayerMana.Empty -= OnManaEmpty;
     }
 
     AudioSource NewSource(bool loop)
@@ -177,7 +172,8 @@ public class AudioDirector : MonoBehaviour
         if (hp != null && hp.IsDead) return null;
         if (victory) return Time.unscaledTime - victoryAt > 2.2f ? "music_menu" : null;
         if (WagonSelectScreen.IsOpen || !RunState.Started) return "music_menu";
-        return SceneManager.GetActiveScene().name == "Wagon_Engine" ? "music_boss" : "music_battle";
+        bool boss = RunState.Started ? RunState.IsBossCar : SceneManager.GetActiveScene().name == "Wagon_Engine";
+        return boss ? "music_boss" : "music_battle";
     }
 
     void SwitchMusic(string name)
@@ -206,7 +202,7 @@ public class AudioDirector : MonoBehaviour
 
         SwitchMusic(WantedMusic());
         // Во время выбора награды и на паузе музыка тише
-        float duck = (SpellChoiceScreen.IsOpen && RunState.Started) || PauseMenu.IsOpen ? 0.55f : 1f;
+        float duck = UpgradePopup.IsOpen || PauseMenu.IsOpen ? 0.55f : 1f;
         float target = MusicBase * GameSettings.MusicVolume * duck;
         musicFade = Mathf.Min(1f, musicFade + dt / FadeTime);
         if (fadeIn != null) fadeIn.volume = target * musicFade;
@@ -226,7 +222,6 @@ public class AudioDirector : MonoBehaviour
 
         // Джингл поражения — после звука смерти
         if (deadAt >= 0f && Time.unscaledTime - deadAt > 1.1f) { deadAt = -1f; Sfx.Play("game_over"); }
-        if (gemCombo > 0 && Time.unscaledTime - lastGem > 0.5f) gemCombo = 0;
     }
 
     void HandleKeys()
@@ -281,7 +276,7 @@ public class AudioDirector : MonoBehaviour
 
     void OnCleared()
     {
-        if (TrainRoute.IsLastWagon)
+        if (RunState.Started ? RunState.IsFinalCar : TrainRoute.IsLastWagon)
         {
             victory = true;
             victoryAt = Time.unscaledTime;
@@ -291,17 +286,4 @@ public class AudioDirector : MonoBehaviour
     }
 
     void OnDoorOpened() => Sfx.Play("door_open");
-    void OnLeveledUp(int level) => Sfx.Play("level_up", 1f, 1f, 0f);
-    void OnManaEmpty() => Sfx.Play("mana_empty");
-
-    int gemCombo;
-    float lastGem;
-
-    void OnGem()
-    {
-        // Кристаллы подряд — тон растёт
-        gemCombo = Mathf.Min(gemCombo + 1, 14);
-        lastGem = Time.unscaledTime;
-        Sfx.Play("pickup_xp", 1f, 1f + gemCombo * 0.045f, 0.01f);
-    }
 }
