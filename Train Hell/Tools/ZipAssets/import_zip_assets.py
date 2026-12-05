@@ -177,3 +177,24 @@ for name, (sheet, clip) in {
 }.items():
     frames(sheet, clip)[0].save(os.path.join(WPROPS, f"{name}.png"))
 print("предметы зимнего вагона готовы")
+
+# ---------- главное меню: анимированный фон (4 атласа × 48 кадров 320×180), логотип, кнопки ----------
+MB = os.path.join(project, "Assets", "Resources", "MenuBackdrop")
+os.makedirs(MB, exist_ok=True)
+for i in range(4):
+    Image.open(os.path.join(src, "main_menu", "atlases", f"train_weather_{i}.png")).save(os.path.join(MB, f"train_weather_{i}.png"))
+Image.open(os.path.join(src, "main_menu", "ui", "title.png")).save(os.path.join(MB, "title.png"))
+MENU = os.path.join(project, "Assets", "Art", "UI", "Menu")  # те же файлы — кнопки меню и паузы подхватят сами
+idle_btn = Image.open(os.path.join(src, "main_menu", "ui", "button_idle.png")).convert("RGBA")
+idle_btn.save(os.path.join(MENU, "ui_button.png"))
+Image.open(os.path.join(src, "main_menu", "ui", "button_focus.png")).convert("RGBA").save(os.path.join(MENU, "ui_button_hover.png"))
+Image.open(os.path.join(src, "main_menu", "ui", "button_pressed.png")).convert("RGBA").save(os.path.join(MENU, "ui_button_pressed.png"))
+gray = Image.new("RGBA", idle_btn.size)
+pi, pg = idle_btn.load(), gray.load()
+for y in range(idle_btn.height):
+    for x in range(idle_btn.width):
+        r, g, b, a = pi[x, y]
+        v = (r * 3 + g * 6 + b) // 10 // 2 + 20  # серая и тёмная — «недоступна»
+        pg[x, y] = (v, v, v + 6, a)
+gray.save(os.path.join(MENU, "ui_button_disabled.png"))
+print("меню готово")

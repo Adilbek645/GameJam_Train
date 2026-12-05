@@ -34,10 +34,11 @@ static class MenuBuilder
     {
         { "ui_window", new Vector4(4, 4, 4, 4) },
         { "ui_panel", new Vector4(4, 4, 4, 4) },
-        { "ui_button", new Vector4(3, 4, 3, 3) },
-        { "ui_button_hover", new Vector4(3, 4, 3, 3) },
-        { "ui_button_disabled", new Vector4(3, 4, 3, 3) },
-        { "ui_button_pressed", new Vector4(3, 2, 3, 4) },
+        // Кнопки из набора train-hell-art (65×18): слева 9 px — там стрелка выбранной кнопки
+        { "ui_button", new Vector4(9, 5, 5, 5) },
+        { "ui_button_hover", new Vector4(9, 5, 5, 5) },
+        { "ui_button_disabled", new Vector4(9, 5, 5, 5) },
+        { "ui_button_pressed", new Vector4(9, 5, 5, 5) },
         { "ui_slider_track", new Vector4(2, 2, 2, 2) },
         { "ui_slider_fill", new Vector4(2, 2, 2, 2) },
         { "ui_key", new Vector4(2, 3, 2, 2) },
