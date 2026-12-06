@@ -95,6 +95,7 @@
 | `Tools/UI/make_train_hell_cinematic.py` | **старый** фон меню. **Не запускать** — перезапишет новый |
 | `Tools/Audio/make_audio.py` | все старые звуки и музыка |
 | `Tools/Audio/make_math_audio.py` | выстрел, отскок, сундуки, фанфара мифического |
+| `Tools/Audio/make_boss_music.py` | **музыка босса** `music_boss.wav` (150 BPM, ре минор, 38 с) и удар появления `boss_intro.wav`. `make_audio.py` тоже пишет `music_boss.wav` (старую) — после него запустить этот снова |
 
 Пример: `python Tools/UI/make_pixel_font.py Assets/Resources/Fonts/TrainHellPixel.ttf` (из папки `Train Hell`).
 

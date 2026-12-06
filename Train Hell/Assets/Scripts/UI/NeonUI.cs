@@ -14,6 +14,8 @@ public static class NeonUI
     /// <summary>Нажатая кнопка и выбранная карточка — тёплый акцент.</summary>
     public static readonly Color PressTint = new Color(1f, 0.78f, 0.35f);
     static readonly Color DisabledTint = new Color(0.36f, 0.4f, 0.5f);
+    /// <summary>Рамка окна после перекраски слишком светлая для большой площади — приглушаем.</summary>
+    public static readonly Color WindowShade = new Color(0.62f, 0.72f, 0.85f);
 
     static readonly HashSet<string> Sprites = new HashSet<string>
     {
@@ -43,7 +45,10 @@ public static class NeonUI
     {
         if (s == null || made.Contains(s) || !Sprites.Contains(s.name)) return s;
         var tint = s.name == "ui_button_pressed" ? PressTint : s.name == "ui_button_disabled" ? DisabledTint : Tint;
-        var skinned = DigitalSkin.Recolor(s, tint, DigitalSkin.Mode.Wall);
+        // Выбранная и нажатая кнопки — «каркасом» (тёмно-синяя заливка, яркая обводка и стрелка): светлый текст на них
+        // читается; режим Wall сделал бы их почти белыми, и подпись с тёмной обводкой букв сливалась в пятно
+        var mode = s.name == "ui_button_hover" || s.name == "ui_button_pressed" ? DigitalSkin.Mode.View : DigitalSkin.Mode.Wall;
+        var skinned = DigitalSkin.Recolor(s, tint, mode);
         made.Add(skinned);
         return skinned;
     }
@@ -54,8 +59,9 @@ public static class NeonUI
         if (root == null) return;
         foreach (var img in root.GetComponentsInChildren<Image>(true))
         {
+            bool window = img.sprite != null && img.sprite.name == "ui_window" && !made.Contains(img.sprite);
             img.sprite = Skin(img.sprite);
-            img.color = Map(img.color);
+            img.color = window ? WindowShade : Map(img.color);
         }
         foreach (var sel in root.GetComponentsInChildren<Selectable>(true))
         {

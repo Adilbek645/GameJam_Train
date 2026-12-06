@@ -82,7 +82,7 @@ public abstract class MetaWindow : MonoBehaviour
         Image bg;
         if (frame != null)
         {
-            bg = UIKit.Image(canvas, "Window", new Vector2(0.5f, 0.5f), Vector2.zero, size, Color.white, frame);
+            bg = UIKit.Image(canvas, "Window", new Vector2(0.5f, 0.5f), Vector2.zero, size, NeonUI.WindowShade, frame);
             bg.type = Image.Type.Sliced;
         }
         else bg = UIKit.MakePanel(canvas, "Window", new Vector2(0.5f, 0.5f), Vector2.zero, size, UIKit.Border, UIKit.Fill).outline;
@@ -231,9 +231,9 @@ public class CodexWindow : MetaWindow
         var mobs = all.FindAll(e => !e.boss);
         var bosses = all.FindAll(e => e.boss);
 
-        // Фигуры: 7 колонок по 2 ряда, боссы — крупнее, строкой ниже
-        pg.columns = 7;
-        const int tw = 38, th = 26, gap = 3;
+        // Фигуры: 8 колонок по 2 ряда (16 фигур), боссы — крупнее, строкой ниже
+        pg.columns = 8;
+        const int tw = 33, th = 26, gap = 3;
         float left = -(pg.columns * tw + (pg.columns - 1) * gap) * 0.5f + tw * 0.5f;
         for (int i = 0; i < mobs.Count; i++)
         {

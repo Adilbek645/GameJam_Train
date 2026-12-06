@@ -3,13 +3,13 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// Кнопки: обычная — тёмная со светлой подписью, выбранная — светлая (неоновая) со стрелкой,
-/// поэтому подпись на выбранной кнопке становится тёмной. Вешается сам на все кнопки окон меню (MenuWindow).
+/// Кнопки: обычная — тёмная со светлой подписью, выбранная — синяя с яркой неоновой обводкой и стрелкой,
+/// подпись на выбранной кнопке — золотистая. Вешается сам на все кнопки окон меню (MenuWindow).
 /// </summary>
 [RequireComponent(typeof(Selectable))]
 public class ButtonTextTint : MonoBehaviour, ISelectHandler, IDeselectHandler, IPointerEnterHandler, IPointerExitHandler
 {
-    public static readonly Color DarkText = new Color(0.03f, 0.06f, 0.14f); // тёмно-синяя — на светлой неоновой кнопке
+    public static readonly Color LitText = new Color(1f, 0.9f, 0.55f); // золотистая — на выбранной неоновой кнопке
 
     Text[] labels;
     Color[] normal;
@@ -36,7 +36,7 @@ public class ButtonTextTint : MonoBehaviour, ISelectHandler, IDeselectHandler, I
         var sel = GetComponent<Selectable>();
         bool lit = (selected || hovered) && sel != null && sel.IsInteractable();
         for (int i = 0; i < labels.Length; i++)
-            if (labels[i] != null) labels[i].color = lit ? DarkText : normal[i];
+            if (labels[i] != null) labels[i].color = lit ? LitText : normal[i];
     }
 
     /// <summary>Повесить на все кнопки внутри root.</summary>

@@ -168,9 +168,10 @@ public static class ShapeBestiary
     };
 
     // Кольцо: кружит на дистанции и бьёт прицельной очередью — заставляет двигаться, а не стоять в углу
-    static readonly ShapeSpec AnnulusSpec = new ShapeSpec { kind = ShapeKind.Ring, radius = 6, color = new Color(0.45f, 0.75f, 1f), accent = new Color(1f, 1f, 1f), innerKind = ShapeKind.Circle, innerSides = 1 };
+    // Свойства, а не поля: статические поля инициализируются по порядку в файле, и ExtraSpecs выше получил бы null
+    static ShapeSpec AnnulusSpec => new ShapeSpec { kind = ShapeKind.Ring, radius = 6, color = new Color(0.45f, 0.75f, 1f), accent = new Color(1f, 1f, 1f), innerKind = ShapeKind.Circle, innerSides = 1 };
     // Гексаграмма: шестиконечная звезда, идёт вперёд и бьёт двойным кольцом — проверка на «окна» между пулями
-    static readonly ShapeSpec HexagramSpec = new ShapeSpec { kind = ShapeKind.Star, sides = 6, radius = 9, color = new Color(0.85f, 0.5f, 1f), accent = new Color(1f, 0.85f, 0.4f), innerKind = ShapeKind.Polygon, innerSides = 6 };
+    static ShapeSpec HexagramSpec => new ShapeSpec { kind = ShapeKind.Star, sides = 6, radius = 9, color = new Color(0.85f, 0.5f, 1f), accent = new Color(1f, 0.85f, 0.4f), innerKind = ShapeKind.Polygon, innerSides = 6 };
 
     /// <summary>Враги, которых нет среди ассетов: добавляются в генерацию по очкам наравне с остальными.</summary>
     public static List<EnemyCost> ExtraEnemies

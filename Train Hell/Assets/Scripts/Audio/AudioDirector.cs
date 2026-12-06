@@ -163,7 +163,10 @@ public class AudioDirector : MonoBehaviour
         victory = false;
         deadAt = -1f;
         hookedHealth = null;
+        bossSeen = false;
     }
+
+    bool bossSeen; // босс-задача уже появился в этом вагоне — с этого момента и до конца вагона музыка босса
 
     string WantedMusic()
     {
@@ -173,8 +176,11 @@ public class AudioDirector : MonoBehaviour
         if (hp != null && hp.IsDead) return null;
         if (victory) return Time.unscaledTime - victoryAt > 2.2f ? "music_menu" : null;
         if (WagonSelectScreen.IsOpen || !RunState.Started) return "music_menu";
-        bool boss = RunState.Started ? RunState.IsBossCar : SceneManager.GetActiveScene().name == "Wagon_Engine";
-        return boss ? "music_boss" : "music_battle";
+        if (!bossSeen)
+            foreach (var e in Enemy.All)
+                if (e.Definition != null && e.Definition.phaseTwoAt > 0f) { bossSeen = true; break; }
+        // До появления босса в вагоне босса идут обычные волны — обычная музыка; с плашкой — тема босса
+        return bossSeen ? "music_boss" : "music_battle";
     }
 
     void SwitchMusic(string name)

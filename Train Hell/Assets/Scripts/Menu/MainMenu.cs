@@ -85,6 +85,7 @@ public class MainMenu : MonoBehaviour
                 fader.color = new Color(fader.color.r, fader.color.g, fader.color.b, t);
                 yield return null;
             }
+        yield return IntroCutscene.PlayOnce(transform); // первый забег за сеанс — история задач тысячелетия
         StartRun(string.IsNullOrEmpty(firstScene) ? TrainRoute.Scenes[0] : firstScene);
     }
 

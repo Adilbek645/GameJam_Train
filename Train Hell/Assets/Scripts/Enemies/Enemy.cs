@@ -89,7 +89,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
         var e = go.AddComponent<Enemy>();
         e.Init(def, spriteMaterial, sr, rb, col);
-        if (boss) go.AddComponent<BossBrain>();
+        if (boss) { go.AddComponent<BossBrain>(); BossIntro.Show(e); } // плашка «Millennium Problem» + удар
         if (affix != null) go.AddComponent<EliteMarker>().Init(affix);
         return e;
     }
