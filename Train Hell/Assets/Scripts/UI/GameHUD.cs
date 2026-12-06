@@ -232,13 +232,19 @@ public class GameHUD : MonoBehaviour
     Enemy bossShown;
     float bossFillShown, bossGhostShown, bossLastHealth, bossHitFlash, bossGhostHold, bossAppear;
     Color bossColor = UIKit.Bad;
+    CanvasGroup bossGroup;
+    float bossAlpha = 1f;
+    static readonly Vector3[] corners = new Vector3[4];
     bool BossBarUp => bossBar != null && bossBar.activeSelf;
+    Image endDim;
 
     void BuildBossBar()
     {
         const int W = BossBarArt.W, H = BossBarArt.H;
         bossBarRoot = UIKit.Rect(canvas, "BossBar", new Vector2(0.5f, 1f), new Vector2(0, -2), new Vector2(W, H + 12));
         bossBar = bossBarRoot.gameObject;
+        bossGroup = bossBar.AddComponent<CanvasGroup>();
+        bossGroup.blocksRaycasts = false;
         bossFrame = UIKit.Image(bossBarRoot, "Frame", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(W, H), Color.white);
 
         // Жёлоб: левый верхний угол полоски внутри рамки (рисунок считается снизу, холст — сверху)
@@ -296,8 +302,9 @@ public class GameHUD : MonoBehaviour
             UIKit.Fit(bossName);
             bossFormula.text = ShapeBestiary.FormulaOf(boss.Definition);
         }
-        bool hideForMenu = GameMenus.Blocking;
+        bool hideForMenu = GameMenus.Blocking || gameOver; // на экране конца забега полоска не нужна
         bossBar.SetActive(!hideForMenu);
+        if (hideForMenu) return;
 
         // Появление: после плашки — выезд сверху и заполнение за 1.1 с
         bool waiting = BossIntro.Showing;
@@ -335,6 +342,22 @@ public class GameHUD : MonoBehaviour
         bossPhase.text = phaseTwo ? "PHASE II" : "PHASE I";
         bossPhase.color = phaseTwo ? Color.Lerp(UIKit.Bad, Color.white, Mathf.PingPong(now * 2f, 1f) * 0.4f) : UIKit.TextDim;
         bossName.color = phaseTwo ? Color.Lerp(UIKit.Gold, UIKit.Bad, Mathf.PingPong(now * 2f, 1f)) : UIKit.Gold;
+
+        // Полоска висит над верхом вагона: если под ней игрок или сам босс — бледнеет, чтобы их было видно
+        bossAlpha = Mathf.MoveTowards(bossAlpha, BossBarCovers(boss) ? 0.3f : 1f, dt * 6f);
+        bossGroup.alpha = bossAlpha;
+    }
+
+    /// <summary>Игрок или босс на экране под полоской (с запасом в 10 px)?</summary>
+    bool BossBarCovers(Enemy boss)
+    {
+        var cam = Camera.main;
+        if (cam == null) return false;
+        bossBarRoot.GetWorldCorners(corners); // холст поверх экрана — углы уже в пикселях экрана
+        var rect = Rect.MinMaxRect(corners[0].x - 10f, corners[0].y - 10f, corners[2].x + 10f, corners[2].y + 10f);
+        var p = PlayerHealth.Instance;
+        if (p != null && rect.Contains(cam.WorldToScreenPoint(p.HitCenter))) return true;
+        return boss != null && rect.Contains(cam.WorldToScreenPoint(boss.transform.position));
     }
 
     // ================= Обновление =================
@@ -382,6 +405,7 @@ public class GameHUD : MonoBehaviour
         if (gameOver)
         {
             if (restartButton == null && !VictoryEnding.Playing) ShowEndButtons(); // после победы — сначала концовка
+            if (endDim != null) endDim.color = new Color(0f, 0f, 0f, Mathf.MoveTowards(endDim.color.a, 0.55f, dt * 1.5f));
             var kb = Keyboard.current;
             var pad = Gamepad.current;
             bool restart = (kb != null && kb.rKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame);
@@ -482,9 +506,18 @@ public class GameHUD : MonoBehaviour
         }
     }
 
+    /// <summary>Под «Run over» поле темнеет: надпись и кнопки не смешиваются с врагами, которые ещё ходят.</summary>
+    void DimField()
+    {
+        if (endDim != null) return;
+        endDim = UIKit.StretchImage(canvas, "EndDim", new Color(0f, 0f, 0f, 0f));
+        endDim.transform.SetSiblingIndex(centerText.transform.GetSiblingIndex()); // под текстом, над полем
+    }
+
     void OnDied()
     {
         gameOver = true;
+        DimField();
         centerText.text = "Run over";
         int pi = RunState.EndRun(false);
         resultText.text = $"Car {RunState.WagonNumber}  |  +{pi}π   (π {MetaProgress.Pi})";
@@ -494,6 +527,7 @@ public class GameHUD : MonoBehaviour
     void ShowEndButtons()
     {
         EndScreenShown = true;
+        DimField();
         endShownAt = Time.unscaledTime;
         restartButton = EndButton("Restart", -34f);
         menuButton = EndButton("Main Menu", 34f);

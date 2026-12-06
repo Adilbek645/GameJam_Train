@@ -122,7 +122,7 @@ public class Tutorial : MonoBehaviour
     {
         float dt = Time.unscaledDeltaTime;
         delay -= dt;
-        bool visible = step != Step.Done && delay <= 0f && !GameMenus.Blocking && !BossIntro.Showing;
+        bool visible = step != Step.Done && delay <= 0f && !GameMenus.Blocking && !BossIntro.Showing && !GameHUD.EndScreenShown;
         alpha = Mathf.MoveTowards(alpha, visible ? 1f : 0f, dt * 5f);
         group.alpha = alpha;
         // лёгкое «дыхание» плашки, чтобы её замечали, но без мигания

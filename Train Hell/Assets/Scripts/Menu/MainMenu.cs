@@ -41,6 +41,7 @@ public class MainMenu : MonoBehaviour
         MainMenuBackdrop.Attach(transform.Find("Background"));
         MetaMenu.Install(this); // кнопки «Codex» и «Shop», счёт π
         InstallContinue();      // есть сохранённый забег — кнопка «Continue» над «Start Run»
+        LayoutColumn();         // 6–7 кнопок не влезают над поездом: второстепенные — в строку
         NeonUI.Apply(transform); // окна и кнопки — в неон, как поезд
     }
 
@@ -95,6 +96,50 @@ public class MainMenu : MonoBehaviour
         // Подпись под колонкой: куда вернёт «Continue»
         var where = UIKit.Label(transform, RunSave.Summary, 8, UIKit.TextDim, TextAnchor.UpperCenter, new Vector2(0.5f, 0f), new Vector2(0, 4), new Vector2(200, 10));
         where.gameObject.name = "ContinueInfo";
+    }
+
+    /// <summary>
+    /// С Codex, Shop и Continue колонка вырастала до 7 кнопок и налезала на поезд фона.
+    /// Главные кнопки (Continue, Start Run, Codex, Shop) остаются колонкой, а Settings / Controls / Exit
+    /// встают одной строкой маленьких кнопок под ней. Верх колонки — сразу под подзаголовком.
+    /// Строка — ребёнок колонки, поэтому прячется вместе с окном; навигация стрелками автоматическая.
+    /// </summary>
+    void LayoutColumn()
+    {
+        if (mainWindow == null) return;
+        var column = (RectTransform)mainWindow.transform;
+        if (column.Find("Secondary") != null) return;
+        var v = column.GetComponent<VerticalLayoutGroup>();
+        float spacing = v != null ? v.spacing : 3f;
+
+        var row = new GameObject("Secondary", typeof(RectTransform)).GetComponent<RectTransform>();
+        row.SetParent(column, false);
+        row.sizeDelta = new Vector2(150f, 12f);
+        var h = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+        h.spacing = 3f;
+        h.childAlignment = TextAnchor.MiddleCenter;
+        h.childControlWidth = h.childControlHeight = false;
+        h.childForceExpandWidth = h.childForceExpandHeight = false;
+        foreach (var name in new[] { "Settings", "Controls", "Quit" })
+        {
+            var b = column.Find(name) as RectTransform;
+            if (b == null) continue;
+            b.SetParent(row, false);
+            b.sizeDelta = new Vector2(48f, 12f);
+        }
+        row.SetAsLastSibling();
+
+        // Высота колонки по детям; верх — на 50 px от верха холста (180), под подзаголовком
+        float height = 0f;
+        int count = 0;
+        foreach (RectTransform child in column)
+        {
+            height += child.sizeDelta.y;
+            count++;
+        }
+        height += Mathf.Max(0, count - 1) * spacing + 1f; // +1 — отбивка перед строкой
+        column.sizeDelta = new Vector2(column.sizeDelta.x, height);
+        column.anchoredPosition = new Vector2(column.anchoredPosition.x, 90f - 50f - height * 0.5f);
     }
 
     /// <summary>Продолжить сохранённый забег с начала того вагона, где из него вышли.</summary>
