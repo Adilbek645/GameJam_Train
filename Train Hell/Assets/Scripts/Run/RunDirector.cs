@@ -227,6 +227,35 @@ public class RunDirector : MonoBehaviour
         float flicker = 1f + Mathf.Sin(Time.time * 13f) * 0.015f + Mathf.Sin(Time.time * 7.3f) * 0.02f;
         darkness.position = new Vector3(Mathf.Round(p.x * 16f) / 16f, Mathf.Round(p.y * 16f) / 16f, 0f);
         darkness.localScale = new Vector3(flicker, flicker, 1f);
+        HideEnemiesInDark(p, flicker);
+    }
+
+    // Null Space: враг вне круга света не рисуется вовсе — темнота полупрозрачная (235/255), и яркие фигуры,
+    // метки элит (order 30) и ауры просвечивали сквозь неё. Пули остаются видны всегда (честно: от них уворачиваются).
+    // Выключаем только то, что было включено, и включаем обратно только своё — чужие выключенные рендеры не трогаем.
+    const float DarkSightRadius = 4.2f; // середина дизеринга: свет 2.75…4.5 юнита
+    readonly HashSet<Renderer> hiddenInDark = new HashSet<Renderer>();
+    readonly List<Renderer> darkScratch = new List<Renderer>();
+
+    void HideEnemiesInDark(Vector3 center, float flicker)
+    {
+        float r2 = DarkSightRadius * flicker * DarkSightRadius * flicker;
+        foreach (var e in Enemy.All)
+        {
+            if (e == null) continue;
+            Vector2 d = e.transform.position - center;
+            bool see = d.sqrMagnitude < r2;
+            e.GetComponentsInChildren(true, darkScratch);
+            var elite = e.GetComponent<EliteMarker>();
+            var label = elite != null ? elite.LabelRenderer : null;
+            if (label != null) darkScratch.Add(label);
+            foreach (var r in darkScratch)
+            {
+                if (!see && r.enabled) { r.enabled = false; hiddenInDark.Add(r); }
+                else if (see && hiddenInDark.Remove(r)) r.enabled = true;
+            }
+        }
+        if (Time.frameCount % 120 == 0) hiddenInDark.RemoveWhere(x => x == null);
     }
 
     // ---------- затемнение при входе ----------

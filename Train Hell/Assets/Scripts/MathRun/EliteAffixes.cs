@@ -78,6 +78,8 @@ public class EliteMarker : MonoBehaviour
     EliteAffixes.Affix affix;
     Transform label, aura;
     TextMesh text;
+    /// <summary>Символ элиты над врагом — отдельный объект (не ребёнок), его прячет темнота Null Space.</summary>
+    public Renderer LabelRenderer => label != null ? label.GetComponent<Renderer>() : null;
     SpriteRenderer auraSr;
     float blinkTimer;
     bool deathHandled;
