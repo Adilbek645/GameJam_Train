@@ -26,7 +26,7 @@ public class IntroCutscene : MonoBehaviour
         if (seenThisSession) yield break;
         seenThisSession = true;
         var go = new GameObject("IntroCutscene");
-        if (parent != null) go.transform.SetParent(parent, false);
+        // Без родителя: холст внутри холста меню становится вложенным и сжимается до его рамки, а нужен весь экран
         var cut = go.AddComponent<IntroCutscene>();
         yield return cut.StartCoroutine(cut.Run());
         Destroy(go);
