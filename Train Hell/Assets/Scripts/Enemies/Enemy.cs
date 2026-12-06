@@ -602,8 +602,60 @@ public class Enemy : MonoBehaviour, IDamageable
         if (rb.bodyType == RigidbodyType2D.Dynamic) rb.linearVelocity = Vector2.zero;
         sr.color = Color.white;
         All.Remove(this);
-        Feedback.Impact(Definition.phaseTwoAt > 0f ? Feedback.Tier.Huge : Feedback.Tier.Medium); // босс — сильнее всех
+        bool boss = Definition.phaseTwoAt > 0f;
+        Feedback.Impact(boss ? Feedback.Tier.Huge : Feedback.Tier.Medium); // босс — сильнее всех
+        Shatter(boss);
         Killed?.Invoke(this);
+    }
+
+    // ================= Осколки при смерти =================
+    static readonly System.Collections.Generic.Dictionary<Sprite, Color> shardColors = new System.Collections.Generic.Dictionary<Sprite, Color>();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetShardColors() => shardColors.Clear();
+
+    /// <summary>Фигура разлетается искрами своего цвета (босс — гуще и дальше) и вспыхивает белым.</summary>
+    void Shatter(bool boss)
+    {
+        Color c = ShardColor(sr.sprite);
+        Vector2 at = Center;
+        Spark.Spawn(at, Vector2.zero, Color.white, boss ? 0.2f : 0.1f);
+        int n = boss ? 28 : 10;
+        float speed = boss ? 8f : 5f;
+        for (int i = 0; i < n; i++)
+        {
+            float a = (i + UnityEngine.Random.value * 0.6f) / n * Mathf.PI * 2f;
+            Vector2 v = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * speed * UnityEngine.Random.Range(0.5f, 1f);
+            Spark.Spawn(at, v, i % 4 == 0 ? Color.white : c, UnityEngine.Random.Range(0.25f, boss ? 0.6f : 0.4f));
+        }
+    }
+
+    /// <summary>Самый яркий цвет спрайта (фигуры рисуются кодом и читаемы); не вышло — белый.</summary>
+    static Color ShardColor(Sprite s)
+    {
+        if (s == null) return Color.white;
+        if (shardColors.TryGetValue(s, out var known)) return known;
+        Color best = Color.white;
+        try
+        {
+            if (s.texture != null && s.texture.isReadable)
+            {
+                var r = s.textureRect;
+                var px = s.texture.GetPixels((int)r.x, (int)r.y, (int)r.width, (int)r.height);
+                float top = -1f;
+                foreach (var p in px)
+                {
+                    if (p.a < 0.5f) continue;
+                    float sat = Mathf.Max(p.r, p.g, p.b) - Mathf.Min(p.r, p.g, p.b);
+                    float score = sat + Mathf.Max(p.r, p.g, p.b) * 0.5f; // насыщенный и яркий — «цвет фигуры»
+                    if (score > top) { top = score; best = p; }
+                }
+                best.a = 1f;
+            }
+        }
+        catch (System.Exception) { best = Color.white; }
+        shardColors[s] = best;
+        return best;
     }
 
     // ================= Анимация =================

@@ -36,11 +36,23 @@ public class CameraFollow : MonoBehaviour
     /// <summary>Добавочный сдвиг кадра (покачивание вагона на стыках рельсов).</summary>
     public static Vector2 RideOffset;
 
+    static Vector2 kick;
+
+    /// <summary>
+    /// Толчок кадра в сторону (отдача выстрела: против прицела). Не тряска — один сдвиг, который быстро
+    /// возвращается. Складывается, но не больше 0.25 юнита; 0 в настройках тряски — без толчка.
+    /// </summary>
+    public static void Kick(Vector2 direction, float amount)
+    {
+        kick = Vector2.ClampMagnitude(kick + direction.normalized * amount, 0.25f);
+    }
+
     void Awake()
     {
         cam = GetComponent<Camera>();
         smoothPos = transform.position;
         trauma = 0f;
+        kick = Vector2.zero;
     }
 
     void LateUpdate()
@@ -72,7 +84,8 @@ public class CameraFollow : MonoBehaviour
 
         // Плавная позиция хранится без тряски, на экран идёт с тряской и снапом к пикселям
         smoothPos = p;
-        Vector3 shown = p + shake + (Vector3)RideOffset;
+        kick *= Mathf.Exp(-18f * Time.unscaledDeltaTime);
+        Vector3 shown = p + shake + (Vector3)RideOffset + (Vector3)(kick * GameSettings.ScreenShake);
         shown.x = Mathf.Round(shown.x * pixelsPerUnit) / pixelsPerUnit;
         shown.y = Mathf.Round(shown.y * pixelsPerUnit) / pixelsPerUnit;
         transform.position = shown;

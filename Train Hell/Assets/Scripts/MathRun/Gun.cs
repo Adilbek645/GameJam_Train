@@ -119,6 +119,25 @@ public class Gun : MonoBehaviour
         Sfx.Play("shoot", s.sine ? 0.7f : 0.55f, s.sine ? 0.8f : 1f, 0.08f);
         if (power > 1f) Sfx.Play("power_shot", 0.9f, 1f, 0.03f); // mod 3: усиленный выстрел слышно
         if (player != null) player.PlayCastAnimation();
+        MuzzleFlash(s, aim, power > 1f);
+    }
+
+    /// <summary>
+    /// Отдача выстрела: вспышка у дула, пара искр по прицелу и толчок кадра назад.
+    /// Частая стрельба не трясёт экран — толчок короткий и в одну сторону; усиленный выстрел (mod 3) — сильнее.
+    /// </summary>
+    void MuzzleFlash(BulletStats s, Vector2 aim, bool empowered)
+    {
+        Vector2 at = Muzzle + aim * 0.3f;
+        Spark.Spawn(at, Vector2.zero, Color.white, empowered ? 0.08f : 0.05f);
+        int sparks = empowered ? 5 : 2;
+        for (int i = 0; i < sparks; i++)
+        {
+            Vector2 v = (Vector2)(Quaternion.Euler(0f, 0f, Random.Range(-25f, 25f)) * aim) * Random.Range(3f, 6f);
+            Spark.Spawn(at, v, empowered ? ProcFx.PowerColor : s.color, Random.Range(0.08f, 0.14f));
+        }
+        CameraFollow.Kick(-aim, empowered ? 0.14f : 0.07f);
+        if (empowered) Feedback.Impact(Feedback.Tier.Tiny);
     }
 
     static Vector2 Dir(float deg) => new Vector2(Mathf.Cos(deg * Mathf.Deg2Rad), Mathf.Sin(deg * Mathf.Deg2Rad));
