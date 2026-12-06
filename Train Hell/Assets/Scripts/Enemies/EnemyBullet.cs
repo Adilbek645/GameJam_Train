@@ -53,6 +53,9 @@ public class EnemyBullet : MonoBehaviour
         return b;
     }
 
+    /// <summary>Умножить скорость (терминал «t/2» замедляет пули, потом возвращает).</summary>
+    public void ScaleSpeed(float k) => velocity *= k;
+
     /// <summary>Текущая скорость (для терминала «f(x) = −x», который разворачивает пули).</summary>
     public Vector2 Velocity => velocity;
 

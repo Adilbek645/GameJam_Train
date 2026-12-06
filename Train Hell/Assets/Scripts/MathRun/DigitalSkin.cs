@@ -104,7 +104,7 @@ public class DigitalSkin : MonoBehaviour
             && go.GetComponentInParent<Orbiter>() == null && go.GetComponentInParent<Warning>() == null
             && go.GetComponentInParent<FloorPool>() == null && go.GetComponentInParent<FirePatch>() == null
             && go.GetComponentInParent<OilBarrel>() == null && go.GetComponentInParent<SteamValve>() == null
-            && go.GetComponentInParent<FunctionTerminal>() == null;
+            && go.GetComponentInParent<FunctionTerminal>() == null && go.GetComponentInParent<TimeField>() == null;
     }
 
     void LateUpdate()
@@ -130,7 +130,7 @@ public class DigitalSkin : MonoBehaviour
     }
 
     // ================= перекраска (общая) =================
-    static readonly Dictionary<(Sprite, Color, Mode), Sprite> spriteCache = new Dictionary<(Sprite, Color, Mode), Sprite>();
+    static readonly Dictionary<(Sprite, Color, Mode, bool), Sprite> spriteCache = new Dictionary<(Sprite, Color, Mode, bool), Sprite>();
     static readonly Dictionary<(Texture, Color, Mode), Texture2D> textureCache = new Dictionary<(Texture, Color, Mode), Texture2D>();
     static readonly Dictionary<Texture, Color32[]> pixelCache = new Dictionary<Texture, Color32[]>();
 
@@ -147,17 +147,18 @@ public class DigitalSkin : MonoBehaviour
     };
 
     /// <summary>Перекрашенная копия спрайта (кэш). Не получилось — возвращается исходный.</summary>
-    public static Sprite Recolor(Sprite src, Color tint, Mode mode)
+    /// <param name="eraseLeft">Стереть рисунок у левого края (стрелку выбранной кнопки) — закрасить заливкой.</param>
+    public static Sprite Recolor(Sprite src, Color tint, Mode mode, bool eraseLeft = false)
     {
         if (src == null) return null;
-        if (spriteCache.TryGetValue((src, tint, mode), out var done) && done != null) return done;
+        if (spriteCache.TryGetValue((src, tint, mode, eraseLeft), out var done) && done != null) return done;
         Sprite s = src;
         try
         {
             var tex = src.texture;
             var r = src.textureRect;
             var rect = new RectInt(Mathf.RoundToInt(r.x), Mathf.RoundToInt(r.y), Mathf.RoundToInt(r.width), Mathf.RoundToInt(r.height));
-            var t = Build(tex, rect, tint, mode, src.name);
+            var t = Build(tex, rect, tint, mode, src.name, eraseLeft);
             var pivot = new Vector2(src.pivot.x / src.rect.width, src.pivot.y / src.rect.height);
             s = Sprite.Create(t, new Rect(0, 0, rect.width, rect.height), pivot, src.pixelsPerUnit, 0, SpriteMeshType.FullRect, src.border);
             s.name = src.name;
@@ -168,7 +169,7 @@ public class DigitalSkin : MonoBehaviour
             Debug.LogWarning($"[DigitalSkin] {src.name}: {e.Message}");
             s = src;
         }
-        spriteCache[(src, tint, mode)] = s;
+        spriteCache[(src, tint, mode, eraseLeft)] = s;
         return s;
     }
 
@@ -207,9 +208,10 @@ public class DigitalSkin : MonoBehaviour
         if (list.Count > 0) dst.OverridePhysicsShape(list);
     }
 
-    static Texture2D Build(Texture2D tex, RectInt r, Color tint, Mode mode, string name)
+    static Texture2D Build(Texture2D tex, RectInt r, Color tint, Mode mode, string name, bool eraseLeft = false)
     {
         var px = Pixels(tex);
+        if (eraseLeft) px = EraseLeft(px, tex.width, r);
         var pal = Palette(tint);
         int w = r.width, h = r.height, tw = tex.width;
         var outPx = new Color32[w * h];
@@ -221,9 +223,13 @@ public class DigitalSkin : MonoBehaviour
                 float lum = Lum(c);
                 int level = lum < 0.12f ? 0 : lum < 0.25f ? 1 : lum < 0.42f ? 2 : lum < 0.62f ? 3 : 4;
                 // Контуры: резкий перепад яркости с соседом светится неоном
+                // Контур: светится только БОЛЕЕ СВЕТЛЫЙ пиксель перепада (сравнение со всеми четырьмя соседями).
+                // Раньше светились обе стороны перепада — линии в 1 пиксель становились двойными, «жирными».
                 float edge = 0f;
-                if (x > 0) edge = Mathf.Max(edge, Mathf.Abs(lum - Lum(px[(r.y + y) * tw + r.x + x - 1])));
-                if (y > 0) edge = Mathf.Max(edge, Mathf.Abs(lum - Lum(px[(r.y + y - 1) * tw + r.x + x])));
+                if (x > 0) edge = Mathf.Max(edge, lum - NeighborLum(px, tw, r.x + x - 1, r.y + y));
+                if (x < w - 1) edge = Mathf.Max(edge, lum - NeighborLum(px, tw, r.x + x + 1, r.y + y));
+                if (y > 0) edge = Mathf.Max(edge, lum - NeighborLum(px, tw, r.x + x, r.y + y - 1));
+                if (y < h - 1) edge = Mathf.Max(edge, lum - NeighborLum(px, tw, r.x + x, r.y + y + 1));
                 switch (mode)
                 {
                     case Mode.Floor:
@@ -244,6 +250,29 @@ public class DigitalSkin : MonoBehaviour
         t.SetPixels32(outPx);
         t.Apply();
         return t;
+    }
+
+    /// <summary>
+    /// Копия пикселей, где у левого края спрайта (x 2..11, внутри рамки) рисунок закрашен заливкой той же строки
+    /// (берётся пиксель правее, x = 13) — так со спрайта выбранной кнопки пропадает стрелка.
+    /// </summary>
+    static Color32[] EraseLeft(Color32[] src, int tw, RectInt r)
+    {
+        var px = (Color32[])src.Clone();
+        for (int y = r.y + 2; y < r.y + r.height - 2; y++)
+        {
+            var fill = px[y * tw + r.x + 13];
+            for (int x = r.x + 2; x <= r.x + 11 && x < r.x + r.width - 2; x++)
+                if (px[y * tw + x].a > 0) px[y * tw + x] = fill;
+        }
+        return px;
+    }
+
+    /// <summary>Яркость соседа; прозрачный сосед — тёмный (силуэт спрайта получает тонкую обводку).</summary>
+    static float NeighborLum(Color32[] px, int tw, int x, int y)
+    {
+        var c = px[y * tw + x];
+        return c.a == 0 ? 0f : Lum(c);
     }
 
     static float Lum(Color32 c) => (0.3f * c.r + 0.59f * c.g + 0.11f * c.b) / 255f;

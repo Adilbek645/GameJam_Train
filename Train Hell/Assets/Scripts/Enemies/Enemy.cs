@@ -127,6 +127,19 @@ public class Enemy : MonoBehaviour, IDamageable
         if (rb.bodyType == RigidbodyType2D.Dynamic) rb.linearVelocity = Vector2.zero;
     }
 
+    /// <summary>Сдвинуть врага (притяжение терминала «lim x→0»): летающих — в границах вагона.</summary>
+    public void Nudge(Vector2 delta)
+    {
+        if (!IsAlive || state == State.Spawning) return;
+        Vector2 next = rb.position + delta;
+        if (Definition.flying)
+        {
+            next.x = Mathf.Clamp(next.x, FlyBounds.xMin, FlyBounds.xMax);
+            next.y = Mathf.Clamp(next.y, FlyBounds.yMin, FlyBounds.yMax);
+        }
+        rb.position = next;
+    }
+
     /// <summary>Не начинать обычную атаку ближайшие seconds (пока идёт особый приём).</summary>
     public void HoldAttacks(float seconds) => cooldown = Mathf.Max(cooldown, seconds);
 

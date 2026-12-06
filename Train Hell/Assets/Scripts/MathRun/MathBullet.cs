@@ -16,6 +16,7 @@ public class MathBullet : MonoBehaviour
     Vector2 dir, basePos, origin, perp;
     float traveled, age, damageScale, nextTrailAt;
     int pierceLeft, bouncesLeft, depth;
+    float bouncedAt = -1f;   // |x|: когда был последний отскок (чтобы не «прилипнуть» к стене)
     bool dead, retargeted, noBurst;
     float power = 1f;        // mod 3: усиленная пуля (множитель урона), 1 — обычная
     float extraHoming;
@@ -270,16 +271,23 @@ public class MathBullet : MonoBehaviour
 
             // Стена или предмет без здоровья
             if (s.lemniscate || s.phase) continue; // ∞ и i проходят сквозь стены
+            // Сразу после отскока пуля может ещё касаться стены — такое «касание с места» не считается
+            if (hits[i].distance <= 0.0001f && age - bouncedAt < 0.1f) continue;
             if (bouncesLeft > 0)
             {
                 bouncesLeft--;
+                bouncedAt = age;
                 Vector2 normal = hits[i].normal;
+                if (Vector2.Dot(normal, d) > 0f) normal = -d; // нормаль «изнутри» — отражаем назад
                 dir = Vector2.Reflect(dir, normal).normalized;
                 perp = new Vector2(-dir.y, dir.x);
-                basePos = point + normal * 0.06f;
+                basePos = point + normal * (s.radius * 0.5f + 0.06f);
                 transform.position = basePos;
                 hitAlready.Clear();
-                Sfx.Play("bounce", 0.35f, 1f, 0.15f);
+                // После отскока — снова почти полная дальность: иначе пуля гасла сразу за стеной
+                traveled = Mathf.Min(traveled, s.range * 0.25f);
+                Warning.Flash(point, 0.3f, s.color);
+                Sfx.Play("bounce", 0.45f, 1f, 0.15f);
                 return true;
             }
             if (s.explodeRadius > 0f) Explosion.Spawn(point, s.explodeRadius, Damage * 0.6f, s.color);

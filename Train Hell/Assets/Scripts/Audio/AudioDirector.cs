@@ -201,10 +201,22 @@ public class AudioDirector : MonoBehaviour
 
     AudioSource fadeIn, fadeOut;
 
+    /// <summary>
+    /// Множитель высоты (и темпа) музыки: терминал «t' = t / 2» на время эффекта чуть замедляет музыку.
+    /// Меняется плавно; 1 — обычная скорость.
+    /// </summary>
+    public static float MusicPitchTarget = 1f;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetPitch() => MusicPitchTarget = 1f;
+
     void Update()
     {
         float dt = Time.unscaledDeltaTime;
         HandleKeys();
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().isLoaded && TrainRoute.CurrentIndex < 0) MusicPitchTarget = 1f; // вне вагонов — всегда обычная
+        float pitch = Mathf.MoveTowards(musicA.pitch, MusicPitchTarget, dt * 0.6f);
+        musicA.pitch = musicB.pitch = pitch;
         HookPlayer();
 
         SwitchMusic(WantedMusic());

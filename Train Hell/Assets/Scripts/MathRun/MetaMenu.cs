@@ -262,30 +262,40 @@ public class CodexWindow : MetaWindow
     }
 
     // ---------- вкладка «Терминалы» ----------
-    /// <summary>Три терминала строками: символ, что делает за тебя и что — если его взломал враг.</summary>
+    /// <summary>
+    /// Шесть терминалов сеткой 3×2 (экранчик с символом и формула), под ней — общие правила.
+    /// Что делает выбранный терминал за тебя и что — если его взломали, написано внизу окна.
+    /// </summary>
     void BuildTerminals(Page pg)
     {
         var parent = pg.root.transform;
-        pg.columns = 1;
-        var kinds = new[] { FunctionTerminal.Kind.Sine, FunctionTerminal.Kind.Axis, FunctionTerminal.Kind.Negate };
+        var kinds = FunctionTerminal.AllKinds;
+        pg.columns = 3;
+        const int tw = 92, th = 28, gap = 4;
+        float left = -(pg.columns * tw + (pg.columns - 1) * gap) * 0.5f + tw * 0.5f;
         for (int i = 0; i < kinds.Length; i++)
         {
             var k = kinds[i];
             Color c = FunctionTerminal.ColorOf(k);
-            var p = UIKit.MakePanel(parent, "Terminal", new Vector2(0.5f, 1f), new Vector2(0, -30 - i * 35), new Vector2(286, 32), Color.Lerp(c, UIKit.BorderDim, 0.3f), UIKit.Fill);
-            var box = UIKit.Image(p.Content, "Screen", new Vector2(0f, 0.5f), new Vector2(3, 0), new Vector2(40, 24), new Color(0.04f, 0.06f, 0.13f));
+            var pos = new Vector2(left + (i % pg.columns) * (tw + gap), -30 - (i / pg.columns) * (th + gap));
+            var p = UIKit.MakePanel(parent, "Terminal", new Vector2(0.5f, 1f), pos, new Vector2(tw, th), Color.Lerp(c, UIKit.BorderDim, 0.3f), UIKit.Fill);
+            var box = UIKit.Image(p.Content, "Screen", new Vector2(0f, 0.5f), new Vector2(3, 0), new Vector2(26, 20), new Color(0.04f, 0.06f, 0.13f));
             box.rectTransform.pivot = new Vector2(0f, 0.5f);
-            UIKit.Label(box.transform, FunctionTerminal.Symbol(k), 8, c, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40, 10));
-            var you = UIKit.Label(p.Content, "<color=#9CF5A8>YOU</color>  " + FunctionTerminal.YourEffect(k), 8, UIKit.Text, TextAnchor.MiddleLeft,
-                new Vector2(0f, 0.5f), new Vector2(48, 6), new Vector2(232, 10));
-            you.rectTransform.pivot = new Vector2(0f, 0.5f);
-            you.supportRichText = true;
-            var hacked = UIKit.Label(p.Content, "<color=#FF6B6B>HACKED</color>  " + FunctionTerminal.HackedEffect(k), 8, UIKit.TextDim, TextAnchor.MiddleLeft,
-                new Vector2(0f, 0.5f), new Vector2(48, -6), new Vector2(232, 10));
-            hacked.rectTransform.pivot = new Vector2(0f, 0.5f);
-            hacked.supportRichText = true;
+            UIKit.Label(box.transform, FunctionTerminal.Symbol(k), 8, c, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(26, 10))
+                .horizontalOverflow = HorizontalWrapMode.Overflow;
+            var f = UIKit.Label(p.Content, FunctionTerminal.Formula(k), 8, UIKit.Text, TextAnchor.MiddleLeft, new Vector2(0f, 0.5f), new Vector2(33, 0), new Vector2(56, 10));
+            f.rectTransform.pivot = new Vector2(0f, 0.5f);
+            f.horizontalOverflow = HorizontalWrapMode.Overflow;
             Add(pg, p, k);
         }
+        int rows = (kinds.Length + pg.columns - 1) / pg.columns;
+        float ry = -30 - rows * (th + gap) - 4;
+        var r1 = UIKit.Label(parent, "<color=#9CF5A8>E nearby</color> — your effect, 25 s cooldown (×1.5 at a boss)", 8, UIKit.TextDim, TextAnchor.UpperCenter,
+            new Vector2(0.5f, 1f), new Vector2(0, ry), new Vector2(296, 10));
+        r1.supportRichText = true;
+        var r2 = UIKit.Label(parent, "<color=#FF6B6B>Enemy bullet in the screen</color> — HACKED, 8 s cooldown", 8, UIKit.TextDim, TextAnchor.UpperCenter,
+            new Vector2(0.5f, 1f), new Vector2(0, ry - 11), new Vector2(296, 10));
+        r2.supportRichText = true;
     }
 
     // ---------- переключение и описание ----------
@@ -348,7 +358,8 @@ public class CodexWindow : MetaWindow
         else if (e is FunctionTerminal.Kind tk)
         {
             detailTitle.text = $"<color={Rarities.Hex(FunctionTerminal.ColorOf(tk))}>TERMINAL</color>  {FunctionTerminal.Formula(tk)}";
-            detailDesc.text = "E nearby: your effect, 25 s cooldown (×1.5 at a boss).\nEnemy bullet in the screen: HACKED, 8 s cooldown.";
+            detailDesc.text = "<color=#9CF5A8>YOU</color>  " + FunctionTerminal.YourEffect(tk) + "\n<color=#FF6B6B>HACKED</color>  " + FunctionTerminal.HackedEffect(tk);
+            detailDesc.supportRichText = true;
         }
         else if (e is ShapeBestiary.Entry b)
         {

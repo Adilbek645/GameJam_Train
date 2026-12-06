@@ -19,18 +19,32 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public class FunctionTerminal : MonoBehaviour
 {
-    public enum Kind { Sine, Axis, Negate }
+    public enum Kind { Sine, Axis, Negate, Time, Gradient, Limit }
+
+    public static readonly Kind[] AllKinds = { Kind.Sine, Kind.Axis, Kind.Negate, Kind.Time, Kind.Gradient, Kind.Limit };
 
     const float UseDistance = 1.5f, Cooldown = 25f, BossCooldownMult = 1.5f, NegateRadius = 4.5f, HitRadius = 0.6f, HostileCooldown = 8f;
     public static readonly Color HostileColor = new Color(1f, 0.3f, 0.3f);
 
     /// <summary>Для кодекса: что делает терминал за игрока и что — если его взломали.</summary>
-    public static string YourEffect(Kind k) => k == Kind.Sine ? "A wave across the car burns enemies."
-        : k == Kind.Axis ? "An axis at the terminal freezes enemies."
-        : "Enemy bullets near it turn into yours.";
-    public static string HackedEffect(Kind k) => k == Kind.Sine ? "The wave burns you instead."
-        : k == Kind.Axis ? "The axis slows you down."
-        : "Your bullets near it turn on you.";
+    public static string YourEffect(Kind k) => k switch
+    {
+        Kind.Sine => "A wave across the car burns enemies.",
+        Kind.Axis => "An axis at the terminal freezes enemies.",
+        Kind.Negate => "Enemy bullets near it turn into yours.",
+        Kind.Time => "Enemies and their bullets slow down.",
+        Kind.Gradient => "A blast hurts and pushes enemies away.",
+        _ => "Pulls enemies toward the terminal.",
+    };
+    public static string HackedEffect(Kind k) => k switch
+    {
+        Kind.Sine => "The wave burns you instead.",
+        Kind.Axis => "The axis slows you down.",
+        Kind.Negate => "Your bullets near it turn on you.",
+        Kind.Time => "You slow down instead.",
+        Kind.Gradient => "The blast hits and pushes you.",
+        _ => "Pulls you toward the terminal.",
+    };
 
     Kind kind;
     float cooldown;
@@ -39,9 +53,20 @@ public class FunctionTerminal : MonoBehaviour
     Rect area;
     Color color;
 
-    public static string Symbol(Kind k) => k == Kind.Sine ? "sin" : k == Kind.Axis ? "x=0" : "−x";
-    public static string Formula(Kind k) => k == Kind.Sine ? "y = sin x" : k == Kind.Axis ? "x = 0" : "f(x) = −x";
-    public static Color ColorOf(Kind k) => k == Kind.Sine ? new Color(0.45f, 0.9f, 1f) : k == Kind.Axis ? new Color(0.55f, 1f, 0.6f) : new Color(1f, 0.5f, 0.75f);
+    public static string Symbol(Kind k) => k switch
+    {
+        Kind.Sine => "sin", Kind.Axis => "x=0", Kind.Negate => "−x", Kind.Time => "t/2", Kind.Gradient => "∇f", _ => "→0",
+    };
+    public static string Formula(Kind k) => k switch
+    {
+        Kind.Sine => "y = sin x", Kind.Axis => "x = 0", Kind.Negate => "f(x) = −x",
+        Kind.Time => "t' = t / 2", Kind.Gradient => "F = ∇f", _ => "lim x→0",
+    };
+    public static Color ColorOf(Kind k) => k switch
+    {
+        Kind.Sine => new Color(0.45f, 0.9f, 1f), Kind.Axis => new Color(0.55f, 1f, 0.6f), Kind.Negate => new Color(1f, 0.5f, 0.75f),
+        Kind.Time => new Color(1f, 0.9f, 0.4f), Kind.Gradient => new Color(1f, 0.6f, 0.3f), _ => new Color(0.75f, 0.55f, 1f),
+    };
 
     // ================= Расстановка =================
     /// <summary>Поставить терминалы в вагон: на верхнюю стену, равномерно по длине вагона.</summary>
@@ -49,7 +74,7 @@ public class FunctionTerminal : MonoBehaviour
     {
         var spawner = Object.FindAnyObjectByType<WaveSpawner>();
         var area = spawner != null ? spawner.spawnArea : new Rect(1.5f, 1.5f, 29f, 6.5f);
-        var kinds = new List<Kind> { Kind.Sine, Kind.Axis, Kind.Negate }.OrderBy(_ => Random.value).ToList();
+        var kinds = AllKinds.OrderBy(_ => Random.value).ToList(); // два разных из шести
         const int count = 2;
         var placed = new List<Vector2>();
         for (int i = 0; i < count; i++)
@@ -199,8 +224,32 @@ public class FunctionTerminal : MonoBehaviour
         {
             case Kind.Sine: SineBarrier.Spawn(area, c, byEnemy); break;
             case Kind.Axis: AxisLine.Spawn(transform.position.x, area, c, byEnemy); break;
-            default: if (byEnemy) NegateHostile(transform.position); else Negate(transform.position); break;
+            case Kind.Negate: if (byEnemy) NegateHostile(transform.position); else Negate(transform.position); break;
+            case Kind.Time: TimeField.Spawn(area, c, byEnemy); break;
+            case Kind.Gradient: GradientBlast(transform.position + Vector3.up * 0.6f, c, byEnemy); break;
+            default: LimitPull.Spawn(transform.position + Vector3.up * 0.6f, c, byEnemy); break;
         }
+    }
+
+    const float BlastRadius = 4.5f;
+
+    /// <summary>∇f: мгновенный взрыв у терминала — ранит и отбрасывает врагов (взломан — игрока).</summary>
+    static void GradientBlast(Vector2 at, Color c, bool hostile)
+    {
+        Warning.Flash(at, BlastRadius, c);
+        Warning.Flash(at, BlastRadius * 0.6f, c);
+        Sfx.Play("explosion", 0.7f, 0.8f, 0.05f);
+        if (hostile)
+        {
+            var p = PlayerHealth.Instance;
+            if (p != null && !p.IsDead && (p.HitCenter - at).sqrMagnitude <= BlastRadius * BlastRadius)
+                p.TakeHit(1, p.HitCenter - at, 12f);
+            return;
+        }
+        float dmg = Loadout.Stats.damage * 1.5f;
+        foreach (var e in Enemy.All.ToArray())
+            if (e != null && e.IsAlive && (e.Center - at).sqrMagnitude <= BlastRadius * BlastRadius)
+                e.TakeDamage(dmg, e.Center - at, 9f);
     }
 
     // Пуля, которой враждебный терминал стреляет пулями квадрата обратно
@@ -380,6 +429,114 @@ public class AxisLine : MonoBehaviour
             e.Stun(1.2f);
             e.SetStatus(Element.Ice, 2f);
             for (int k = 0; k < 4; k++) Spark.Spawn(e.Center, Random.insideUnitCircle * 2f, new Color(0.6f, 0.95f, 1f), 0.3f);
+        }
+    }
+}
+
+/// <summary>
+/// t' = t / 2: время в вагоне замедляется — враги и их пули вдвое медленнее (взломан — медленнее игрок).
+/// Пока действует, музыка звучит чуть медленнее и ниже — так слышно, что время «другое».
+/// </summary>
+public class TimeField : MonoBehaviour
+{
+    const float Life = 4f, HostileLife = 3f, MusicPitch = 0.85f;
+    float age, life, tick;
+    bool hostile;
+    readonly HashSet<EnemyBullet> slowed = new HashSet<EnemyBullet>();
+
+    public static void Spawn(Rect area, Color color, bool hostile)
+    {
+        var go = new GameObject("TimeField");
+        var f = go.AddComponent<TimeField>();
+        f.hostile = hostile;
+        f.life = hostile ? HostileLife : Life;
+        AudioDirector.MusicPitchTarget = MusicPitch;
+        Sfx.Play("freeze", 0.6f, 0.7f, 0f);
+    }
+
+    void Update()
+    {
+        age += Time.deltaTime;
+        tick -= Time.deltaTime;
+        if (age >= life) { End(); return; }
+        if (tick > 0f) return;
+        tick = 0.3f;
+        if (hostile)
+        {
+            var p = PlayerHealth.Instance;
+            if (p != null && !p.IsDead) PlayerStatus.ApplyHit(Element.Ice, p.HitCenter);
+            return;
+        }
+        foreach (var e in Enemy.All)
+            if (e != null && e.IsAlive) e.SetStatus(Element.Ice, 0.5f);
+        foreach (var b in EnemyBullet.All)
+            if (b != null && slowed.Add(b)) b.ScaleSpeed(0.5f);
+    }
+
+    void End()
+    {
+        // Пули, что ещё летят, — снова на прежней скорости
+        foreach (var b in slowed) if (b != null) b.ScaleSpeed(2f);
+        Destroy(gameObject);
+    }
+
+    // Музыка возвращается к обычной скорости и при конце эффекта, и если вагон выгрузился раньше
+    void OnDestroy() => AudioDirector.MusicPitchTarget = 1f;
+}
+
+/// <summary>lim x→0: терминал тянет к себе врагов (взломан — игрока); видно по сходящимся кольцам.</summary>
+public class LimitPull : MonoBehaviour
+{
+    const float Life = 3f, HostileLife = 2.5f, Radius = 8f, EnemyPull = 2.6f, PlayerPull = 2.2f;
+    Vector2 center;
+    Color color;
+    float age, life, ring;
+    bool hostile;
+
+    public static void Spawn(Vector2 at, Color color, bool hostile)
+    {
+        var f = new GameObject("LimitPull").AddComponent<LimitPull>();
+        f.center = at;
+        f.color = color;
+        f.hostile = hostile;
+        f.life = hostile ? HostileLife : Life;
+        Sfx.Play("zap", 0.6f, 0.6f, 0f);
+    }
+
+    void Update()
+    {
+        age += Time.deltaTime;
+        if (age >= life) { Destroy(gameObject); return; }
+        ring -= Time.deltaTime;
+        if (ring <= 0f)
+        {
+            ring = 0.35f;
+            for (int k = 0; k < 8; k++)
+            {
+                float a = k * Mathf.PI / 4f + age;
+                Vector2 from = center + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 3f;
+                Spark.Spawn(from, (center - from) * 2.2f, color, 0.45f);
+            }
+        }
+    }
+
+    void FixedUpdate()
+    {
+        float dt = Time.fixedDeltaTime;
+        if (hostile)
+        {
+            var p = PlayerHealth.Instance;
+            var rb = p != null ? p.GetComponent<Rigidbody2D>() : null;
+            if (rb == null || p.IsDead) return;
+            Vector2 to = center - rb.position;
+            if (to.sqrMagnitude > 0.09f && to.sqrMagnitude < Radius * Radius) rb.position += to.normalized * PlayerPull * dt;
+            return;
+        }
+        foreach (var e in Enemy.All)
+        {
+            if (e == null || !e.IsAlive) continue;
+            Vector2 to = center - e.Center;
+            if (to.sqrMagnitude > 0.25f && to.sqrMagnitude < Radius * Radius) e.Nudge(to.normalized * EnemyPull * dt);
         }
     }
 }

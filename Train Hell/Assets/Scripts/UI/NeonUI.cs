@@ -48,7 +48,9 @@ public static class NeonUI
         // Выбранная и нажатая кнопки — «каркасом» (тёмно-синяя заливка, яркая обводка и стрелка): светлый текст на них
         // читается; режим Wall сделал бы их почти белыми, и подпись с тёмной обводкой букв сливалась в пятно
         var mode = s.name == "ui_button_hover" || s.name == "ui_button_pressed" ? DigitalSkin.Mode.View : DigitalSkin.Mode.Wall;
-        var skinned = DigitalSkin.Recolor(s, tint, mode);
+        // Стрелку на выбранной и нажатой кнопке стираем — выбор видно по яркой рамке
+        bool arrow = s.name == "ui_button_hover" || s.name == "ui_button_pressed";
+        var skinned = DigitalSkin.Recolor(s, tint, mode, arrow);
         made.Add(skinned);
         return skinned;
     }
