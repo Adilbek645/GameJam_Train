@@ -139,7 +139,7 @@ public class RunDirector : MonoBehaviour
         UpdateDarkness();
         UpdateFade();
 #if UNITY_EDITOR
-        // Отладка: F11 — случайный сундук рядом, F12 — мифический, PageDown — убить всех
+        // Отладка: F11 — случайный сундук рядом, F12 — мифический, PageDown — убить всех, L — сразу к боссу
         var kb = UnityEngine.InputSystem.Keyboard.current;
         if (kb != null && hp != null && !GameMenus.Blocking)
         {
@@ -149,6 +149,14 @@ public class RunDirector : MonoBehaviour
             // PageDown — зачистить вагон (быстро дойти до босса)
             if (kb.pageDownKey.wasPressedThisFrame)
                 foreach (var e in Enemy.All.ToArray()) if (e != null && e.IsAlive) e.TakeDamage(1e6f, Vector2.zero, 0f);
+            // L — перескочить в вагон с боссом этого класса (здоровье и улучшения сохраняются)
+            if (kb.lKey.wasPressedThisFrame && !RunState.IsBossCar && !RunState.Ended)
+            {
+                RunState.DebugSkipToBoss(hp.Hearts);
+                FadeInNextScene = true;
+                GameMenus.ResetAll();
+                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            }
         }
 #endif
     }

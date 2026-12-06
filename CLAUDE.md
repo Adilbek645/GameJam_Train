@@ -68,5 +68,5 @@ eval "\"$E/DotNetSdk/dotnet.exe\" \"$E/DotNetSdk/sdk/8.0.318/Roslyn/bincore/csc.
 The SDK path (`sdk/8.0.318`) may differ; look under `$E/DotNetSdk/sdk/`. The Unity log is at `Train Hell/Logs/Editor.log`.
 
 Debug keys work only in the editor:
-- in a car: **F11** spawns a random chest, **F12** a mythic chest, **PageDown** kills all enemies, **F1–F10** spawn the debug enemies;
+- in a car: **F11** spawns a random chest, **F12** a mythic chest, **PageDown** kills all enemies, **L** jumps to this class's boss car, **F1–F10** spawn the debug enemies;
 - in the Shop window: **F12** gives +100π.

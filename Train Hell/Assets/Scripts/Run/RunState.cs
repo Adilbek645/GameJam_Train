@@ -131,6 +131,14 @@ public static class RunState
         Loadout.Invalidate(); // модификатор меняет урон и скорострельность
     }
 
+    /// <summary>Отладка (L в редакторе): перескочить на вагон с боссом текущего класса.</summary>
+    public static void DebugSkipToBoss(int heartsNow)
+    {
+        WagonNumber += CarsPerClass - CarInClass;
+        CarInClass = CarsPerClass;
+        Hearts = heartsNow;
+    }
+
     /// <summary>Класс начался: запомнить его и выбрать задачу-босса, которой ещё не было.</summary>
     static void StartClass()
     {
