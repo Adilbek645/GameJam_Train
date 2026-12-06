@@ -30,6 +30,9 @@ public class Enemy : MonoBehaviour, IDamageable
     public Vector2 Center => (Vector2)transform.position + Vector2.up * (Definition != null ? Definition.bodyCenterHeight : 0.45f);
     public bool IsAlive => state != State.Dead;
     public float Health => health;
+    /// <summary>Π: попаданий подряд и время последнего (MathBullet).</summary>
+    [System.NonSerialized] public int productStacks;
+    [System.NonSerialized] public float productTime = -10f;
     /// <summary>Максимум здоровья с учётом глубины забега и модификатора вагона.</summary>
     public float MaxHealth { get; private set; }
 

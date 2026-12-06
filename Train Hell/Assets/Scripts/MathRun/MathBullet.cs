@@ -250,6 +250,7 @@ public class MathBullet : MonoBehaviour
                 float dmg = Damage;
                 bool crit = s.critChance > 0f && Random.value < s.critChance;
                 if (crit) dmg *= 3f;
+                if (target is Enemy marked) dmg *= ProductAndRoot(marked);
                 target.TakeDamage(dmg, d, s.knockback);
                 Sparks(point, d);
                 if (crit) ProcFx.Crit(point, dmg);
@@ -346,6 +347,23 @@ public class MathBullet : MonoBehaviour
     {
         for (int i = 0; i < 3; i++)
             Spark.Spawn(at, Quaternion.Euler(0, 0, Random.Range(-60f, 60f)) * -d * Random.Range(2f, 4f), s.color);
+    }
+
+    /// <summary>
+    /// √ и Π: множитель урона по этому врагу. √ — сильнее по раненым (ниже половины здоровья);
+    /// Π — каждое попадание подряд (с паузой не больше 1.5 с) на 15% сильнее, до +150%.
+    /// </summary>
+    float ProductAndRoot(Enemy e)
+    {
+        float m = 1f;
+        if (s.executeBonus > 0f && e.MaxHealth > 0f && e.Health < e.MaxHealth * 0.5f) m *= 1f + s.executeBonus;
+        if (s.productStep > 0f)
+        {
+            e.productStacks = Time.time - e.productTime <= 1.5f ? e.productStacks + 1 : 0;
+            e.productTime = Time.time;
+            m *= 1f + Mathf.Min(e.productStacks * s.productStep, 1.5f);
+        }
+        return m;
     }
 
     void Die(Vector2 at, bool impact)

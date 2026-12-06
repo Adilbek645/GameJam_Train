@@ -163,7 +163,14 @@ public static class ShapeBestiary
         ("asterisk", "Asterisk", new ShapeSpec { kind = ShapeKind.Star, sides = 8, radius = 7, color = new Color(1f, 0.45f, 0.75f) }),
         ("ellipse", "Ellipse", new ShapeSpec { kind = ShapeKind.Ellipse, radius = 6, aspect = 1.6f, color = new Color(0.75f, 1f, 0.4f) }),
         ("decagon", "Decagon", new ShapeSpec { kind = ShapeKind.Polygon, sides = 10, radius = 11, color = new Color(1f, 0.7f, 0.35f) }),
+        ("annulus", "Annulus", AnnulusSpec),
+        ("hexagram", "Hexagram", HexagramSpec),
     };
+
+    // Кольцо: кружит на дистанции и бьёт прицельной очередью — заставляет двигаться, а не стоять в углу
+    static readonly ShapeSpec AnnulusSpec = new ShapeSpec { kind = ShapeKind.Ring, radius = 6, color = new Color(0.45f, 0.75f, 1f), accent = new Color(1f, 1f, 1f), innerKind = ShapeKind.Circle, innerSides = 1 };
+    // Гексаграмма: шестиконечная звезда, идёт вперёд и бьёт двойным кольцом — проверка на «окна» между пулями
+    static readonly ShapeSpec HexagramSpec = new ShapeSpec { kind = ShapeKind.Star, sides = 6, radius = 9, color = new Color(0.85f, 0.5f, 1f), accent = new Color(1f, 0.85f, 0.4f), innerKind = ShapeKind.Polygon, innerSides = 6 };
 
     /// <summary>Враги, которых нет среди ассетов: добавляются в генерацию по очкам наравне с остальными.</summary>
     public static List<EnemyCost> ExtraEnemies
@@ -188,6 +195,12 @@ public static class ShapeBestiary
                 // Декагон: медленный танк со спиралью
                 Cost(New("decagon", "Decagon", new ShapeSpec { kind = ShapeKind.Polygon, sides = 10, radius = 11, color = new Color(1f, 0.7f, 0.35f) },
                     hp: 110f, move: EnemyMovement.Chase, speed: 0.9f, attack: EnemyAttack.Spiral, bullets: 3, volleys: 10, interval: 0.12f, bulletSpeed: 3.2f, rot: 120f, cooldown: 3f, contact: 1), cost: 7, max: 1, from: 4, home: "luxury,winter"),
+                // Кольцо: держит дистанцию, очередь из 4 прицельных пуль
+                Cost(New("annulus", "Annulus", AnnulusSpec,
+                    hp: 24f, move: EnemyMovement.KeepDistance, speed: 2.1f, attack: EnemyAttack.Fan, bullets: 1, volleys: 4, interval: 0.14f, bulletSpeed: 5.5f, cooldown: 2.4f), cost: 3, max: 3, from: 2, home: "winter,luxury"),
+                // Гексаграмма: медленно идёт, два кольца по 8 пуль со сдвигом
+                Cost(New("hexagram", "Hexagram", HexagramSpec,
+                    hp: 60f, move: EnemyMovement.Chase, speed: 1.3f, attack: EnemyAttack.Ring, bullets: 8, volleys: 2, interval: 0.35f, bulletSpeed: 3.4f, rot: 22.5f, cooldown: 3.2f, contact: 1), cost: 5, max: 2, from: 3, home: "cargo,boiler"),
             };
             return extras;
         }

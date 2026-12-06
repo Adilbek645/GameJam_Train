@@ -10,7 +10,7 @@ A jam roguelike bullet hell set on a "digital train":
 - **Player and gun.** The player is a square with a gun (`MathRun/Gun.cs`).
 - **Enemies.** Enemies are geometric shapes. Their behaviour comes from the assets in `Assets/Enemies` plus `ShapeBestiary.ExtraEnemies`; their look is generated at runtime by `ShapeBestiary.Skin`.
 - **Bosses.** The bosses are the six unsolved Millennium Prize Problems (`ShapeBestiary.Problems`, unique skills in `BossBrain`).
-- **Upgrades.** There is no XP and no levels. 31 math bullet upgrades come only from chests (`MathUpgrades.All`, five rarities). Run state lives in `Loadout`, and the computed bullet in `Loadout.Stats`.
+- **Upgrades.** There is no XP and no levels. 33 math bullet upgrades come only from chests (`MathUpgrades.All`, five rarities). Run state lives in `Loadout`, and the computed bullet in `Loadout.Stats`.
 - **Run.** A run is 3 classes of 5 cars, chosen from 4 classes: Arithmetic, Geometry, Algebra, Calculus (`RunState`, `WagonCatalog`). The 5th car is the boss; after it comes `WagonSelectScreen`.
 - **Meta.** π currency, Shop and Codex, saved in PlayerPrefs `TrainHell.Meta.*` (`MetaProgress`, `MetaMenu`).
 - **Elites.** Enemies can spawn with traits (`EliteAffixes`).

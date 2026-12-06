@@ -93,6 +93,7 @@ public static class MathUpgrades
         new MathUpgrade { id = "neg", symbol = "−x", title = "Negation", desc = "Also fires a bullet backwards", rarity = Rarity.Rare },
         new MathUpgrade { id = "fact", symbol = "n!", title = "Factorial", desc = "10% chance to deal triple damage", rarity = Rarity.Rare, maxStacks = 3 },
         new MathUpgrade { id = "lambda", symbol = "λ", title = "Lambda Chain", desc = "Hits arc to a nearby enemy", rarity = Rarity.Rare, maxStacks = 2 },
+        new MathUpgrade { id = "sqrt", symbol = "√", title = "Square Root", desc = "+40% damage to enemies below half health", rarity = Rarity.Rare, maxStacks = 2 },
         // ---------- эпические ----------
         new MathUpgrade { id = "sine", symbol = "sin", title = "Sine Wave", desc = "Bullets turn into lasers that fly in a sine wave", rarity = Rarity.Epic },
         new MathUpgrade { id = "derivative", symbol = "d/dx", title = "Derivative", desc = "Bullets home in on enemies", rarity = Rarity.Epic, maxStacks = 2 },
@@ -106,6 +107,7 @@ public static class MathUpgrades
         new MathUpgrade { id = "matrix", symbol = "90°", title = "Rotation Matrix", desc = "Every shot also fires in 4 directions", rarity = Rarity.Legendary },
         new MathUpgrade { id = "limit", symbol = "lim", title = "Limit", desc = "Missed bullets turn toward the nearest enemy", rarity = Rarity.Legendary },
         new MathUpgrade { id = "polar", symbol = "r(θ)", title = "Polar Form", desc = "Every 5th shot is a full ring of bullets", rarity = Rarity.Legendary },
+        new MathUpgrade { id = "product", symbol = "Π", title = "Product", desc = "Each hit on the same enemy deals 15% more, up to +150%", rarity = Rarity.Legendary },
         // ---------- мифические ----------
         new MathUpgrade { id = "euler", symbol = "e^iπ", title = "Euler's Identity", desc = "e, i, π, 1 and 0 orbit you: they block bullets and fire your bullets", rarity = Rarity.Mythic },
         new MathUpgrade { id = "infinity", symbol = "∞", title = "Infinity", desc = "Bullets fly out and come back, piercing everything", rarity = Rarity.Mythic },
@@ -160,6 +162,8 @@ public class BulletStats
     public bool backShot;                // −x
     public float critChance;             // n!
     public int chain;                    // λ
+    public float executeBonus;           // √: прибавка урона по врагам ниже половины здоровья
+    public float productStep;            // Π: прибавка за каждое попадание подряд в того же врага
     public float slow;                   // log: секунд замедления
     public bool accelerate;              // tan
     public int burst;                    // ∂: пуль из побеждённого врага
@@ -244,6 +248,8 @@ public static class Loadout
         s.backShot = Stacks("neg") > 0;
         s.critChance = 0.1f * Stacks("fact");
         s.chain = Stacks("lambda");
+        s.executeBonus = 0.4f * Stacks("sqrt");
+        s.productStep = Stacks("product") > 0 ? 0.15f : 0f;
         s.slow = 1.2f * Stacks("log");
         if (Stacks("tan") > 0) { s.accelerate = true; s.damage *= 1.2f; }
         int partial = Stacks("partial");
