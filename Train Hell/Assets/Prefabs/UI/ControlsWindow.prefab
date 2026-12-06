@@ -2440,7 +2440,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "Steam Valve"
+  m_Text: "Terminal"
 --- !u!114 &2298167632239013689
 MonoBehaviour:
   m_ObjectHideFlags: 0

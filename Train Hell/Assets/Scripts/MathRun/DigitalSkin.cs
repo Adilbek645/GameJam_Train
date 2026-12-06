@@ -103,7 +103,8 @@ public class DigitalSkin : MonoBehaviour
             && go.GetComponentInParent<Explosion>() == null && go.GetComponentInParent<IntegralZone>() == null
             && go.GetComponentInParent<Orbiter>() == null && go.GetComponentInParent<Warning>() == null
             && go.GetComponentInParent<FloorPool>() == null && go.GetComponentInParent<FirePatch>() == null
-            && go.GetComponentInParent<OilBarrel>() == null && go.GetComponentInParent<SteamValve>() == null;
+            && go.GetComponentInParent<OilBarrel>() == null && go.GetComponentInParent<SteamValve>() == null
+            && go.GetComponentInParent<FunctionTerminal>() == null;
     }
 
     void LateUpdate()

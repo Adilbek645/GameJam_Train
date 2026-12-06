@@ -58,19 +58,17 @@ public class WagonEnvironment : MonoBehaviour
                 Puddles(FloorPool.Liquid.Water, (8f, 3f, 1.2f), (16f, 6.2f, 1f), (24.5f, 2.6f, 1.3f));
                 break;
             case "boiler":
-                SetupValves();
+                RemoveSteamPipes(); // паровые клапаны не вписываются в «цифровой» поезд
                 Puddles(FloorPool.Liquid.Water, (15f, 2.2f, 1f), (28.5f, 3f, 0.9f));
                 break;
             case "cargo":
-                SetupOilBarrels();
-                Puddles(FloorPool.Liquid.Oil, (13f, 5.6f, 1f));
+                // Масляные бочки и масло убраны — обычные бочки остаются разрушаемыми укрытиями
                 Puddles(FloorPool.Liquid.Water, (20f, 2.2f, 0.9f));
                 break;
             case "luxury":
                 Puddles(FloorPool.Liquid.Water, (12.5f, 5.8f, 1f), (26f, 4.2f, 1f));
                 break;
             default:
-                Puddles(FloorPool.Liquid.Oil, (15f, 5.6f, 1.1f));
                 Puddles(FloorPool.Liquid.Water, (6f, 4.2f, 1f));
                 break;
         }
@@ -100,6 +98,14 @@ public class WagonEnvironment : MonoBehaviour
     }
 
     // ---------- котельная: клапаны ----------
+    /// <summary>Трубы паровых клапанов в котельной — убрать вместе с коллизией.</summary>
+    void RemoveSteamPipes()
+    {
+        foreach (var r in FindObjectsByType<SpriteRenderer>())
+            if (r.gameObject.scene == gameObject.scene && r.sprite != null && r.sprite.name.StartsWith("steam_pipe"))
+                r.gameObject.SetActive(false);
+    }
+
     void SetupValves()
     {
         var pipes = FindObjectsByType<SpriteRenderer>()

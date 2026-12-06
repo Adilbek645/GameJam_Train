@@ -23,6 +23,8 @@ public class MathTheme : MonoBehaviour
 
         // Вагон — в «цифровой» палитре класса
         DigitalSkin.Apply(scene, type.tint);
+        // Терминалы-функции на стене: управление окружением
+        FunctionTerminal.Place(scene);
 
         var go = new GameObject("MathTheme");
         SceneManager.MoveGameObjectToScene(go, scene);

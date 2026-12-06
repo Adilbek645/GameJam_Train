@@ -859,7 +859,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: TRAIN HELL
+  m_Text: BULLET TRAIN
 --- !u!222 &167915686
 CanvasRenderer:
   m_ObjectHideFlags: 0

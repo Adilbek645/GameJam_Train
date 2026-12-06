@@ -1,4 +1,6 @@
-# Train Hell — guide for coding agents
+# Bullet Train — guide for coding agents
+
+The game is called **Bullet Train** (it was "Train Hell"). Only the main menu title says "BULLET TRAIN". The Unity product name stays "Train Hell" on purpose, because changing it moves PlayerPrefs and resets saved progress. The project folder and script names keep the old name too.
 
 The Unity project is `Train Hell/` (Unity **6000.5.8f1**, URP 2D, **Input System only**). The repo root is this folder.
 Human onboarding, in Russian and with more detail: `Train Hell/Docs/ONBOARDING.md`.
@@ -12,6 +14,10 @@ A jam roguelike bullet hell set on a "digital train":
 - **Run.** A run is 3 classes of 5 cars, chosen from 4 classes: Arithmetic, Geometry, Algebra, Calculus (`RunState`, `WagonCatalog`). The 5th car is the boss; after it comes `WagonSelectScreen`.
 - **Meta.** π currency, Shop and Codex, saved in PlayerPrefs `TrainHell.Meta.*` (`MetaProgress`, `MetaMenu`).
 - **Elites.** Enemies can spawn with traits (`EliteAffixes`).
+- **Control the environment.** Terminals (`FunctionTerminal`) stand on the top wall, the bottom wall or the floor. E or gamepad Y nearby switches one on for the player. An enemy bullet hitting the screen switches it on **against** the player (red): the wave hurts the square, the axis slows it, and −x turns the square's own bullets back at it. After that hostile trigger the cooldown is only 8 s. Effects are tied to the terminal, not the player. `y = sin x` is a wave across the car that damages enemies and leaves bullets alone. `x = 0` is an axis at the terminal's x that freezes enemies crossing it. `f(x) = −x` reverses enemy bullets within 4.5 of the terminal. There are two per car, with a 25 s cooldown (×1.5 in boss cars). Oil barrels and steam valves are no longer placed (`WagonEnvironment`).
+- **End screen.** After a win or a death, the HUD shows Restart (R / Start) and Main Menu (Esc / B) buttons; the pause menu does not open there (`GameHUD.EndScreenShown`).
+- **Proc feedback.** `ProcFx` (in `MathBullet.cs`) gives each trigger its own flash, label and sound: crit, mod 3 power shot, ∂ burst, ÷2 split, λ zap.
+- **Codex** has three tabs: Upgrades (plus problems), Bestiary and Terminals (your effect and the hacked effect). Enemies unlock on first kill (key `kill_<definition name>`, `ShapeBestiary.Catalog`).
 - **Look.** The environment is recoloured at runtime by `DigitalSkin`, and `MathTheme` adds floating symbols. The main menu backdrop comes from `Tools/UI/make_digital_menu.py`.
 - **Language.** UI text is English; code comments are Russian. Answer the user in their language.
 

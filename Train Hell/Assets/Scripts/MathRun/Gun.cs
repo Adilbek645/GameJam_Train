@@ -97,11 +97,16 @@ public class Gun : MonoBehaviour
             {
                 float t = s.count == 1 ? 0f : i / (float)(s.count - 1) - 0.5f;
                 float a = a0 + t * s.spread * (s.count - 1);
-                MathBullet.Spawn(s, Muzzle, Dir(a), 0, (q == 0 ? 1f : 0.6f) * power, transform);
+                var b = MathBullet.Spawn(s, Muzzle, Dir(a), 0, (q == 0 ? 1f : 0.6f) * power, transform);
+                if (power > 1f) b.Empower(power);
             }
         }
         // −x: пуля назад
-        if (s.backShot) MathBullet.Spawn(s, Muzzle, Dir(baseAngle + 180f), 0, 0.7f * power, transform);
+        if (s.backShot)
+        {
+            var back = MathBullet.Spawn(s, Muzzle, Dir(baseAngle + 180f), 0, 0.7f * power, transform);
+            if (power > 1f) back.Empower(power);
+        }
         // r(θ): каждый пятый выстрел — кольцо из 12 пуль
         if (s.polar && shotIndex % 5 == 4)
             for (int k = 0; k < 12; k++) MathBullet.Spawn(s, Muzzle, Dir(baseAngle + k * 30f), 0, 0.6f, transform);
@@ -112,6 +117,7 @@ public class Gun : MonoBehaviour
         shotIndex++;
 
         Sfx.Play("shoot", s.sine ? 0.7f : 0.55f, s.sine ? 0.8f : 1f, 0.08f);
+        if (power > 1f) Sfx.Play("power_shot", 0.9f, 1f, 0.03f); // mod 3: усиленный выстрел слышно
         if (player != null) player.PlayCastAnimation();
     }
 

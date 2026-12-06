@@ -17,6 +17,7 @@ public class MathBullet : MonoBehaviour
     float traveled, age, damageScale, nextTrailAt;
     int pierceLeft, bouncesLeft, depth;
     bool dead, retargeted, noBurst;
+    float power = 1f;        // mod 3: усиленная пуля (множитель урона), 1 — обычная
     float extraHoming;
     SpriteRenderer sr;
     TrailRenderer trail;
@@ -27,6 +28,9 @@ public class MathBullet : MonoBehaviour
     bool returning;
 
     static readonly RaycastHit2D[] hits = new RaycastHit2D[16];
+    /// <summary>Все пули квадрата (враждебный терминал «f(x) = −x» разворачивает их против игрока).</summary>
+    public static readonly List<MathBullet> All = new List<MathBullet>();
+    public Vector2 Direction => dir;
     static Material spriteMaterial, trailMaterial;
 
     public static MathBullet Spawn(BulletStats stats, Vector2 at, Vector2 direction, int depth, float damageScale, Transform owner, Collider2D ignore = null)
@@ -45,6 +49,7 @@ public class MathBullet : MonoBehaviour
         b.bouncesLeft = stats.bounces;
         b.ignore = ignore;
         b.Build();
+        All.Add(b);
         return b;
     }
 
@@ -74,6 +79,25 @@ public class MathBullet : MonoBehaviour
             trail.endColor = new Color(c.r, c.g, c.b, 0f);
             trail.sortingOrder = SortingOrder - 1;
             trail.numCapVertices = 0;
+        }
+    }
+
+    /// <summary>mod 3: пуля крупнее, золотая, со следом; при попадании — «бум» и множитель над целью.</summary>
+    public void Empower(float mult)
+    {
+        power = mult;
+        sr.sprite = ShapeArt.Bullet(s.size + 2);
+        sr.color = ProcFx.PowerColor;
+        if (trail == null)
+        {
+            trail = gameObject.AddComponent<TrailRenderer>();
+            trail.sharedMaterial = spriteMaterial != null ? spriteMaterial : new Material(Shader.Find("Sprites/Default"));
+            trail.time = 0.12f;
+            trail.minVertexDistance = 0.05f;
+            trail.widthCurve = AnimationCurve.Linear(0f, (s.size + 2) / 16f, 1f, 0f);
+            trail.startColor = ProcFx.PowerColor;
+            trail.endColor = new Color(ProcFx.PowerColor.r, ProcFx.PowerColor.g, ProcFx.PowerColor.b, 0f);
+            trail.sortingOrder = SortingOrder - 1;
         }
     }
 
@@ -147,6 +171,7 @@ public class MathBullet : MonoBehaviour
     bool Retarget()
     {
         retargeted = true;
+        Spark.Spawn(transform.position, Vector2.zero, Color.white, 0.15f); // lim: вспышка разворота
         Enemy best = null;
         float bestD = 9f * 9f;
         Vector2 p = transform.position;
@@ -227,7 +252,8 @@ public class MathBullet : MonoBehaviour
                 if (crit) dmg *= 3f;
                 target.TakeDamage(dmg, d, s.knockback);
                 Sparks(point, d);
-                if (crit) for (int k = 0; k < 6; k++) Spark.Spawn(point, Random.insideUnitCircle * 4f, new Color(1f, 0.85f, 0.3f), 0.35f);
+                if (crit) ProcFx.Crit(point, dmg);
+                if (power > 1f) { ProcFx.Power(point, power); power = 1f; } // «бум» — один раз, на первом попадании
                 if (target is Enemy enemy)
                 {
                     if (s.slow > 0f && enemy.IsAlive) enemy.SetStatus(Element.Ice, s.slow);
@@ -280,6 +306,7 @@ public class MathBullet : MonoBehaviour
             if (next == null) return;
             hitSet.Add(next);
             ChainBolt.Spawn(at, next.Center, s.color);
+            if (j == 0) Sfx.Play("zap", 0.5f, 1.3f, 0.1f); // λ: треск разряда
             at = next.Center;
             next.TakeDamage(dmg, Vector2.zero, 0f);
         }
@@ -288,6 +315,7 @@ public class MathBullet : MonoBehaviour
     /// <summary>∂: побеждённый враг разлетается пулями во все стороны.</summary>
     void Burst(Vector2 at)
     {
+        ProcFx.Burst(at, s.burst);
         float a0 = Random.Range(0f, 360f);
         for (int k = 0; k < s.burst; k++)
         {
@@ -302,6 +330,7 @@ public class MathBullet : MonoBehaviour
     void Split(Vector2 at, Vector2 d, Collider2D hitCol)
     {
         if (s.splitPieces <= 0 || depth >= s.splitDepth) return;
+        Sfx.Play("split", 0.5f, 1f + depth * 0.15f, 0.05f); // ÷2 / фрактал: щелчок, выше с каждым поколением
         float baseAngle = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
         float fan = 70f;
         for (int i = 0; i < s.splitPieces; i++)
@@ -334,6 +363,8 @@ public class MathBullet : MonoBehaviour
         }
         Destroy(gameObject);
     }
+
+    void OnDestroy() => All.Remove(this);
 
     class Comparer : IComparer<RaycastHit2D>
     {
@@ -580,5 +611,53 @@ public class ChainBolt : MonoBehaviour
         var c = line.startColor;
         c.a = 1f - age / Life;
         line.startColor = line.endColor = c;
+    }
+}
+
+/// <summary>
+/// Понятные срабатывания улучшений: свой цвет, вспышка, подпись над целью и звук.
+///   n! — крит: золотая звезда искр, «CRIT 48», звонкий «дзынь»;
+///   mod 3 — усиленный выстрел: оранжевое кольцо, «×2.1», глухой «бум»;
+///   ∂ — разрыв: кольцо искр и хлопок.
+/// Подписей не больше нескольких в секунду, чтобы не было каши.
+/// </summary>
+public static class ProcFx
+{
+    public static readonly Color CritColor = new Color(1f, 0.86f, 0.3f);
+    public static readonly Color PowerColor = new Color(1f, 0.55f, 0.2f);
+    static float lastText;
+
+    static bool TextAllowed()
+    {
+        if (Time.time - lastText < 0.12f) return false;
+        lastText = Time.time;
+        return true;
+    }
+
+    public static void Crit(Vector2 at, float damage)
+    {
+        for (int k = 0; k < 8; k++)
+        {
+            float a = k * Mathf.PI / 4f;
+            Spark.Spawn(at, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (k % 2 == 0 ? 5f : 3f), CritColor, 0.35f);
+        }
+        if (TextAllowed()) FloatingText.Show("CRIT " + Mathf.RoundToInt(damage), at + Vector2.up * 0.4f, CritColor);
+        Sfx.Play("crit", 0.8f, 1f, 0.05f);
+        Feedback.Impact(Feedback.Tier.Small);
+    }
+
+    public static void Power(Vector2 at, float mult)
+    {
+        Warning.Flash(at, 0.55f, PowerColor);
+        for (int k = 0; k < 6; k++) Spark.Spawn(at, Random.insideUnitCircle.normalized * 4f, PowerColor, 0.3f);
+        if (TextAllowed()) FloatingText.Show("×" + mult.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture), at + Vector2.up * 0.4f, PowerColor);
+        Sfx.Play("power_hit", 0.85f, 1f, 0.05f);
+        Feedback.Impact(Feedback.Tier.Small);
+    }
+
+    public static void Burst(Vector2 at, int pieces)
+    {
+        Warning.Flash(at, 0.4f, new Color(0.75f, 0.5f, 1f));
+        Sfx.Play("burst", 0.7f, 1f, 0.08f);
     }
 }

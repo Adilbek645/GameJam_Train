@@ -258,7 +258,7 @@ static class MenuBuilder
         { "Move", "WASD / Arrows", "Left Stick" },
         { "Aim", "Mouse", "Right Stick" },
         { "Shoot", "Left Click", "X" },
-        { "Steam Valve", "E", "Y" },
+        { "Terminal", "E", "Y" },
         { "Pause", "Esc", "Start" },
         { "Retry After Defeat", "R", "Start" },
         { "Music / Sound", "M / N", "-" },
@@ -357,7 +357,7 @@ static class MenuBuilder
 
         BuildBackground(Stretch("Background", root.transform));
 
-        var title = Txt(Node("Title", root.transform, Top, new Vector2(0, -10), new Vector2(300, 30)), "TRAIN HELL", 28, UIKit.Gold, TextAnchor.MiddleCenter);
+        var title = Txt(Node("Title", root.transform, Top, new Vector2(0, -10), new Vector2(300, 30)), "BULLET TRAIN", 28, UIKit.Gold, TextAnchor.MiddleCenter);
         title.GetComponent<Outline>().effectDistance = new Vector2(1f, -1f);
         var shadow = title.gameObject.AddComponent<Shadow>();
         shadow.effectColor = new Color(0.35f, 0.12f, 0.2f, 1f);

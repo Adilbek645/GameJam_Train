@@ -211,10 +211,42 @@ public class WagonSelectScreen : MonoBehaviour
             case "sky":
             case "mountains":
             case "woodline": return DigitalSkin.RecolorTexture(tex, new Color(0.4f, 0.8f, 1f), DigitalSkin.Mode.View);
-            case "track": return DigitalSkin.RecolorTexture(tex, new Color(0.4f, 0.8f, 1f), DigitalSkin.Mode.Wall);
+            case "track": return DigitalTrack(tex);
             default:
                 return name.StartsWith("wheel_") ? DigitalSkin.RecolorTexture(tex, new Color(0.75f, 0.85f, 1f), DigitalSkin.Mode.Wall) : tex;
         }
+    }
+
+    /// <summary>
+    /// Путь в окне выбора — как ось X в главном меню: тёмная насыпь, неоновая линия рельса на высоте колёс
+    /// (16-я строка сверху, как у исходной текстуры) и деления-шпалы. Размер исходный, повторяется по ширине.
+    /// </summary>
+    static Texture2D DigitalTrack(Texture2D src)
+    {
+        int w = src.width, h = src.height;
+        const int rail = 16; // строка рельса сверху (колёса стоят на ней)
+        var bed = new Color32(14, 20, 46, 255);
+        var ground = new Color32(8, 11, 26, 255);
+        var line = new Color32(110, 230, 240, 255);
+        var dim = new Color32(40, 90, 120, 255);
+        var grid = new Color32(14, 20, 42, 255);
+        var px = new Color32[w * h];
+        for (int yTop = 0; yTop < h; yTop++)
+            for (int x = 0; x < w; x++)
+            {
+                Color32 c;
+                if (yTop < rail - 6) c = new Color32(0, 0, 0, 0);
+                else if (yTop < rail) c = bed;
+                else if (yTop == rail) c = line;
+                else if (yTop == rail + 1) c = dim;
+                else if (yTop <= rail + 4 && x % 16 == 0) c = dim;          // деления оси
+                else c = (yTop - rail) % 6 == 0 ? grid : ground;
+                px[(h - 1 - yTop) * w + x] = c;                            // текстура хранится снизу вверх
+            }
+        var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat, name = "track_digital" };
+        t.SetPixels32(px);
+        t.Apply();
+        return t;
     }
 
     Sprite MakeFrame(string name)
@@ -314,9 +346,11 @@ public class WagonSelectScreen : MonoBehaviour
         for (int i = 0; i < RowCount; i++)
         {
             if (!UIKit.MouseOver(CardAt(i).frame.rectTransform)) continue;
-            if (moved || UIKit.Click) SetFocus(i, true);
+            // Наведение только подсвечивает карточку; выбор — по клику
+            if (moved && !UIKit.Click) SetFocus(i, false);
             if (UIKit.Click)
             {
+                SetFocus(i, true);
                 if (i == RowCount - 1) StartDepart();
                 return;
             }

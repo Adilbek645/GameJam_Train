@@ -24,7 +24,16 @@ public class GameHUD : MonoBehaviour
     float centerTimer;
     bool gameOver;
 
-    void Awake() => Build();
+    /// <summary>Показан экран конца забега (победа или смерть): Esc ведёт в главное меню, а не в паузу.</summary>
+    public static bool EndScreenShown { get; private set; }
+    UIKit.Panel restartButton, menuButton;
+    float endShownAt;
+
+    void Awake()
+    {
+        EndScreenShown = false;
+        Build();
+    }
 
     void OnEnable()
     {
@@ -280,9 +289,21 @@ public class GameHUD : MonoBehaviour
 
         if (gameOver)
         {
-            bool restart = (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
-                        || (Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame);
-            if (restart) TrainRoute.RestartRun();
+            if (restartButton == null) ShowEndButtons();
+            var kb = Keyboard.current;
+            var pad = Gamepad.current;
+            bool restart = (kb != null && kb.rKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame);
+            bool toMenu = (kb != null && kb.escapeKey.wasPressedThisFrame) || (pad != null && pad.buttonEast.wasPressedThisFrame);
+            bool ready = Time.unscaledTime - endShownAt > 0.4f; // не нажать случайно тем же кликом
+            if (ready && UIKit.Click)
+            {
+                if (UIKit.MouseOver(restartButton.root)) restart = true;
+                if (UIKit.MouseOver(menuButton.root)) toMenu = true;
+            }
+            restartButton.fill.color = UIKit.MouseOver(restartButton.root) ? UIKit.FillLight : UIKit.Fill;
+            menuButton.fill.color = UIKit.MouseOver(menuButton.root) ? UIKit.FillLight : UIKit.Fill;
+            if (ready && restart) TrainRoute.RestartRun();
+            else if (ready && toMenu) { Sfx.Play("ui_confirm"); MainMenu.LoadMainMenu(); }
         }
     }
 
@@ -370,6 +391,25 @@ public class GameHUD : MonoBehaviour
         centerText.text = "Run over";
         int pi = RunState.EndRun(false);
         resultText.text = $"Car {RunState.WagonNumber}  |  +{pi}π   (π {MetaProgress.Pi})";
+    }
+
+    /// <summary>Кнопки экрана конца забега: «Restart» (R / Start) и «Main Menu» (Esc / B) и подсказка под ними.</summary>
+    void ShowEndButtons()
+    {
+        EndScreenShown = true;
+        endShownAt = Time.unscaledTime;
+        restartButton = EndButton("Restart", -34f);
+        menuButton = EndButton("Main Menu", 34f);
+        UIKit.Label(canvas, "R — restart     Esc — main menu", 8, UIKit.TextDim, TextAnchor.MiddleCenter,
+            new Vector2(0.5f, 0.5f), new Vector2(0, -26), new Vector2(300, 10));
+        Sfx.Play("ui_open", 0.7f, 1f, 0f);
+    }
+
+    UIKit.Panel EndButton(string label, float x)
+    {
+        var p = UIKit.MakePanel(canvas, label, new Vector2(0.5f, 0.5f), new Vector2(x, -10), new Vector2(62, 14), UIKit.Border, UIKit.Fill);
+        UIKit.Label(p.Content, label, 8, UIKit.Text, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(60, 10));
+        return p;
     }
 
     void ShowCenter(string text, float time)

@@ -30,6 +30,10 @@ public static class MetaMenu
         var sub = menu.transform.Find("Subtitle");
         var subText = sub != null ? sub.GetComponent<Text>() : null;
         if (subText != null) subText.text = "Solve your way through the digital train";
+        // Название игры — Bullet Train (и в сцене, на случай если открыта её старая копия)
+        var title = menu.transform.Find("Title");
+        var titleText = title != null ? title.GetComponent<Text>() : null;
+        if (titleText != null) titleText.text = "BULLET TRAIN";
 
         var pi = UIKit.Label(menu.transform, "", 8, UIKit.Gold, TextAnchor.UpperRight, new Vector2(1f, 1f), new Vector2(-6, -4), new Vector2(120, 10));
         pi.gameObject.name = "PiBalance";
@@ -127,13 +131,24 @@ public abstract class MetaWindow : MonoBehaviour
 }
 
 /// <summary>
-/// Кодекс: все математические улучшения и задачи тысячелетия. Найденное в сундуках открыто навсегда,
-/// не найденное — «?». Выбранная запись описана внизу.
+/// Кодекс, две вкладки:
+///   UPGRADES — все математические улучшения и задачи тысячелетия (найденное в сундуках / решённое — открыто);
+///   BESTIARY — все враги-фигуры и боссы: открываются после первого убийства, до этого — тёмный силуэт и «???».
+/// Вкладки: Tab, LB / RB на геймпаде или клик по заголовку вкладки. Выбранная запись описана внизу.
 /// </summary>
 public class CodexWindow : MetaWindow
 {
-    readonly List<UIKit.Panel> panels = new List<UIKit.Panel>();
-    readonly List<object> entries = new List<object>();
+    class Page
+    {
+        public GameObject root;
+        public UIKit.Panel tab;
+        public readonly List<UIKit.Panel> panels = new List<UIKit.Panel>();
+        public readonly List<object> entries = new List<object>();
+        public int columns;
+    }
+
+    readonly List<Page> pages = new List<Page>();
+    int page;
     Text detailTitle, detailDesc;
 
     public static void Show(Action onClose) => new GameObject("CodexWindow").AddComponent<CodexWindow>().Build(onClose);
@@ -141,27 +156,59 @@ public class CodexWindow : MetaWindow
     void Build(Action onClose)
     {
         BuildFrame("CODEX", new Vector2(310, 176), onClose);
-        UIKit.Label(window, $"Upgrades {MetaProgress.DiscoveredUpgrades}/{MathUpgrades.All.Length}   ·   Problems solved {MetaProgress.SolvedProblems}/{ShapeBestiary.Problems.Length}",
-            8, UIKit.TextDim, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0, -15), new Vector2(290, 10));
+        BuildUpgrades(NewPage($"UPGRADES {MetaProgress.DiscoveredUpgrades}/{MathUpgrades.All.Length}", -100));
+        int kills = 0;
+        foreach (var e in ShapeBestiary.Catalog) if (MetaProgress.Discovered(ShapeBestiary.KillKey(e.key))) kills++;
+        BuildBestiary(NewPage($"BESTIARY {kills}/{ShapeBestiary.Catalog.Count}", 0));
+        BuildTerminals(NewPage("TERMINALS", 100));
 
-        // Улучшения: 9 колонок, по редкости
-        columns = 9;
+        detailTitle = UIKit.Label(window, "", 8, UIKit.Text, TextAnchor.UpperLeft, new Vector2(0f, 0f), new Vector2(10, 22), new Vector2(230, 10));
+        detailTitle.rectTransform.pivot = new Vector2(0f, 0f);
+        detailTitle.supportRichText = true;
+        detailDesc = UIKit.Label(window, "", 8, UIKit.TextDim, TextAnchor.UpperLeft, new Vector2(0f, 0f), new Vector2(10, 6), new Vector2(230, 16));
+        detailDesc.rectTransform.pivot = new Vector2(0f, 0f);
+        ShowPage(0);
+    }
+
+    Page NewPage(string title, float tabX)
+    {
+        var p = new Page();
+        p.root = new GameObject("Page", typeof(RectTransform));
+        var rt = (RectTransform)p.root.transform;
+        rt.SetParent(window, false);
+        rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
+        p.tab = UIKit.MakePanel(window, "Tab", new Vector2(0.5f, 1f), new Vector2(tabX, -15), new Vector2(96, 12), UIKit.BorderDim, UIKit.Fill);
+        UIKit.Label(p.tab.Content, title, 8, UIKit.Text, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(94, 10));
+        pages.Add(p);
+        return p;
+    }
+
+    void Add(Page p, UIKit.Panel panel, object entry)
+    {
+        p.panels.Add(panel);
+        p.entries.Add(entry);
+    }
+
+    // ---------- вкладка «Улучшения» ----------
+    void BuildUpgrades(Page pg)
+    {
+        var parent = pg.root.transform;
+        pg.columns = 9;
         const int tw = 31, th = 18, gap = 3;
-        float left = -(columns * tw + (columns - 1) * gap) * 0.5f + tw * 0.5f;
+        float left = -(pg.columns * tw + (pg.columns - 1) * gap) * 0.5f + tw * 0.5f;
         for (int i = 0; i < MathUpgrades.All.Length; i++)
         {
             var u = MathUpgrades.All[i];
             bool known = MetaProgress.Discovered(u.id);
-            var pos = new Vector2(left + (i % columns) * (tw + gap), -28 - (i / columns) * (th + gap));
-            var p = UIKit.MakePanel(window, "Upgrade", new Vector2(0.5f, 1f), pos, new Vector2(tw, th), known ? Rarities.Color(u.rarity) : UIKit.BorderDim, UIKit.Fill);
+            var pos = new Vector2(left + (i % pg.columns) * (tw + gap), -30 - (i / pg.columns) * (th + gap));
+            var p = UIKit.MakePanel(parent, "Upgrade", new Vector2(0.5f, 1f), pos, new Vector2(tw, th), known ? Rarities.Color(u.rarity) : UIKit.BorderDim, UIKit.Fill);
             UIKit.Label(p.Content, known ? u.symbol : "?", 8, known ? Color.white : UIKit.TextDim, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(tw, 10))
                 .horizontalOverflow = HorizontalWrapMode.Overflow;
-            Add(p, u);
+            Add(pg, p, u);
         }
-
         // Задачи тысячелетия — отдельной строкой
-        int rows = (MathUpgrades.All.Length + columns - 1) / columns;
-        float py = -28 - rows * (th + gap) - 2;
+        int rows = (MathUpgrades.All.Length + pg.columns - 1) / pg.columns;
+        float py = -30 - rows * (th + gap) - 2;
         int pn = ShapeBestiary.Problems.Length;
         const int pw = 46;
         float pleft = -(pn * pw + (pn - 1) * gap) * 0.5f + pw * 0.5f;
@@ -169,31 +216,122 @@ public class CodexWindow : MetaWindow
         {
             var pr = ShapeBestiary.Problems[i];
             bool solved = MetaProgress.Discovered("boss_" + pr.id);
-            var p = UIKit.MakePanel(window, "Problem", new Vector2(0.5f, 1f), new Vector2(pleft + i * (pw + gap), py), new Vector2(pw, th), solved ? UIKit.Gold : UIKit.BorderDim, UIKit.Fill);
+            var p = UIKit.MakePanel(parent, "Problem", new Vector2(0.5f, 1f), new Vector2(pleft + i * (pw + gap), py), new Vector2(pw, th), solved ? UIKit.Gold : UIKit.BorderDim, UIKit.Fill);
             UIKit.Label(p.Content, solved ? pr.formula : "?", 8, solved ? UIKit.Gold : UIKit.TextDim, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(pw, 10))
                 .horizontalOverflow = HorizontalWrapMode.Overflow;
-            Add(p, pr);
+            Add(pg, p, pr);
         }
+    }
 
-        detailTitle = UIKit.Label(window, "", 8, UIKit.Text, TextAnchor.UpperLeft, new Vector2(0f, 0f), new Vector2(10, 22), new Vector2(230, 10));
-        detailTitle.rectTransform.pivot = new Vector2(0f, 0f);
-        detailDesc = UIKit.Label(window, "", 8, UIKit.TextDim, TextAnchor.UpperLeft, new Vector2(0f, 0f), new Vector2(10, 6), new Vector2(230, 16));
-        detailDesc.rectTransform.pivot = new Vector2(0f, 0f);
+    // ---------- вкладка «Бестиарий» ----------
+    void BuildBestiary(Page pg)
+    {
+        var parent = pg.root.transform;
+        var all = ShapeBestiary.Catalog;
+        var mobs = all.FindAll(e => !e.boss);
+        var bosses = all.FindAll(e => e.boss);
+
+        // Фигуры: 7 колонок по 2 ряда, боссы — крупнее, строкой ниже
+        pg.columns = 7;
+        const int tw = 38, th = 26, gap = 3;
+        float left = -(pg.columns * tw + (pg.columns - 1) * gap) * 0.5f + tw * 0.5f;
+        for (int i = 0; i < mobs.Count; i++)
+        {
+            var pos = new Vector2(left + (i % pg.columns) * (tw + gap), -30 - (i / pg.columns) * (th + gap));
+            Add(pg, Tile(parent, mobs[i], pos, new Vector2(tw, th)), mobs[i]);
+        }
+        int rows = (mobs.Count + pg.columns - 1) / pg.columns;
+        float by = -30 - rows * (th + gap) - 2;
+        const int bw = 46;
+        float bleft = -(bosses.Count * bw + (bosses.Count - 1) * gap) * 0.5f + bw * 0.5f;
+        for (int i = 0; i < bosses.Count; i++)
+            Add(pg, Tile(parent, bosses[i], new Vector2(bleft + i * (bw + gap), by), new Vector2(bw, 30)), bosses[i]);
+    }
+
+    /// <summary>Плитка бестиария: фигура (силуэт, пока не убит) в рамке; боссы — в золотой.</summary>
+    UIKit.Panel Tile(Transform parent, ShapeBestiary.Entry e, Vector2 pos, Vector2 size)
+    {
+        bool known = MetaProgress.Discovered(ShapeBestiary.KillKey(e.key));
+        Color border = !known ? UIKit.BorderDim : e.boss ? UIKit.Gold : Color.Lerp(e.spec.color, UIKit.BorderDim, 0.3f);
+        var p = UIKit.MakePanel(parent, e.key, new Vector2(0.5f, 1f), pos, size, border, UIKit.Fill);
+        var icon = UIKit.Image(p.Content, "Shape", new Vector2(0.5f, 0.5f), Vector2.zero, size - new Vector2(6, 6),
+            known ? Color.white : new Color(0.02f, 0.02f, 0.05f, 0.9f), e.Icon);
+        icon.preserveAspect = true;
+        if (!known) UIKit.Label(p.Content, "?", 8, UIKit.TextDim, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10, 10));
+        return p;
+    }
+
+    // ---------- вкладка «Терминалы» ----------
+    /// <summary>Три терминала строками: символ, что делает за тебя и что — если его взломал враг.</summary>
+    void BuildTerminals(Page pg)
+    {
+        var parent = pg.root.transform;
+        pg.columns = 1;
+        var kinds = new[] { FunctionTerminal.Kind.Sine, FunctionTerminal.Kind.Axis, FunctionTerminal.Kind.Negate };
+        for (int i = 0; i < kinds.Length; i++)
+        {
+            var k = kinds[i];
+            Color c = FunctionTerminal.ColorOf(k);
+            var p = UIKit.MakePanel(parent, "Terminal", new Vector2(0.5f, 1f), new Vector2(0, -30 - i * 35), new Vector2(286, 32), Color.Lerp(c, UIKit.BorderDim, 0.3f), UIKit.Fill);
+            var box = UIKit.Image(p.Content, "Screen", new Vector2(0f, 0.5f), new Vector2(3, 0), new Vector2(40, 24), new Color(0.04f, 0.06f, 0.13f));
+            box.rectTransform.pivot = new Vector2(0f, 0.5f);
+            UIKit.Label(box.transform, FunctionTerminal.Symbol(k), 8, c, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40, 10));
+            var you = UIKit.Label(p.Content, "<color=#9CF5A8>YOU</color>  " + FunctionTerminal.YourEffect(k), 8, UIKit.Text, TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(48, 6), new Vector2(232, 10));
+            you.rectTransform.pivot = new Vector2(0f, 0.5f);
+            you.supportRichText = true;
+            var hacked = UIKit.Label(p.Content, "<color=#FF6B6B>HACKED</color>  " + FunctionTerminal.HackedEffect(k), 8, UIKit.TextDim, TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(48, -6), new Vector2(232, 10));
+            hacked.rectTransform.pivot = new Vector2(0f, 0.5f);
+            hacked.supportRichText = true;
+            Add(pg, p, k);
+        }
+    }
+
+    // ---------- переключение и описание ----------
+    void ShowPage(int index)
+    {
+        page = index;
+        for (int i = 0; i < pages.Count; i++)
+        {
+            bool on = i == page;
+            pages[i].root.SetActive(on);
+            pages[i].tab.border.color = on ? UIKit.Gold : UIKit.BorderDim;
+            pages[i].tab.fill.color = on ? UIKit.FillLight : UIKit.Fill;
+        }
+        tiles.Clear();
+        foreach (var p in pages[page].panels) tiles.Add(p.root);
+        columns = pages[page].columns;
+        focus = 0;
         Refresh();
     }
 
-    void Add(UIKit.Panel p, object entry)
+    protected override void Update()
     {
-        panels.Add(p);
-        tiles.Add(p.root);
-        entries.Add(entry);
+        var kb = UnityEngine.InputSystem.Keyboard.current;
+        var pad = UnityEngine.InputSystem.Gamepad.current;
+        bool next = (kb != null && kb.tabKey.wasPressedThisFrame) || (pad != null && pad.rightShoulder.wasPressedThisFrame);
+        bool prev = pad != null && pad.leftShoulder.wasPressedThisFrame;
+        int clicked = -1;
+        if (UIKit.Click)
+            for (int i = 0; i < pages.Count; i++)
+                if (UIKit.MouseOver(pages[i].tab.root)) clicked = i;
+        if (next || prev || (clicked >= 0 && clicked != page))
+        {
+            ShowPage(clicked >= 0 ? clicked : (page + (prev ? pages.Count - 1 : 1)) % pages.Count);
+            Sfx.Play("ui_move", 0.9f, 1.1f, 0f);
+            return;
+        }
+        base.Update();
     }
 
     protected override void Refresh()
     {
-        for (int i = 0; i < panels.Count; i++)
-            panels[i].fill.color = i == focus ? UIKit.FillLight : UIKit.Fill;
-        var e = entries[focus];
+        var pg = pages[page];
+        for (int i = 0; i < pg.panels.Count; i++)
+            pg.panels[i].fill.color = i == focus ? UIKit.FillLight : UIKit.Fill;
+        if (pg.entries.Count == 0) return;
+        var e = pg.entries[Mathf.Clamp(focus, 0, pg.entries.Count - 1)];
         if (e is MathUpgrade u)
         {
             bool known = MetaProgress.Discovered(u.id);
@@ -207,7 +345,18 @@ public class CodexWindow : MetaWindow
             detailTitle.text = solved ? $"<color=#FAD674>SOLVED</color>  {p.title}" : "<color=#FAD674>MILLENNIUM PROBLEM</color>  ???";
             detailDesc.text = solved ? $"{p.formula}  — defeated in the train." : "Defeat it at the end of a class.";
         }
-        detailTitle.supportRichText = true;
+        else if (e is FunctionTerminal.Kind tk)
+        {
+            detailTitle.text = $"<color={Rarities.Hex(FunctionTerminal.ColorOf(tk))}>TERMINAL</color>  {FunctionTerminal.Formula(tk)}";
+            detailDesc.text = "E nearby: your effect, 25 s cooldown (×1.5 at a boss).\nEnemy bullet in the screen: HACKED, 8 s cooldown.";
+        }
+        else if (e is ShapeBestiary.Entry b)
+        {
+            bool known = MetaProgress.Discovered(ShapeBestiary.KillKey(b.key));
+            string kind = b.boss ? "<color=#FAD674>BOSS</color>" : $"<color={Rarities.Hex(b.spec.color)}>SHAPE</color>";
+            detailTitle.text = known ? $"{kind}  {b.name}" : $"{kind}  ???";
+            detailDesc.text = known ? b.desc : (b.boss ? "Defeat it to learn its proof." : "Defeat one to unlock.");
+        }
     }
 }
 

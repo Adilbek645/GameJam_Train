@@ -366,6 +366,7 @@ public class Warning : MonoBehaviour
         var go = new GameObject("Warning");
         go.transform.position = new Vector3(Mathf.Round(at.x * 16f) / 16f, Mathf.Round(at.y * 16f) / 16f, 0f);
         var w = go.AddComponent<Warning>();
+        lastSpawned = w;
         w.life = life;
         w.sr = go.AddComponent<SpriteRenderer>();
         w.sr.sprite = ShapeArt.Ring(Mathf.Max(4, Mathf.RoundToInt(radius * 16f)), false);
@@ -373,11 +374,35 @@ public class Warning : MonoBehaviour
         if (RunArt.I != null && RunArt.I.spriteMaterial != null) w.sr.sharedMaterial = RunArt.I.spriteMaterial;
     }
 
+    Color color = new Color(1f, 0.3f, 0.3f);
+    bool flash;
+
+    /// <summary>Короткая вспышка-кольцо своего цвета: расширяется и гаснет (срабатывания улучшений).</summary>
+    public static void Flash(Vector2 at, float radius, Color color)
+    {
+        Spawn(at, radius, 0.22f);
+        var w = lastSpawned;
+        if (w == null) return;
+        w.color = color;
+        w.flash = true;
+        w.sr.sortingOrder = MathBullet.SortingOrder + 1;
+    }
+
+    static Warning lastSpawned;
+
     void Update()
     {
         age += Time.deltaTime;
         if (age >= life) { Destroy(gameObject); return; }
+        if (flash)
+        {
+            float k = age / life;
+            float sc = Mathf.Lerp(0.5f, 1.1f, k);
+            transform.localScale = new Vector3(sc, sc, 1f);
+            sr.color = new Color(color.r, color.g, color.b, 1f - k);
+            return;
+        }
         bool on = Mathf.FloorToInt(age * 12f) % 2 == 0;
-        sr.color = new Color(1f, 0.3f, 0.3f, on ? 0.9f : 0.35f);
+        sr.color = new Color(color.r, color.g, color.b, on ? 0.9f : 0.35f);
     }
 }

@@ -23,6 +23,78 @@ public static class ShapeBestiary
         { "conductor", ("Dodecagon", new ShapeSpec { kind = ShapeKind.Polygon, sides = 12, radius = 12, color = new Color(1f, 0.4f, 0.3f) }) },
     };
 
+    // ================= Бестиарий кодекса =================
+    /// <summary>Запись бестиария: ключ убийства (имя описания врага), имя, что делает, облик, босс ли.</summary>
+    public class Entry
+    {
+        public string key, name, desc;
+        public ShapeSpec spec;
+        public bool boss;
+        Sprite icon;
+        public Sprite Icon => icon != null ? icon : icon = ShapeArt.EnemyFrames(spec).walk[0];
+    }
+
+    static readonly Dictionary<string, string> Lore = new Dictionary<string, string>
+    {
+        { "rat", "Swarms in packs and lunges at you. Weak alone." },
+        { "ice_mite", "Swarms close and strikes with ice that slows you." },
+        { "fire_imp", "Charges with fire and burns on touch." },
+        { "snow_spirit", "Flies at a distance and fans icy shots." },
+        { "ghost", "Drifts around and spirals shadow bullets through walls." },
+        { "guard", "Fast electric bursts that jam your gun." },
+        { "stoker", "Fiery bursts, and a swing when you get close." },
+        { "loader", "Slow shots and a wide swing up close." },
+        { "ice_golem", "Heavy: rings of ice and a full-circle slam." },
+        { "delta", "Tiny and fast. Always comes in swarms." },
+        { "heptagon", "Keeps its distance and fans five bullets." },
+        { "asterisk", "Dashes straight at you, again and again." },
+        { "ellipse", "Flies over cover and drops rings of bullets." },
+        { "decagon", "Slow tank that spins spiral bullets." },
+        { "boss_pnp", "Nondeterministic guess, then polynomial verification." },
+        { "boss_riemann", "Critical line walls and nontrivial zeros." },
+        { "boss_navier", "Vortex pulls you in; turbulence shakes the air." },
+        { "boss_yangmills", "A closing mass gap ring and glueball mines." },
+        { "boss_hodge", "Algebraic cycles orbit, then a spinning projection." },
+        { "boss_bsd", "Jumps between rational points; the group law crosses at you." },
+    };
+
+    static List<Entry> catalog;
+
+    /// <summary>Все враги и боссы для кодекса: обычные, новые фигуры, задачи тысячелетия.</summary>
+    public static List<Entry> Catalog
+    {
+        get
+        {
+            if (catalog != null) return catalog;
+            catalog = new List<Entry>();
+            foreach (var kv in Skins)
+                if (kv.Key != "conductor")
+                    catalog.Add(new Entry { key = kv.Key, name = kv.Value.name, spec = kv.Value.spec, desc = LoreOf(kv.Key) });
+            foreach (var (id, name, spec) in ExtraSpecs)
+                catalog.Add(new Entry { key = id, name = name, spec = spec, desc = LoreOf(id) });
+            foreach (var p in Problems)
+                catalog.Add(new Entry { key = "boss_" + p.id, name = p.title, spec = p.spec, desc = LoreOf("boss_" + p.id), boss = true });
+            return catalog;
+        }
+    }
+
+    static string LoreOf(string key) => Lore.TryGetValue(key, out var d) ? d : "";
+
+    /// <summary>Ключ кодекса «убит хотя бы раз» по имени описания врага.</summary>
+    public static string KillKey(string defName) => "kill_" + defName;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void TrackKills()
+    {
+        Enemy.Killed -= OnKilled;
+        Enemy.Killed += OnKilled;
+    }
+
+    static void OnKilled(Enemy e)
+    {
+        if (e != null && e.Definition != null) MetaProgress.Discover(KillKey(e.Definition.name));
+    }
+
     static readonly Dictionary<EnemyDefinition, EnemyDefinition> skinned = new Dictionary<EnemyDefinition, EnemyDefinition>();
     static readonly HashSet<EnemyDefinition> runtime = new HashSet<EnemyDefinition>();
 
@@ -77,10 +149,21 @@ public static class ShapeBestiary
         runtime.Clear();
         bosses.Clear();
         extras = null;
+        catalog = null;
     }
 
     // ================= Новые фигуры (без ассетов, только кодом) =================
     static List<EnemyCost> extras;
+
+    /// <summary>Облик новых фигур для кодекса (без создания описаний врагов).</summary>
+    static readonly (string id, string name, ShapeSpec spec)[] ExtraSpecs =
+    {
+        ("delta", "Delta", new ShapeSpec { kind = ShapeKind.Polygon, sides = 3, radius = 4, color = new Color(1f, 0.35f, 0.3f) }),
+        ("heptagon", "Heptagon", new ShapeSpec { kind = ShapeKind.Polygon, sides = 7, radius = 8, color = new Color(0.3f, 0.85f, 0.75f) }),
+        ("asterisk", "Asterisk", new ShapeSpec { kind = ShapeKind.Star, sides = 8, radius = 7, color = new Color(1f, 0.45f, 0.75f) }),
+        ("ellipse", "Ellipse", new ShapeSpec { kind = ShapeKind.Ellipse, radius = 6, aspect = 1.6f, color = new Color(0.75f, 1f, 0.4f) }),
+        ("decagon", "Decagon", new ShapeSpec { kind = ShapeKind.Polygon, sides = 10, radius = 11, color = new Color(1f, 0.7f, 0.35f) }),
+    };
 
     /// <summary>Враги, которых нет среди ассетов: добавляются в генерацию по очкам наравне с остальными.</summary>
     public static List<EnemyCost> ExtraEnemies

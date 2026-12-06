@@ -72,7 +72,8 @@ public class PauseMenu : MonoBehaviour
             var hp = PlayerHealth.Instance;
             bool dead = hp != null && hp.IsDead;
             // После смерти Start — «заново» (HUD), поэтому паузу там открывает только Esc
-            if ((esc || (start && !dead)) && !GameMenus.Blocking) Open();
+            // Экран конца забега: Esc — в главное меню (это делает HUD), паузу не открываем
+            if ((esc || (start && !dead)) && !GameMenus.Blocking && !GameHUD.EndScreenShown) Open();
         }
         else if (start && MenuWindow.Top == mainWindow) Resume();
     }

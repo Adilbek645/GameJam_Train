@@ -59,13 +59,14 @@ public class AudioDirector : MonoBehaviour
         { "level_up", 0.75f }, { "card_pick", 0.7f }, { "ui_move", 0.5f }, { "ui_confirm", 0.6f },
         { "clack", 0.35f }, { "steam", 0.7f }, { "zap", 0.65f },
         { "shoot", 0.4f }, { "bounce", 0.5f }, { "chest_open", 0.8f }, { "mythic", 1f },
+        { "crit", 0.7f }, { "power_shot", 0.6f }, { "power_hit", 0.75f }, { "split", 0.4f }, { "burst", 0.6f },
     };
 
     // Минимальный интервал между одинаковыми звуками, с
     static readonly Dictionary<string, float> MinInterval = new Dictionary<string, float>
     {
         { "enemy_shoot", 0.07f }, { "enemy_hit", 0.05f }, { "enemy_windup", 0.15f }, { "pickup_xp", 0.035f },
-        { "shoot", 0.045f }, { "bounce", 0.06f }, { "enemy_death", 0.04f }, { "prop_break", 0.05f }, { "sizzle", 0.15f }, { "zap", 0.2f }, { "reaction", 0.08f },
+        { "shoot", 0.045f }, { "bounce", 0.06f }, { "crit", 0.06f }, { "split", 0.05f }, { "burst", 0.08f }, { "power_hit", 0.05f }, { "enemy_death", 0.04f }, { "prop_break", 0.05f }, { "sizzle", 0.15f }, { "zap", 0.2f }, { "reaction", 0.08f },
     };
 
     // ================= Создание =================

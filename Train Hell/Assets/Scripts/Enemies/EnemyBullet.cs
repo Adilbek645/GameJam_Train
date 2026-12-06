@@ -53,6 +53,9 @@ public class EnemyBullet : MonoBehaviour
         return b;
     }
 
+    /// <summary>Текущая скорость (для терминала «f(x) = −x», который разворачивает пули).</summary>
+    public Vector2 Velocity => velocity;
+
     // ---------- настройки узора (цепочкой: Spawn(...).Speed(5).Curve(90)) ----------
     public EnemyBullet Speed(float speed) { velocity = velocity.normalized * speed * RunState.BulletSpeedMult; return this; }
     /// <summary>Поворот скорости, градусов в секунду (изогнутая траектория).</summary>

@@ -70,6 +70,35 @@ def make():
     mythic = mix(rise, at(swirl, 0.25), at(boom, 0.9), at(chord, 0.9), at(bells, 1.05))
     sfx("mythic", mythic, 0.85)
 
+    # ---- КРИТ (n!): звонкий металлический «дзынь» + хруст ----
+    n = int(0.28 * SR)
+    ping = osc("square", sweep(2600, 1800, n, 0.5), n, duty=0.125) * decay(n, 7) * 0.5
+    ping += osc("sine", 3900, n) * decay(n, 10) * 0.35
+    crack = highpass(noise(int(0.05 * SR)), 2500) * decay(int(0.05 * SR), 6) * 0.8
+    sfx("crit", mix(crack, ping), 0.75)
+
+    # ---- усиленный выстрел (mod 3): глухой удар с подъёмом ----
+    n = int(0.12 * SR)
+    pw = osc("square", sweep(300, 900, n, 0.6), n, duty=0.5) * decay(n, 5) * 0.6
+    pw += lowpass(noise(n), 1200) * decay(n, 9) * 0.5
+    sfx("power_shot", crush(pw, 5), 0.6)
+
+    # ---- попадание усиленной пули: плотный «бум» и звон ----
+    n = int(0.22 * SR)
+    ph = osc("sine", sweep(180, 60, n), n) * decay(n, 6) * 0.9
+    ph += osc("tri", note_hz("E6"), n) * decay(n, 8) * 0.3
+    sfx("power_hit", ph, 0.7)
+
+    # ---- деление пули (÷2, фрактал): короткий щелчок-раздвоение ----
+    n = int(0.05 * SR)
+    sp = mix(osc("square", 1700, n, duty=0.25) * decay(n, 8) * 0.4, at(osc("square", 2300, n, duty=0.25) * decay(n, 8) * 0.3, 0.02))
+    sfx("split", sp, 0.4)
+
+    # ---- разрыв на пули (∂): хлопок ----
+    n = int(0.16 * SR)
+    bu = lowpass(noise(n), 3000) * decay(n, 7) * 0.7 + osc("square", sweep(900, 300, n), n, duty=0.5) * decay(n, 9) * 0.3
+    sfx("burst", bu, 0.6)
+
 
 make()
 print("ok")
