@@ -336,7 +336,7 @@ public static class ShapeBestiary
         Apply(b, p.spec);
         b.walkFps = 5f;
         b.deathFps = 8f;
-        b.maxHealth = 520f;
+        b.maxHealth = 380f; // × глубина × RunState.BossHealthMult
         b.contactDamage = 1;
         b.knockbackScale = 0.1f;
         b.movement = p.movement;

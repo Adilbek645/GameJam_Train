@@ -45,7 +45,7 @@ public static class MetaProgress
 
     /// <summary>Сколько π за забег: 3 за каждый пройденный вагон, 15 за решённую задачу, 31 за победу.</summary>
     public static int RunReward(int carsCleared, int problemsSolved, bool victory)
-        => carsCleared * 3 + problemsSolved * 15 + (victory ? 31 : 0);
+        => carsCleared * 4 + problemsSolved * 20 + (victory ? 31 : 0); // смерть на 6-м вагоне ≈ 44π, победа — 151π
 
     /// <summary>Забег закончился: начислить π (один раз за забег). Возвращает начисленное.</summary>
     public static int AwardRun(int carsCleared, int problemsSolved, bool victory)

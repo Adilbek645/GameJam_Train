@@ -99,7 +99,7 @@ public class Enemy : MonoBehaviour, IDamageable
         sr = renderer;
         rb = body2D;
         body = col;
-        MaxHealth = def.maxHealth * RunState.EnemyHealthMult;
+        MaxHealth = def.maxHealth * RunState.EnemyHealthMult * (def.name.StartsWith("boss_") ? RunState.BossHealthMult : 1f);
         health = MaxHealth;
         state = State.Spawning;
         stateTimer = SpawnTime;

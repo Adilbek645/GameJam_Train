@@ -38,6 +38,11 @@ public static class RunState
     // ---------- множители для врагов и квадрата ----------
     static float Depth => 1f + 0.15f * WagonsCleared;
     public static float EnemyHealthMult => Depth * Modifier.enemyHealth;
+    /// <summary>
+    /// Задачи тысячелетия крепнут быстрее глубины: пуля к 3-му классу сильнее в ~5 раз, а глубина даёт только ×3.1.
+    /// По симуляции забега (медиана): 1-я задача ~28 с, 2-я ~38 с, 3-я ~48 с — финал самый долгий, а не самый лёгкий.
+    /// </summary>
+    public static float BossHealthMult => ClassIndex <= 0 ? 1f : ClassIndex == 1 ? 1.65f : 2.8f;
     public static float EnemySpeedMult => Modifier.enemySpeed;
     public static float BulletSpeedMult => Modifier.bulletSpeed;
     public static float EnemyCountMult => Modifier.enemyCount * (Modifier.extraWave ? 1.3f : 1f);
