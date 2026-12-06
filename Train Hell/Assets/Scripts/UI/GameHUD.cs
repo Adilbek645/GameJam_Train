@@ -219,36 +219,51 @@ public class GameHUD : MonoBehaviour
     }
 
     // ---------- полоска босса ----------
-    // Сверху по центру, между плашками класса и вагона (x 94..226):
-    //   имя задачи (золото) — полоска 128×6 в неоновой рамке цвета босса — формула.
+    // Сверху по центру, в рамке, нарисованной под задачу (BossBarArt): крылья-орнамент по бокам,
+    // медальон с маленькой фигурой босса над серединой, слева над полоской — фаза, справа — формула,
+    // под полоской — имя. Пока босс жив, плашки класса и вагона прячутся — рамка шире их промежутка.
     // Заполняется после плашки появления (BossIntro), «призрак» показывает снятый урон,
-    // золотая засечка — порог второй фазы, при ударе рамка вспыхивает и вздрагивает.
-    const float BossBarWidth = 128f, BossBarHeight = 6f;
+    // золотая засечка — порог второй фазы, при ударе полоска вспыхивает и рамка вздрагивает.
+    const float BossBarWidth = BossBarArt.BarWidth, BossBarHeight = BossBarArt.BarHeight;
     GameObject bossBar;
-    RectTransform bossBarRoot, bossFill, bossGhost, bossShine, phaseTick;
-    Image bossFillImg, bossBorder, bossBack;
-    Text bossName, bossFormula;
+    RectTransform bossBarRoot, bossFill, bossGhost, bossShine, phaseTick, bossMiniRt;
+    Image bossFillImg, bossFrame, bossMini;
+    Text bossName, bossFormula, bossPhase;
     Enemy bossShown;
     float bossFillShown, bossGhostShown, bossLastHealth, bossHitFlash, bossGhostHold, bossAppear;
     Color bossColor = UIKit.Bad;
+    bool BossBarUp => bossBar != null && bossBar.activeSelf;
 
     void BuildBossBar()
     {
-        bossBarRoot = UIKit.Rect(canvas, "BossBar", new Vector2(0.5f, 1f), new Vector2(0, -3), new Vector2(BossBarWidth + 4, 32));
+        const int W = BossBarArt.W, H = BossBarArt.H;
+        bossBarRoot = UIKit.Rect(canvas, "BossBar", new Vector2(0.5f, 1f), new Vector2(0, -2), new Vector2(W, H + 12));
         bossBar = bossBarRoot.gameObject;
-        bossName = UIKit.Label(bossBarRoot, "", 8, UIKit.Gold, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(BossBarWidth + 4, 10));
-        var frame = UIKit.MakePanel(bossBarRoot, "Frame", new Vector2(0.5f, 1f), new Vector2(0, -11), new Vector2(BossBarWidth + 4, BossBarHeight + 4), UIKit.Border, new Color(0.16f, 0.03f, 0.07f, 0.95f));
-        bossBorder = frame.border;
-        bossBack = frame.fill;
+        bossFrame = UIKit.Image(bossBarRoot, "Frame", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(W, H), Color.white);
+
+        // Жёлоб: левый верхний угол полоски внутри рамки (рисунок считается снизу, холст — сверху)
+        float top = H - (BossBarArt.BarY + BossBarArt.BarHeight);
+        var trough = UIKit.Rect(bossBarRoot, "Trough", new Vector2(0f, 1f), new Vector2(BossBarArt.BarLeft, -top), new Vector2(BossBarWidth, BossBarHeight));
         var left = new Vector2(0f, 0.5f);
-        bossGhost = UIKit.Image(frame.Content, "Ghost", left, Vector2.zero, new Vector2(0, BossBarHeight), new Color(1f, 0.88f, 0.62f, 0.9f)).rectTransform;
-        bossFillImg = UIKit.Image(frame.Content, "Fill", left, Vector2.zero, new Vector2(0, BossBarHeight), UIKit.Bad);
+        bossGhost = UIKit.Image(trough, "Ghost", left, Vector2.zero, new Vector2(0, BossBarHeight), new Color(1f, 0.88f, 0.62f, 0.9f)).rectTransform;
+        bossFillImg = UIKit.Image(trough, "Fill", left, Vector2.zero, new Vector2(0, BossBarHeight), UIKit.Bad);
         bossFill = bossFillImg.rectTransform;
-        bossShine = UIKit.Image(frame.Content, "Shine", new Vector2(0f, 1f), Vector2.zero, new Vector2(0, 1), new Color(1f, 1f, 1f, 0.35f)).rectTransform;
+        bossShine = UIKit.Image(trough, "Shine", new Vector2(0f, 1f), Vector2.zero, new Vector2(0, 1), new Color(1f, 1f, 1f, 0.35f)).rectTransform;
         for (int i = 1; i < 10; i++)
-            UIKit.Image(frame.Content, "Tick", left, new Vector2(Mathf.Round(BossBarWidth * i / 10f), 0f), new Vector2(1, BossBarHeight), new Color(0f, 0f, 0f, 0.35f));
-        phaseTick = UIKit.Image(frame.root, "PhaseTick", new Vector2(0f, 0.5f), new Vector2(2 + BossBarWidth * 0.5f, 0f), new Vector2(1, BossBarHeight + 6), UIKit.Gold).rectTransform;
-        bossFormula = UIKit.Label(bossBarRoot, "", 8, UIKit.TextDim, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0, -22), new Vector2(BossBarWidth + 4, 10));
+            UIKit.Image(trough, "Tick", left, new Vector2(Mathf.Round(BossBarWidth * i / 10f), 0f), new Vector2(1, BossBarHeight), new Color(0f, 0f, 0f, 0.35f));
+        phaseTick = UIKit.Image(trough, "PhaseTick", left, new Vector2(BossBarWidth * 0.5f, 0f), new Vector2(1, BossBarHeight + 4), UIKit.Gold).rectTransform;
+
+        // Медальон: фигура босса по центру круга
+        bossMini = UIKit.Image(bossBarRoot, "Boss", new Vector2(0.5f, 1f), new Vector2(0, -(H - BossBarArt.EmblemY) + 8), new Vector2(16, 16), Color.white);
+        bossMiniRt = bossMini.rectTransform;
+        bossMiniRt.pivot = new Vector2(0.5f, 0.5f);
+
+        // Над полоской: слева фаза, справа формула (между ними медальон); под полоской — имя
+        float above = top - 10f;
+        float side = W * 0.5f - BossBarArt.BarLeft - BossBarArt.EmblemR - 4;
+        bossPhase = UIKit.Label(bossBarRoot, "", 8, UIKit.TextDim, TextAnchor.LowerLeft, new Vector2(0f, 1f), new Vector2(BossBarArt.BarLeft + 1, -above), new Vector2(side, 10));
+        bossFormula = UIKit.Label(bossBarRoot, "", 8, UIKit.TextDim, TextAnchor.LowerRight, new Vector2(1f, 1f), new Vector2(-(BossBarArt.BarLeft + 1), -above), new Vector2(side, 10));
+        bossName = UIKit.Label(bossBarRoot, "", 8, UIKit.Gold, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0, -(top + BossBarHeight + 2)), new Vector2(BossBarWidth, 10));
     }
 
     void UpdateBossBar()
@@ -262,7 +277,7 @@ public class GameHUD : MonoBehaviour
 
         if (boss != bossShown)
         {
-            // Новый босс: полоска пустая и заполняется, когда уходит плашка появления
+            // Новый босс: своя рамка и фигура; полоска пустая и заполняется, когда уходит плашка появления
             bossShown = boss;
             bossFillShown = bossGhostShown = 0f;
             bossLastHealth = boss.Health;
@@ -270,6 +285,13 @@ public class GameHUD : MonoBehaviour
             string id = boss.Definition.name.StartsWith("boss_") ? boss.Definition.name.Substring(5) : "";
             var problem = ShapeBestiary.GetProblem(id);
             bossColor = problem != null && problem.spec != null ? problem.spec.color : UIKit.Bad;
+            if (problem != null && problem.spec != null)
+            {
+                bossFrame.sprite = BossBarArt.Frame(problem);
+                var mini = BossBarArt.Mini(problem);
+                bossMini.sprite = mini;
+                bossMiniRt.sizeDelta = mini.rect.size;
+            }
             bossName.text = boss.Definition.displayName.ToUpperInvariant();
             UIKit.Fit(bossName);
             bossFormula.text = ShapeBestiary.FormulaOf(boss.Definition);
@@ -284,7 +306,7 @@ public class GameHUD : MonoBehaviour
         float hp = Mathf.Clamp01(boss.Health / Mathf.Max(1f, boss.MaxHealth));
         float target = Mathf.Min(hp, UIKit.EaseOutCubic(bossAppear));
 
-        // Удар: вспышка рамки и дрожь; «призрак» держится 0.35 с, потом догоняет
+        // Удар: вспышка полоски и дрожь рамки; «призрак» держится 0.35 с, потом догоняет
         if (boss.Health < bossLastHealth - 0.01f && bossAppear >= 1f) { bossHitFlash = 0.08f; bossGhostHold = 0.35f; }
         bossLastHealth = boss.Health;
         bossHitFlash -= dt;
@@ -294,20 +316,24 @@ public class GameHUD : MonoBehaviour
         else if (bossGhostHold <= 0f) bossGhostShown = Mathf.MoveTowards(bossGhostShown, bossFillShown, dt * 0.45f);
 
         Vector2 shake = bossHitFlash > 0f ? new Vector2(Random.Range(-1, 2), Random.Range(-1, 2)) : Vector2.zero;
-        bossBarRoot.anchoredPosition = new Vector2(0f, Mathf.Round(Mathf.Lerp(24f, -3f, drop))) + shake;
+        bossBarRoot.anchoredPosition = new Vector2(0f, Mathf.Round(Mathf.Lerp(56f, -2f, drop))) + shake;
 
         bool phaseTwo = boss.InPhaseTwo;
         float now = Time.unscaledTime;
         Color fill = phaseTwo ? Color.Lerp(bossColor, new Color(1f, 0.2f, 0.75f), 0.6f) : bossColor;
         if (phaseTwo || hp < 0.25f) fill = Color.Lerp(fill, Color.white, Mathf.PingPong(now * (hp < 0.25f ? 4f : 2f), 1f) * 0.3f);
-        bossFillImg.color = fill;
-        bossBorder.color = bossHitFlash > 0f ? Color.white : Color.Lerp(bossColor, Color.white, 0.25f);
-        bossBack.color = Color.Lerp(new Color(0.16f, 0.03f, 0.07f, 0.95f), bossColor * 0.3f, 0.3f);
+        bossFillImg.color = bossHitFlash > 0f ? Color.white : fill;
+        // Вторая фаза: рамка тлеет пурпурным, фигура в медальоне подрагивает
+        bossFrame.color = phaseTwo ? Color.Lerp(Color.white, new Color(1f, 0.55f, 0.85f), Mathf.PingPong(now * 2f, 1f) * 0.6f) : Color.white;
+        float bob = phaseTwo ? Mathf.Round(Mathf.Sin(now * 14f)) : Mathf.Round(Mathf.Sin(now * 3f) * 0.6f);
+        bossMiniRt.anchoredPosition = new Vector2(phaseTwo ? Random.Range(-1, 2) : 0f, -(BossBarArt.H - BossBarArt.EmblemY) + bob);
         bossFill.sizeDelta = new Vector2(Mathf.Round(BossBarWidth * bossFillShown), BossBarHeight);
         bossGhost.sizeDelta = new Vector2(Mathf.Round(BossBarWidth * bossGhostShown), BossBarHeight);
         bossShine.sizeDelta = new Vector2(bossFill.sizeDelta.x, 1f);
         phaseTick.gameObject.SetActive(!phaseTwo && boss.Definition.phaseTwoAt > 0f);
-        phaseTick.anchoredPosition = new Vector2(2 + Mathf.Round(BossBarWidth * boss.Definition.phaseTwoAt), 0f);
+        phaseTick.anchoredPosition = new Vector2(Mathf.Round(BossBarWidth * boss.Definition.phaseTwoAt), 0f);
+        bossPhase.text = phaseTwo ? "PHASE II" : "PHASE I";
+        bossPhase.color = phaseTwo ? Color.Lerp(UIKit.Bad, Color.white, Mathf.PingPong(now * 2f, 1f) * 0.4f) : UIKit.TextDim;
         bossName.color = phaseTwo ? Color.Lerp(UIKit.Gold, UIKit.Bad, Mathf.PingPong(now * 2f, 1f)) : UIKit.Gold;
     }
 
@@ -321,9 +347,10 @@ public class GameHUD : MonoBehaviour
         UpdateBossBar();
 
         // Пока открыто меню выбора, верхние плашки прячутся — под заголовком меню не будет каши
+        // и пока босс жив — его рамка шире промежутка между плашками
         bool menu = GameMenus.Blocking;
-        biomePanel.root.gameObject.SetActive(!menu);
-        wagonPanel.root.gameObject.SetActive(!menu);
+        biomePanel.root.gameObject.SetActive(!menu && !BossBarUp);
+        wagonPanel.root.gameObject.SetActive(!menu && !BossBarUp);
 
         // Пуля: новое улучшение — символы вспыхивают, квадрат подпрыгивает
         upgradeFlash = Mathf.Max(0f, upgradeFlash - dt);

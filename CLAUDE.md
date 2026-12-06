@@ -32,7 +32,7 @@ A jam roguelike bullet hell set on a "digital train":
   - `UI/make_digital_menu.py`: the menu backdrop.
   - `Audio/make_math_audio.py`: new sounds.
   - `Audio/make_boss_music.py`: the boss theme `music_boss.wav` and the `boss_intro.wav` sting. `make_audio.py` overwrites `music_boss.wav` with the old track; rerun this one after it.
-- **Intro and boss entrance.** `IntroCutscene` plays once per session before the first run (any key advances, Esc skips). `BossIntro` shows the "MILLENNIUM PROBLEM" banner when a boss spawns; the boss bar in `GameHUD` fills after it, and the boss music starts with it (`AudioDirector`).
+- **Intro and boss entrance.** `IntroCutscene` plays once per session before the first run (any key advances, Esc skips). `BossIntro` shows the "MILLENNIUM PROBLEM" banner with the boss figure standing on it when a boss spawns; the boss bar in `GameHUD` fills after it, framed by a per-problem ornament drawn at runtime by `BossBarArt` (wings plus a medallion with the mini boss), and the boss music starts with it (`AudioDirector`).
   - **Never run `UI/make_train_hell_cinematic.py`**: it overwrites the menu backdrop.
 - Legacy that is still present: `Spells/`, `SpellCaster`, elements, `Wagon_Engine`, `conductor`. The player's `SpellCaster` is destroyed at runtime. Enemy elements are still used.
 
