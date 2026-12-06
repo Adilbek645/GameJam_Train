@@ -40,6 +40,7 @@ public class MainMenu : MonoBehaviour
         EnsureEventSystem();
         MainMenuBackdrop.Attach(transform.Find("Background"));
         MetaMenu.Install(this); // кнопки «Codex» и «Shop», счёт π
+        NeonUI.Apply(transform); // окна и кнопки — в неон, как поезд
     }
 
     void OnDestroy()

@@ -78,7 +78,7 @@ public abstract class MetaWindow : MonoBehaviour
         onClose = close;
         var canvas = UIKit.CreateCanvas(transform, "Canvas", 60).transform;
         UIKit.StretchImage(canvas, "Dim", new Color(0.03f, 0.02f, 0.06f, 0.6f)).raycastTarget = true;
-        var frame = RunArt.Sprite("ui_window");
+        var frame = NeonUI.Skin(RunArt.Sprite("ui_window"));
         Image bg;
         if (frame != null)
         {

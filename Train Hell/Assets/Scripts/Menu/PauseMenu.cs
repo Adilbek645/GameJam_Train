@@ -50,6 +50,7 @@ public class PauseMenu : MonoBehaviour
     {
         current = this;
         MainMenu.EnsureEventSystem();
+        NeonUI.Apply(transform); // окна паузы, настроек и управления — в неон
         if (content != null) content.SetActive(false);
     }
 

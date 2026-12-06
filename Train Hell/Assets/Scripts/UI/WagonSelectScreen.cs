@@ -194,7 +194,7 @@ public class WagonSelectScreen : MonoBehaviour
 
     /// <summary>
     /// «Цифровой» поезд и в окне выбора: вагоны — неоновые в цвете своего класса, локомотив — свой,
-    /// небо, горы и лес — каркасные, как виды из окон вагона. Рамки и значки интерфейса не меняются.
+    /// небо, горы и лес — каркасные, как виды из окон вагона. Рамки карточек — неоновые, как остальной интерфейс (NeonUI).
     /// </summary>
     static Texture2D Digital(string name, Texture2D tex)
     {
@@ -212,6 +212,10 @@ public class WagonSelectScreen : MonoBehaviour
             case "mountains":
             case "woodline": return DigitalSkin.RecolorTexture(tex, new Color(0.4f, 0.8f, 1f), DigitalSkin.Mode.View);
             case "track": return DigitalTrack(tex);
+            case "frame_card_selected": return DigitalSkin.RecolorTexture(tex, NeonUI.PressTint, DigitalSkin.Mode.Wall);
+            case "frame_card":
+            case "frame_bar_bg":
+            case "focus": return DigitalSkin.RecolorTexture(tex, NeonUI.Tint, DigitalSkin.Mode.Wall);
             default:
                 return name.StartsWith("wheel_") ? DigitalSkin.RecolorTexture(tex, new Color(0.75f, 0.85f, 1f), DigitalSkin.Mode.Wall) : tex;
         }

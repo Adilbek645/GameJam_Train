@@ -10,14 +10,14 @@ public static class UIKit
 {
     public static readonly Vector2 Reference = new Vector2(320, 180);
 
-    // Палитра интерфейса: тёмно-фиолетовые плашки с бронзовой рамкой (как рамка сердца)
-    public static readonly Color Outline = new Color(0.04f, 0.035f, 0.07f, 1f);
-    public static readonly Color Border = new Color(0.55f, 0.42f, 0.28f, 1f);
-    public static readonly Color BorderDim = new Color(0.32f, 0.27f, 0.36f, 1f);
-    public static readonly Color Fill = new Color(0.11f, 0.10f, 0.17f, 0.94f);
-    public static readonly Color FillLight = new Color(0.17f, 0.15f, 0.25f, 0.96f);
-    public static readonly Color Text = new Color(0.94f, 0.92f, 0.98f);
-    public static readonly Color TextDim = new Color(0.62f, 0.6f, 0.72f);
+    // Палитра интерфейса: тёмно-синие плашки с неоновой голубой рамкой — как «цифровой» поезд (старая бронза — в NeonUI)
+    public static readonly Color Outline = new Color(0.015f, 0.02f, 0.05f, 1f);
+    public static readonly Color Border = new Color(0.38f, 0.82f, 1f, 1f);
+    public static readonly Color BorderDim = new Color(0.17f, 0.28f, 0.45f, 1f);
+    public static readonly Color Fill = new Color(0.04f, 0.05f, 0.11f, 0.94f);
+    public static readonly Color FillLight = new Color(0.08f, 0.1f, 0.2f, 0.96f);
+    public static readonly Color Text = new Color(0.9f, 0.96f, 1f);
+    public static readonly Color TextDim = new Color(0.52f, 0.64f, 0.8f);
     public static readonly Color Gold = new Color(0.98f, 0.84f, 0.45f);
     public static readonly Color Mana = new Color(0.32f, 0.86f, 0.82f);
     public static readonly Color ManaDark = new Color(0.1f, 0.28f, 0.3f);

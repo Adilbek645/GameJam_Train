@@ -3,13 +3,13 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// Кнопки из набора: обычная — тёмная со светлой подписью, выбранная — светлая (кремовая) со стрелкой,
+/// Кнопки: обычная — тёмная со светлой подписью, выбранная — светлая (неоновая) со стрелкой,
 /// поэтому подпись на выбранной кнопке становится тёмной. Вешается сам на все кнопки окон меню (MenuWindow).
 /// </summary>
 [RequireComponent(typeof(Selectable))]
 public class ButtonTextTint : MonoBehaviour, ISelectHandler, IDeselectHandler, IPointerEnterHandler, IPointerExitHandler
 {
-    public static readonly Color DarkText = new Color(0.17f, 0.11f, 0.13f);
+    public static readonly Color DarkText = new Color(0.03f, 0.06f, 0.14f); // тёмно-синяя — на светлой неоновой кнопке
 
     Text[] labels;
     Color[] normal;
