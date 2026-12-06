@@ -36,13 +36,13 @@ public static class WagonCatalog
     public static readonly WagonType[] Types =
     {
         new WagonType { id = "cargo", scene = "Wagon_Cargo", title = "Arithmetic", icon = "biome_cargo", sprite = "wagon_cargo", stars = 1,
-            enemies = "Points, Hexagons", mechanic = "Crates give cover", xpBonus = 1f, tint = new Color(0.45f, 0.9f, 0.55f) },
+            enemies = "Points, Rhombi, Hexagons", mechanic = "Swarms. Crates give cover", xpBonus = 1f, tint = new Color(0.45f, 0.9f, 0.55f) },
         new WagonType { id = "winter", scene = "Wagon_Winter", title = "Geometry", icon = "biome_winter", sprite = "wagon_winter", stars = 2,
-            enemies = "Rhombi, Circles, Octagons", mechanic = "Icy floor: you slide", xpBonus = 1.15f, tint = new Color(0.4f, 0.8f, 1f) },
+            enemies = "Circles, Octagons, Ellipses", mechanic = "Shots that slow you down", xpBonus = 1.15f, tint = new Color(0.4f, 0.8f, 1f) },
         new WagonType { id = "boiler", scene = "Wagon_Boiler", title = "Algebra", icon = "biome_boiler", sprite = "wagon_boiler", stars = 2,
-            enemies = "Triangles, Stars", mechanic = "Steam valves, burning oil", xpBonus = 1.2f, tint = new Color(1f, 0.6f, 0.3f) },
+            enemies = "Triangles, Stars, Asterisks", mechanic = "Burning shots, fast chargers", xpBonus = 1.2f, tint = new Color(1f, 0.6f, 0.3f) },
         new WagonType { id = "luxury", scene = "Wagon_Luxury", title = "Calculus", icon = "biome_luxury", sprite = "wagon_luxury", stars = 3,
-            enemies = "Zeros, Pentagons", mechanic = "Fragile cover", xpBonus = 1.35f, tint = new Color(0.8f, 0.55f, 1f) },
+            enemies = "Zeros, Pentagons, Decagons", mechanic = "Spirals pass through walls", xpBonus = 1.35f, tint = new Color(0.8f, 0.55f, 1f) },
     };
 
     public static readonly WagonType Engine =
@@ -51,14 +51,14 @@ public static class WagonCatalog
 
     public static readonly WagonModifier[] Modifiers =
     {
-        new WagonModifier { id = "calm", title = "Quiet Ride", icon = "mod_calm", effect = "No extra hazards", positive = true },
-        new WagonModifier { id = "armored", title = "Armored", icon = "mod_armored", effect = "- Foe HP x1.5", enemyHealth = 1.5f, xp = 1.4f },
-        new WagonModifier { id = "haste", title = "Express", icon = "mod_haste", effect = "- Foes faster", enemySpeed = 1.25f, bulletSpeed = 1.25f, xp = 1.35f },
-        new WagonModifier { id = "crowded", title = "Rush Hour", icon = "mod_crowded", effect = "- 30% more foes", enemyCount = 1.3f, extraWave = true, xp = 1.5f },
-        new WagonModifier { id = "darkness", title = "Blackout", icon = "mod_darkness", effect = "- Low light", darkness = true, xp = 1.4f },
-        new WagonModifier { id = "medic", title = "Medic Car", icon = "mod_medic", effect = "+2 HP, foe HP x1.2", healOnEnter = 2, enemyHealth = 1.2f, positive = true },
-        new WagonModifier { id = "storm", title = "Magnetic Storm", icon = "mod_storm", effect = "+ Fire rate x1.3, shots x1.15", fireRate = 1.3f, bulletSpeed = 1.15f, positive = true },
-        new WagonModifier { id = "glass", title = "Glass Cannon", icon = "mod_glass", effect = "- Guard x0.5, DMG x1.6", playerDamage = 1.6f, invulnerability = 0.5f, xp = 1.2f },
+        new WagonModifier { id = "calm", title = "Identity", icon = "mod_calm", effect = "x = x: nothing changes", positive = true },
+        new WagonModifier { id = "armored", title = "Upper Bound", icon = "mod_armored", effect = "- Foe HP ×1.5", enemyHealth = 1.5f, xp = 1.4f },
+        new WagonModifier { id = "haste", title = "Derivative", icon = "mod_haste", effect = "- Foes and their shots ×1.25", enemySpeed = 1.25f, bulletSpeed = 1.25f, xp = 1.35f },
+        new WagonModifier { id = "crowded", title = "Infinite Series", icon = "mod_crowded", effect = "- 30% more foes, +1 wave", enemyCount = 1.3f, extraWave = true, xp = 1.5f },
+        new WagonModifier { id = "darkness", title = "Null Space", icon = "mod_darkness", effect = "- Darkness: you see a circle", darkness = true, xp = 1.4f },
+        new WagonModifier { id = "medic", title = "Plus C", icon = "mod_medic", effect = "+2 hearts, foe HP ×1.2", healOnEnter = 2, enemyHealth = 1.2f, positive = true },
+        new WagonModifier { id = "storm", title = "Exponential", icon = "mod_storm", effect = "+ Fire rate ×1.3, foe shots ×1.15", fireRate = 1.3f, bulletSpeed = 1.15f, positive = true },
+        new WagonModifier { id = "glass", title = "Division by Zero", icon = "mod_glass", effect = "+ DMG ×1.6, hit immunity ×0.5", playerDamage = 1.6f, invulnerability = 0.5f, xp = 1.2f },
     };
 
     public static WagonModifier Calm => Modifiers[0];

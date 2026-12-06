@@ -56,6 +56,7 @@ public static class TrainRoute
     {
         PlayerHealth.CarryOver(-1);
         RunState.Reset();
+        RunSave.Clear(); // новый забег — старое сохранение больше не нужно
         GameMenus.ResetAll();
         SceneManager.LoadScene(Scenes[0]);
     }

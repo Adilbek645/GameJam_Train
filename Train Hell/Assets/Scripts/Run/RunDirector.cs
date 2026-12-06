@@ -57,11 +57,12 @@ public class RunDirector : MonoBehaviour
             var mod = RunState.Modifier;
             int max = hp.maxHearts + RunState.BonusHearts;
             // Лечение и «Медвагон» — только при входе в новый класс, не в каждый вагон
-            bool newClass = RunState.CarInClass == 1;
+            bool newClass = RunState.CarInClass == 1 && !RunState.Resumed; // из сохранения — сердца как в снимке
             int hearts = RunState.Hearts > 0 ? RunState.Hearts + (newClass ? hp.healBetweenWagons : 0) : max;
             if (newClass) hearts += mod.healOnEnter;
             hp.SetHearts(Mathf.Min(hearts, max), max);
             RunState.Hearts = -1;
+            RunState.Resumed = false;
             hp.invulnerableTime *= RunState.InvulnerabilityMult;
         }
 
@@ -103,8 +104,14 @@ public class RunDirector : MonoBehaviour
 
     void Start()
     {
-        if (RunState.Started) return;
+        if (!RunState.Started) BeginRun();
+        RunSave.Save(hp != null ? hp.Hearts : -1); // снимок на входе в вагон — «Continue» вернёт сюда
+    }
+
+    void BeginRun()
+    {
         RunState.BeginRun(SceneManager.GetActiveScene().name);
+        Tutorial.Begin(transform); // первый забег на этом сохранении — короткие подсказки
         if (hp != null)
         {
             int max = hp.maxHearts + RunState.BonusHearts;

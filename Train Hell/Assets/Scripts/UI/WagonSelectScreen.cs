@@ -395,17 +395,8 @@ public class WagonSelectScreen : MonoBehaviour
         _ => type.enemies
     };
 
-    static string Effect(WagonModifier mod) => mod.id switch
-    {
-        "armored" => "- Foe HP +50%",
-        "haste" => "- Foes and shots +25% speed",
-        "crowded" => "- 30% more foes",
-        "darkness" => "- Low visibility",
-        "medic" => "+2 hearts, foe HP +20%",
-        "storm" => "+ Fire rate x1.3, shots faster",
-        "glass" => "- Half i-frames, damage x1.6",
-        _ => "No extra hazards"
-    };
+    // Текст эффекта — из каталога (WagonCatalog.Modifiers), один источник для экрана и HUD
+    static string Effect(WagonModifier mod) => string.IsNullOrEmpty(mod.effect) ? "x = x: nothing changes" : mod.effect;
 
     void UpdateInfo()
     {

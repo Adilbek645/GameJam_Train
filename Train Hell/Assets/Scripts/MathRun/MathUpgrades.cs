@@ -194,6 +194,26 @@ public static class Loadout
         stats = null;
     }
 
+    /// <summary>Улучшения в снимок сохранения: id и число стопок по порядку получения.</summary>
+    public static void WriteTo(List<string> ids, List<int> counts)
+    {
+        ids.Clear(); counts.Clear();
+        foreach (var u in order) { ids.Add(u.id); counts.Add(Stacks(u.id)); }
+    }
+
+    /// <summary>Вернуть улучшения из сохранения — без побочных эффектов Add (сердца уже в BonusHearts).</summary>
+    public static void ReadFrom(List<string> ids, List<int> counts)
+    {
+        Reset();
+        for (int i = 0; i < ids.Count && i < counts.Count; i++)
+        {
+            var u = MathUpgrades.Get(ids[i]);
+            if (u == null || counts[i] <= 0) continue;
+            stacks[u.id] = counts[i];
+            order.Add(u);
+        }
+    }
+
     public static void Add(MathUpgrade u)
     {
         if (u == null) return;

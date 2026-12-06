@@ -381,7 +381,7 @@ public class GameHUD : MonoBehaviour
 
         if (gameOver)
         {
-            if (restartButton == null) ShowEndButtons();
+            if (restartButton == null && !VictoryEnding.Playing) ShowEndButtons(); // после победы — сначала концовка
             var kb = Keyboard.current;
             var pad = Gamepad.current;
             bool restart = (kb != null && kb.rKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame);
@@ -475,6 +475,11 @@ public class GameHUD : MonoBehaviour
         centerText.text = last ? "All problems solved!" : "Car cleared!";
         int pi = RunState.EndRun(last);
         resultText.text = last ? $"+{pi}π   (π {MetaProgress.Pi})" : $"Upgrades found: {Loadout.Total}";
+        if (last && RunState.Started)
+        {
+            EndScreenShown = true; // пауза не открывается поверх концовки
+            VictoryEnding.Play(transform, pi);
+        }
     }
 
     void OnDied()

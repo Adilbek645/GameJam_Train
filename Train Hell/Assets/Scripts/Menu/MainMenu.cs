@@ -40,6 +40,7 @@ public class MainMenu : MonoBehaviour
         EnsureEventSystem();
         MainMenuBackdrop.Attach(transform.Find("Background"));
         MetaMenu.Install(this); // кнопки «Codex» и «Shop», счёт π
+        InstallContinue();      // есть сохранённый забег — кнопка «Continue» над «Start Run»
         NeonUI.Apply(transform); // окна и кнопки — в неон, как поезд
     }
 
@@ -69,6 +70,58 @@ public class MainMenu : MonoBehaviour
     }
 
     // ================= Кнопки =================
+    /// <summary>Кнопка «Continue» — копия «Start Run» над ней, с вагоном сохранения; она же выбрана первой.</summary>
+    void InstallContinue()
+    {
+        if (mainWindow == null || !RunSave.Exists) return;
+        var column = mainWindow.transform;
+        var play = column.Find("Play");
+        if (play == null || column.Find("Continue") != null) return;
+        var go = Instantiate(play.gameObject, column);
+        go.name = "Continue";
+        go.transform.SetSiblingIndex(play.GetSiblingIndex());
+        var text = go.GetComponentInChildren<Text>();
+        if (text != null) text.text = "Continue";
+        var b = go.GetComponent<Button>();
+        b.onClick = new Button.ButtonClickedEvent();
+        b.onClick.AddListener(Continue);
+        mainWindow.firstSelected = b;
+
+        var rt = (RectTransform)column;
+        float grow = ((RectTransform)play).sizeDelta.y + 3f;
+        rt.sizeDelta += new Vector2(0f, grow);
+        rt.anchoredPosition -= new Vector2(0f, grow * 0.5f);
+
+        // Подпись под колонкой: куда вернёт «Continue»
+        var where = UIKit.Label(transform, RunSave.Summary, 8, UIKit.TextDim, TextAnchor.UpperCenter, new Vector2(0.5f, 0f), new Vector2(0, 4), new Vector2(200, 10));
+        where.gameObject.name = "ContinueInfo";
+    }
+
+    /// <summary>Продолжить сохранённый забег с начала того вагона, где из него вышли.</summary>
+    public void Continue()
+    {
+        if (starting) return;
+        starting = true;
+        Sfx.Play("whistle", 0.9f, 1f, 0f);
+        StartCoroutine(ContinueRoutine());
+    }
+
+    IEnumerator ContinueRoutine()
+    {
+        if (fader != null)
+            for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.45f)
+            {
+                fader.color = new Color(fader.color.r, fader.color.g, fader.color.b, t);
+                yield return null;
+            }
+        string scene = RunSave.Restore();
+        if (string.IsNullOrEmpty(scene)) { StartRun(string.IsNullOrEmpty(firstScene) ? TrainRoute.Scenes[0] : firstScene); yield break; }
+        PlayerHealth.CarryOver(-1);
+        GameMenus.ResetAll();
+        RunDirector.FadeInNextScene = true;
+        SceneManager.LoadScene(scene);
+    }
+
     public void Play()
     {
         if (starting) return;
@@ -86,6 +139,7 @@ public class MainMenu : MonoBehaviour
                 yield return null;
             }
         yield return IntroCutscene.PlayOnce(transform); // первый забег за сеанс — история задач тысячелетия
+        yield return Tutorial.Offer(); // первый забег на сохранении — предложить подсказки (можно отказаться)
         StartRun(string.IsNullOrEmpty(firstScene) ? TrainRoute.Scenes[0] : firstScene);
     }
 
@@ -148,6 +202,7 @@ public class MainMenu : MonoBehaviour
     {
         PlayerHealth.CarryOver(-1);
         RunState.Reset();
+        RunSave.Clear(); // новый забег вместо сохранённого
         GameMenus.ResetAll();
         RunDirector.FadeInNextScene = true;
         SceneManager.LoadScene(scene);

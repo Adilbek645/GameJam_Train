@@ -29,7 +29,14 @@ public static class RunState
 
     static readonly List<string> usedClasses = new List<string>();
     static readonly List<string> usedBosses = new List<string>();
+    /// <summary>Задачи-боссы этого забега по порядку классов (для концовки).</summary>
+    public static IReadOnlyList<string> Bosses => usedBosses;
+    /// <summary>Time.time начала забега (паузы с timeScale = 0 не считаются).</summary>
+    public static float StartedAt { get; private set; }
     public static bool ClassUsed(WagonType t) => t != null && usedClasses.Contains(t.id);
+
+    /// <summary>Забег только что загружен из сохранения: сердца ровно как в снимке, без лечения за новый класс.</summary>
+    public static bool Resumed;
 
     /// <summary>Сердца, перенесённые из прошлого вагона (-1 — полные).</summary>
     public static int Hearts = -1;
@@ -69,6 +76,7 @@ public static class RunState
     {
         if (Ended || !Started) return LastReward;
         Ended = true;
+        RunSave.Clear(); // забег кончился — продолжать нечего
         LastReward = MetaProgress.AwardRun(victory ? WagonNumber : WagonNumber - 1, ProblemsSolved, victory);
         return LastReward;
     }
@@ -105,6 +113,7 @@ public static class RunState
     {
         if (WagonNumber == 1) CurrentType = WagonCatalog.TypeForScene(sceneName) ?? WagonCatalog.Types[0];
         Started = true;
+        StartedAt = Time.time;
         BonusHearts += MetaProgress.ExtraHearts; // «Extra Heart» из магазина
         StartClass();
         Loadout.Invalidate();
@@ -148,6 +157,36 @@ public static class RunState
         if (left.Count == 0) { usedBosses.Clear(); foreach (var p in ShapeBestiary.Problems) left.Add(p.id); }
         CurrentBoss = left[Random.Range(0, left.Count)];
         usedBosses.Add(CurrentBoss);
+    }
+
+    // ---------- сохранение (RunSave) ----------
+    public static RunSave.Data Snapshot() => new RunSave.Data
+    {
+        wagon = WagonNumber, classIndex = ClassIndex, carInClass = CarInClass,
+        type = CurrentType != null ? CurrentType.id : "", modifier = Modifier != null ? Modifier.id : "calm",
+        boss = CurrentBoss, bonusHearts = BonusHearts, problems = ProblemsSolved, reviveUsed = reviveUsed,
+        elapsed = Mathf.Max(0f, Time.time - StartedAt),
+        usedClasses = new List<string>(usedClasses), usedBosses = new List<string>(usedBosses),
+    };
+
+    public static void Restore(RunSave.Data d)
+    {
+        Reset();
+        WagonNumber = Mathf.Max(1, d.wagon);
+        ClassIndex = Mathf.Clamp(d.classIndex, 0, ClassesPerRun - 1);
+        CarInClass = Mathf.Clamp(d.carInClass, 1, CarsPerClass);
+        CurrentType = System.Array.Find(WagonCatalog.Types, t => t.id == d.type) ?? WagonCatalog.Types[0];
+        Modifier = System.Array.Find(WagonCatalog.Modifiers, m => m.id == d.modifier) ?? WagonCatalog.Calm;
+        usedClasses.AddRange(d.usedClasses);
+        usedBosses.AddRange(d.usedBosses);
+        CurrentBoss = string.IsNullOrEmpty(d.boss) && usedBosses.Count > 0 ? usedBosses[usedBosses.Count - 1] : d.boss;
+        BonusHearts = d.bonusHearts;
+        ProblemsSolved = d.problems;
+        reviveUsed = d.reviveUsed;
+        Hearts = d.hearts;
+        StartedAt = Time.time - d.elapsed;
+        Started = true;   // BeginRun не нужен: класс и босс уже выбраны
+        Resumed = true;
     }
 
     /// <summary>Сцена запущена напрямую из редактора (не с первого вагона) — подстроиться под неё.</summary>
